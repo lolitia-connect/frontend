@@ -12,9 +12,11 @@ export function sentryBuildOptions(
   env: NodeJS.ProcessEnv = process.env
 ) {
   const authToken = env.SENTRY_AUTH_TOKEN;
+  const org = env.SENTRY_ORG;
   const upload = Boolean(
     env.NODE_ENV === "production" &&
       authToken &&
+      org &&
       env.NEXT_PUBLIC_SENTRY_DSN &&
       (!env.CONTEXT || env.CONTEXT === "production")
   );
@@ -26,7 +28,7 @@ export function sentryBuildOptions(
   }
 
   return {
-    org: "yumian-pte-ltd",
+    org,
     project,
     authToken: upload ? authToken : undefined,
     release: {
@@ -37,8 +39,9 @@ export function sentryBuildOptions(
     },
     sourcemaps: { disable: !upload, deleteSourcemapsAfterUpload: upload },
     sentryUrl: "https://sentry.io",
-    errorHandler() {
-      throw new Error("Sentry source map upload or cleanup failed.");
+    errorHandler(error: Error) {
+      console.error("[Sentry] Release or source map processing failed:", error);
+      throw error;
     },
     telemetry: false,
   };

@@ -304,10 +304,10 @@ export const subscribeSchema = {
         Id: { type: "number", description: "Proxy group ID" },
         Name: { type: "string", description: "Client-side group name" },
         Description: { type: "string", description: "Group description" },
-        Type: { type: "string", description: "Client-specific group type" },
+        Type: { type: "string", description: "Clash group type" },
         Config: {
           type: "object",
-          description: "Client-specific group options",
+          description: "Group options available to the template",
         },
         RuleSetIds: {
           type: "array",

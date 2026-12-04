@@ -201,21 +201,17 @@
     "groupTypes": {
       "select": "选择器",
       "url-test": "URL 测试",
-      "fallback": "故障转移（Clash）",
-      "load-balance": "负载均衡（Clash）"
+      "fallback": "故障转移",
+      "load-balance": "负载均衡"
     },
     "groupOptions": {
-      "hidden": "在 Clash 客户端隐藏",
-      "default": "默认出口名称",
-      "interrupt_exist_connections": "切换时中断已有连接（sing-box）",
+      "hidden": "隐藏组",
       "url": "测速 URL",
       "interval": "测速间隔（秒）",
       "tolerance": "延迟容差（毫秒）",
-      "timeout": "测速超时（毫秒，Clash）",
-      "lazy": "仅在使用时测速（Clash）",
-      "idle_timeout": "空闲超时（秒，sing-box）",
+      "timeout": "测速超时（毫秒）",
+      "lazy": "仅在使用时测速",
       "strategy": "负载均衡策略",
-      "singBoxSelector": "sing-box 将此分组生成为选择器。",
       "hiddenBadge": "已隐藏"
     },
     "groupTreeDescription": "拖动手柄调整同级顺序。靠前的分支优先匹配，每个分支先匹配子组，再匹配父组。",
@@ -224,6 +220,7 @@
     "expandGroup": "展开分组",
     "collapseGroup": "折叠分组",
     "selectRuleSets": "选择规则集",
+    "boundRuleSetsForGroup": "{{group}} 绑定的规则集（共 {{total}} 个）",
     "noBoundRuleSets": "未绑定规则集"
   },
   "templatePreview": {

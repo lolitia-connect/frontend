@@ -63,14 +63,14 @@
 Each client application can reference reusable rule sets and proxy groups from the **Resources** tab in the client form. The selected resources are available in the template context:
 
 - `.RuleSets` contains Clash-style rule sets. Each has one source. A non-empty `URL` identifies an `http` provider with a file `Format` and refresh `Interval`. An empty `URL` identifies an `inline` provider whose `Rules` form the `payload`. `Behavior` specifies the rule syntax. `Type` holds a label for legacy templates and defaults to `list`. Other fields include `Id`, `Name`, `Config` (routing options), and `Enabled`.
-- `.ProxyGroups` - Proxy groups for Clash or sing-box output. Fields include `Id`, `Name`, `Type`, `Config`, `RuleSetIds`, `ParentId`, `Preference`, `BuiltinKey`, and `Enabled`.
+- `.ProxyGroups` contains shared group definitions. Fields include `Id`, `Name`, `Type`, `Config`, `RuleSetIds`, `ParentId`, `Preference`, `BuiltinKey`, and `Enabled`. Templates can read `Config` and emit the options their client supports.
 - `.Resources` - Aggregate object containing `RuleSets` and `ProxyGroups`.
 
 The template engine also provides:
 
 - `ruleSetByID <id>` and `proxyGroupByID <id>` - look up a resource by ID.
 - `proxyGroupByBuiltin` looks up `auto`, `proxy`, `direct`, or `final` across renames. Auto is first, hidden by default, and tests nodes. Proxy lists Auto, Direct, and then the nodes. Final is always last.
-- `clashProxyGroup $group $proxyNames` builds a Clash group with its candidate outlets, type-specific options, and visibility. `singBoxProxyGroup $group $proxyNames` builds a sing-box outbound and converts numeric seconds into duration strings. Both clients support selectors and URL testing. When a selector's default outlet is one of its candidates, Clash lists it first and sing-box sets `default` to its name. In sing-box, fallback and load-balance groups are exported as selectors.
+- `clashProxyGroup $group $proxyNames` builds a Clash group using the candidate order from `proxyGroupTargets`. It emits `hidden` and the options supported by the group type. Templates for other formats can use `$group.Type`, `$group.Config`, and `proxyGroupTargets` to build their own output. Existing templates can still call `singBoxProxyGroup` explicitly.
 - `proxyGroupFinal` returns the current name of Final for the last Clash `MATCH` rule or the sing-box `route.final` field.
 - `proxyGroupParent <group>` - look up the immediate parent group; returns no value for a root group.
 - `proxyGroupOutlet <group>` - look up the nearest enabled ancestor to use as the default outlet.

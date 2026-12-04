@@ -12,6 +12,7 @@ import {
   type ProTableActions,
 } from "@workspace/ui/composed/pro-table/pro-table";
 import { SortableList } from "@workspace/ui/composed/sortable-list";
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile";
 import {
   createSubscribeProxyGroup,
   createSubscribeRuleSet,
@@ -25,6 +26,7 @@ import {
 } from "@workspace/ui/services/admin/subscription-resources";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { BoundRuleSetSummary } from "./bound-rule-set-summary";
 import { ProxyGroupForm, RuleSetForm } from "./resource-forms";
 
 function RuleSetDeleteTrigger({ groupNames, groupsLoaded }: any) {
@@ -275,6 +277,7 @@ function GroupRow({
   childrenByParent,
   depth,
   expandedIds,
+  isMobile,
   ruleSets,
   loading,
   onToggle,
@@ -290,6 +293,16 @@ function GroupRow({
       ruleSets.find((rule: any) => String(rule.id) === String(id))
     )
     .filter(Boolean);
+  const bindingSummary =
+    group.builtin_key === "final" ? (
+      <span className="text-muted text-xs">MATCH</span>
+    ) : (
+      <BoundRuleSetSummary
+        compact={isMobile}
+        groupName={group.name}
+        ruleSets={boundRuleSets}
+      />
+    );
 
   return (
     <div
@@ -332,6 +345,7 @@ function GroupRow({
           )}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
+              {isMobile && bindingSummary}
               <span className="truncate font-medium">{group.name}</span>
               {group.builtin_key && (
                 <Badge variant="secondary">
@@ -368,13 +382,7 @@ function GroupRow({
                 ? t("resources.directFirst", "Direct first")
                 : t("resources.proxyFirst", "Proxy first")}
           </Badge>
-          <span className="max-w-64 break-words text-muted">
-            {group.builtin_key === "final"
-              ? "MATCH"
-              : boundRuleSets.length > 0
-                ? boundRuleSets.map((rule: any) => rule.name).join(", ")
-                : t("resources.noBoundRuleSets", "No rule sets")}
-          </span>
+          {!isMobile && bindingSummary}
         </div>
 
         <div
@@ -439,6 +447,7 @@ function GroupRow({
           childrenByParent={childrenByParent}
           depth={depth + 1}
           expandedIds={expandedIds}
+          isMobile={isMobile}
           items={children}
           loading={loading}
           onDelete={onDelete}
@@ -473,6 +482,7 @@ async function allResources<T>(
 
 export function ProxyGroups() {
   const { t } = useTranslation("subscribe");
+  const isMobile = useIsMobile();
   const [ruleSets, setRuleSets] = useState<any[]>([]);
   const [groups, setGroups] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -634,6 +644,7 @@ export function ProxyGroups() {
             childrenByParent={childrenByParent}
             depth={0}
             expandedIds={expanded}
+            isMobile={isMobile}
             items={roots}
             loading={loading}
             onDelete={remove}

@@ -318,9 +318,15 @@ test("special group roles stay pinned and group type fields save their active pa
       name: "Auto",
       type: "url-test",
       builtin_key: "auto",
-      config: { hidden: true },
+      config: { hidden: true, idle_timeout: 900 },
     },
-    { id: "7", name: "Regular", type: "select", builtin_key: "", config: {} },
+    {
+      id: "7",
+      name: "Regular",
+      type: "select",
+      builtin_key: "",
+      config: { default: "Existing outlet" },
+    },
     {
       id: "9",
       name: "Final",
@@ -350,32 +356,41 @@ test("special group roles stay pinned and group type fields save their active pa
   const type = dialog.getByRole("button", { name: /Type/ });
   await edit("Auto");
   await expect(type).toBeDisabled();
+  const hideGroup = dialog.getByRole("switch", {
+    name: "Hide group",
+    exact: true,
+  });
+  await expect(hideGroup).toBeChecked();
   await expect(
-    dialog.getByRole("switch", { name: "Hide in Clash clients" })
-  ).toBeChecked();
-  await dialog.getByText("Hide in Clash clients", { exact: true }).click();
-  await expect(
-    dialog.getByRole("switch", { name: "Hide in Clash clients" })
-  ).not.toBeChecked();
+    dialog.getByLabel(/idle timeout|interrupt existing/i)
+  ).toHaveCount(0);
+  await dialog.getByText("Hide group", { exact: true }).click();
+  await expect(hideGroup).not.toBeChecked();
   await dialog
     .getByRole("spinbutton", { name: "Tolerance (ms)", exact: true })
     .fill("85");
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(dialog).toHaveCount(0);
-  expect(groups[0]?.config).toMatchObject({ hidden: false, tolerance: 85 });
+  expect(groups[0]?.config).toMatchObject({
+    hidden: false,
+    tolerance: 85,
+    idle_timeout: 900,
+  });
   await expect(
     page.getByRole("button", { name: /Reorder (Auto|Final)$/ })
   ).toHaveCount(0);
   await edit("Regular");
+  await expect(
+    dialog.getByLabel(/default outbound|interrupt existing/i)
+  ).toHaveCount(0);
   await type.click();
   await page.getByRole("option", { name: "URL test", exact: true }).click();
   await dialog
     .getByRole("spinbutton", { name: "Tolerance (ms)", exact: true })
     .fill("90");
   await type.click();
-  await page
-    .getByRole("option", { name: "Load balance (Clash)", exact: true })
-    .click();
+  await page.getByRole("option", { name: "Load balance", exact: true }).click();
+  await expect(dialog.getByText(/sing-box/i)).toHaveCount(0);
   await expect(
     dialog.getByRole("spinbutton", { name: "Tolerance (ms)", exact: true })
   ).toHaveCount(0);

@@ -1,14 +1,19 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import {
   mockLayoutApi,
   signInFixture,
 } from "../../../../tests/e2e/layout.fixtures";
 
-test("proxy group separators span the scrollable table and distinguish nested rows by color", async ({
-  page,
-  baseURL,
-}) => {
+const firstRuleName = `Regional-${"streaming".repeat(12)}`;
+const bindingOrder = [firstRuleName, "Office", "LAN"];
+
+async function openGroupTree(page: Page, baseURL: string) {
   await mockLayoutApi(page);
+  const rules = [
+    { id: "11", name: "LAN" },
+    { id: "12", name: firstRuleName },
+    { id: "13", name: "Office" },
+  ];
   const groups = [
     {
       id: "10",
@@ -27,7 +32,7 @@ test("proxy group separators span the scrollable table and distinguish nested ro
       parent_id: "10",
       enabled: true,
       config: {},
-      rule_set_ids: [],
+      rule_set_ids: [12, 13, 11],
     },
     {
       id: "1",
@@ -54,7 +59,7 @@ test("proxy group separators span the scrollable table and distinguish nested ro
       builtin_key: "direct",
       enabled: true,
       config: {},
-      rule_set_ids: [],
+      rule_set_ids: [13],
     },
     {
       id: "35",
@@ -67,21 +72,26 @@ test("proxy group separators span the scrollable table and distinguish nested ro
     },
   ];
   await page.route(/\/v1\/admin\/subscribe\/rule-set\/list\b/, (route) =>
-    route.fulfill({ json: { code: 200, data: { list: [], total: 0 } } })
+    route.fulfill({
+      json: { code: 200, data: { list: rules, total: rules.length } },
+    })
   );
   await page.route(/\/v1\/admin\/subscribe\/proxy-group\/list\b/, (route) =>
     route.fulfill({
       json: { code: 200, data: { list: groups, total: groups.length } },
     })
   );
-  await signInFixture(page, baseURL!);
+  await signInFixture(page, baseURL);
   await page.goto("/dashboard/subscribe/proxy-groups");
+  await page.getByRole("button", { name: "Expand group", exact: true }).click();
+}
 
+test("proxy group separators span the scrollable table and distinguish nested rows by color", async ({
+  page,
+  baseURL,
+}) => {
+  await openGroupTree(page, baseURL!);
   const table = page.locator("div.overflow-x-auto.rounded-lg");
-  await expect(
-    page.getByRole("group", { name: "Auto", exact: true })
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Expand all", exact: true }).click();
   const rowFor = (name: string) =>
     page
       .getByRole("group", { name, exact: true })
@@ -137,4 +147,60 @@ test("proxy group separators span the scrollable table and distinguish nested ro
       ).toBeGreaterThanOrEqual(tableWidth);
     }
   }
+});
+
+test("desktop binding summaries show the first bound name and reveal the ordered list on hover", async ({
+  page,
+  baseURL,
+}) => {
+  await openGroupTree(page, baseURL!);
+  const summary = page.getByRole("button", {
+    name: "Rule sets for Streaming (3)",
+  });
+  const first = summary.getByText(firstRuleName, { exact: true });
+  await expect(first).toHaveCSS("white-space", "nowrap");
+  await expect(first).toHaveCSS("text-overflow", "ellipsis");
+  expect(await first.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+    true
+  );
+  const more = summary.getByText("+2", { exact: true });
+  await expect(more).toBeVisible();
+  await expect(summary).not.toContainText(/Office|LAN/);
+  await expect(
+    page.getByRole("button", { name: "Rule sets for Direct (1)" })
+  ).toHaveText("Office");
+  await expect(
+    page.getByText("No rule sets", { exact: true }).first()
+  ).toBeVisible();
+  await expect(page.getByText("MATCH", { exact: true })).toBeVisible();
+
+  await more.hover();
+  const tooltip = page.getByRole("tooltip");
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip.getByRole("listitem")).toHaveText(bindingOrder);
+});
+
+test.describe("mobile binding summaries", () => {
+  test.use({ hasTouch: true, viewport: { width: 375, height: 812 } });
+
+  test("the total beside a child group opens its ordered list on tap", async ({
+    page,
+    baseURL,
+  }) => {
+    await openGroupTree(page, baseURL!);
+    const label = "Rule sets for Streaming (3)";
+    const total = page.getByRole("button", { name: label });
+    await expect(total).toHaveText("3");
+    await expect(total).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(firstRuleName, { exact: true })).toHaveCount(0);
+    await expect(page.getByText("+2", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("0", { exact: true }).first()).toBeVisible();
+
+    await total.tap();
+    const dialog = page.getByRole("dialog", { name: label });
+    await expect(dialog).toBeInViewport({ ratio: 1 });
+    await expect(dialog.getByRole("listitem")).toHaveText(bindingOrder);
+    await page.touchscreen.tap(4, 4);
+    await expect(dialog).toBeHidden();
+  });
 });

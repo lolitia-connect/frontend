@@ -202,21 +202,17 @@
     "groupTypes": {
       "select": "Selector",
       "url-test": "URL test",
-      "fallback": "Fallback (Clash)",
-      "load-balance": "Load balance (Clash)"
+      "fallback": "Fallback",
+      "load-balance": "Load balance"
     },
     "groupOptions": {
-      "hidden": "Hide in Clash clients",
-      "default": "Default outbound",
-      "interrupt_exist_connections": "Interrupt existing connections (sing-box)",
+      "hidden": "Hide group",
       "url": "Test URL",
       "interval": "Test interval (seconds)",
       "tolerance": "Tolerance (ms)",
-      "timeout": "Test timeout (ms, Clash)",
-      "lazy": "Test only when in use (Clash)",
-      "idle_timeout": "Idle timeout (seconds, sing-box)",
+      "timeout": "Test timeout (ms)",
+      "lazy": "Test only when in use",
       "strategy": "Balancing strategy",
-      "singBoxSelector": "sing-box exports this group as a selector.",
       "hiddenBadge": "Hidden"
     },
     "groupTreeDescription": "Drag a handle to reorder siblings. Earlier branches match first, with children before their parent.",
@@ -225,6 +221,7 @@
     "expandGroup": "Expand group",
     "collapseGroup": "Collapse group",
     "selectRuleSets": "Select rule sets",
+    "boundRuleSetsForGroup": "Rule sets for {{group}} ({{total}})",
     "noBoundRuleSets": "No rule sets"
   },
   "templatePreview": {

@@ -47,7 +47,6 @@ const CUSTOM_TEMPLATE_FUNCTIONS = [
   "proxyNames",
   "proxyGroupTargets",
   "clashProxyGroup",
-  "singBoxProxyGroup",
   "proxyGroupFinal",
 ];
 

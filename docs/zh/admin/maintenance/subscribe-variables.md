@@ -63,7 +63,7 @@
 每个客户端应用都可以在客户端表单的“资源引用”标签页中引用可复用的规则集和代理分组。选中的资源会出现在模板上下文中：
 
 - `.RuleSets` 包含 Clash 风格规则集。每个规则集只使用一个来源。`URL` 非空时生成 `http` provider，用 `Format` 和 `Interval` 指定文件格式及刷新间隔。`URL` 为空时生成 `inline` provider，用 `Rules` 填充 `payload`。`Behavior` 指定规则语法。`Type` 保留旧模板可读取的标签，默认值为 `list`。其他字段包括 `Id`、`Name`、`Config`（路由选项）和 `Enabled`。
-- `.ProxyGroups` - 用于生成 Clash 或 sing-box 配置的代理分组。字段包括 `Id`、`Name`、`Type`、`Config`、`RuleSetIds`、`ParentId`、`Preference`、`BuiltinKey` 和 `Enabled`。
+- `.ProxyGroups` 包含共享分组定义。字段包括 `Id`、`Name`、`Type`、`Config`、`RuleSetIds`、`ParentId`、`Preference`、`BuiltinKey` 和 `Enabled`。模板可从 `Config` 读取目标客户端支持的参数。
 - `.Resources` - 聚合对象，包含 `RuleSets` 和 `ProxyGroups`。
 
 `ParentId` 用于建立子分组到父分组的关系。实际匹配时，层级更深的子分组优先级高于父分组；这是匹配优先级，不是模板生成顺序。普通分组的 `Preference` 可为 `proxy-first` 或 `direct-first`。内置代理和直连是始终启用的独立出口，可改名、可绑定多个规则集，`Preference` 为空。只有普通分组可以建立父子关系。
@@ -72,7 +72,7 @@
 
 - `ruleSetByID <id>`、`proxyGroupByID <id>` - 按数据库 ID 查找资源。
 - `proxyGroupByBuiltin` 按 `auto`、`proxy`、`direct`、`final` 查找内置组，支持改名。Auto 固定排在首位，默认隐藏，只测试节点。Proxy 的候选项依次为 Auto、Direct 和节点。Final 固定排在末尾。
-- `clashProxyGroup $group $proxyNames` 生成包含类型参数、候选出口和隐藏状态的 Clash 分组。`singBoxProxyGroup $group $proxyNames` 生成 sing-box outbound，并将秒数转为时长字符串。两种客户端都支持选择器和 URL 测试。指定选择器的默认出口时，若该出口在候选列表中，Clash 会将它排在首位，sing-box 会将它写入 `default`。故障转移和负载均衡在 sing-box 中生成为选择器。
+- `clashProxyGroup $group $proxyNames` 按 `proxyGroupTargets` 的候选出口顺序生成 Clash 分组，并输出 `hidden` 及该类型支持的参数。其他格式的模板可用 `$group.Type`、`$group.Config` 和 `proxyGroupTargets` 组装自己的输出。已有模板仍可显式调用 `singBoxProxyGroup`。
 - `proxyGroupFinal` 返回 Final 的当前名称。在 Clash 的最后一条规则中使用 `MATCH`，在 sing-box 的 `route.final` 中使用同一名称。
 - `proxyGroupParent <group>` - 查找直接父分组；根分组返回空值。
 - `proxyGroupOutlet <group>` - 查找最近的启用祖先分组，作为默认出口。

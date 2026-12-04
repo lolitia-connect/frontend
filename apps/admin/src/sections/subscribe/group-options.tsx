@@ -6,16 +6,8 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 const fields = {
-  select: ["default", "interrupt_exist_connections"],
-  "url-test": [
-    "url",
-    "interval",
-    "tolerance",
-    "timeout",
-    "lazy",
-    "idle_timeout",
-    "interrupt_exist_connections",
-  ],
+  select: [],
+  "url-test": ["url", "interval", "tolerance", "timeout", "lazy"],
   fallback: ["url", "interval", "timeout", "lazy"],
   "load-balance": ["strategy", "url", "interval", "timeout", "lazy"],
 } as const;
@@ -37,22 +29,19 @@ export function optionsForType(kind: string, options: Options) {
 }
 
 const labels: Record<string, string> = {
-  hidden: "Hide in Clash clients",
-  default: "Default outbound",
-  interrupt_exist_connections: "Interrupt existing connections (sing-box)",
+  hidden: "Hide group",
   url: "Test URL",
   interval: "Test interval (seconds)",
   tolerance: "Tolerance (ms)",
-  timeout: "Test timeout (ms, Clash)",
-  lazy: "Test only when in use (Clash)",
-  idle_timeout: "Idle timeout (seconds, sing-box)",
+  timeout: "Test timeout (ms)",
+  lazy: "Test only when in use",
   strategy: "Balancing strategy",
 };
 const typeNames: Record<Kind, string> = {
   select: "Selector",
   "url-test": "URL test",
-  fallback: "Fallback (Clash)",
-  "load-balance": "Load balance (Clash)",
+  fallback: "Fallback",
+  "load-balance": "Load balance",
 };
 
 export function GroupOptions({
@@ -100,18 +89,10 @@ export function GroupOptions({
           </ListBox>
         </Select.Popover>
       </Select>
-      {(kind === "fallback" || kind === "load-balance") && (
-        <p className="text-muted text-xs">
-          {t(
-            "resources.groupOptions.singBoxSelector",
-            "sing-box exports this group as a selector."
-          )}
-        </p>
-      )}
       <div className="grid items-start gap-3 sm:grid-cols-2">
         {["hidden", ...fieldsFor(kind)].map((key) => {
           const title = label(key);
-          if (["hidden", "lazy", "interrupt_exist_connections"].includes(key)) {
+          if (key === "hidden" || key === "lazy") {
             const checked =
               options[key] ??
               (key === "lazy" || (key === "hidden" && builtin === "auto"));
@@ -159,7 +140,7 @@ export function GroupOptions({
                 </Select.Popover>
               </Select>
             );
-          const numeric = !["url", "default"].includes(key);
+          const numeric = key !== "url";
           return (
             <label
               className="block space-y-1 text-sm"
@@ -191,7 +172,7 @@ export function GroupOptions({
                     : undefined
                 }
                 step={numeric ? 1 : undefined}
-                type={numeric ? "number" : key === "url" ? "url" : "text"}
+                type={numeric ? "number" : "url"}
                 value={String(options[key] ?? "")}
               />
             </label>

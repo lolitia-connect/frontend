@@ -150,6 +150,9 @@
     "traffic": "通信量統計",
     "wallet": "残高"
   },
+  "tag": {
+    "remove": "除去 {{name}}"
+  },
   "noResults": "検索結果無",
   "pagination": {
     "pageInfo": "第{{page}}頁、全{{total}}頁",

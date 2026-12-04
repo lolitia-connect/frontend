@@ -194,7 +194,7 @@
     "notApplicable": "无",
     "remoteSource": "网络来源（http）",
     "localSource": "本地规则（inline）",
-    "localRuleCount": "{{count}} 条规则",
+    "localRuleCount_other": "{{count}} 条规则",
     "sourceChangeHint": "保存后，当前来源会替换原来源及其内容。",
     "reorderGroup": "拖动排序：{{name}}",
     "reorderFailed": "保存分组顺序失败，请重试。",

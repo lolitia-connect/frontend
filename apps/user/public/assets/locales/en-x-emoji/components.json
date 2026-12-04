@@ -150,6 +150,9 @@
     "traffic": "📊",
     "wallet": "👛"
   },
+  "tag": {
+    "remove": "❌ {{name}}"
+  },
   "noResults": "🔍📭",
   "pagination": {
     "pageInfo": "📄{{page}}📚{{total}}",

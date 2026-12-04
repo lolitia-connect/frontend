@@ -150,6 +150,9 @@
     "traffic": "Traffic Statistics",
     "wallet": "Balance"
   },
+  "tag": {
+    "remove": "Remove {{name}}"
+  },
   "noResults": "No results found",
   "pagination": {
     "pageInfo": "Page {{page}} of {{total}}",

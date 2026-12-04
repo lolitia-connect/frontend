@@ -103,8 +103,7 @@ Manage subscription templates and download links for different proxy clients.
 
 ## Client Form
 
-A sidebar form that opens when clicking "Add" or "Edit", divided into three tabs.
-
+A sidebar form that opens when clicking "Add" or "Edit", divided into four tabs.
 ### Basic Info
 
 **Icon**
@@ -145,11 +144,13 @@ A sidebar form that opens when clicking "Add" or "Edit", divided into three tabs
 - Function: Custom URL Scheme
 - Example: `clash://`, `vmess://`
 - Purpose: One-click subscription import
+- Hover over or focus the help icon for supported variables and functions.
 
 **Template** - Required
 - Type: Go Template editor
 - Function: Write subscription content using Go template syntax
 - Supports: Syntax highlighting, code completion
+- Use the fullscreen button to expand the editor to the browser viewport. Press `Esc` or click the exit fullscreen button to restore the editor’s original height and keep your draft and undo history.
 - Variables:
   - <code v-pre>{{.SiteName}}</code>: Site name
   - <code v-pre>{{.SubscribeName}}</code>: Subscription name
@@ -158,7 +159,7 @@ A sidebar form that opens when clicking "Add" or "Edit", divided into three tabs
 
 **Template Variable Reference**
 
-For detailed template variable reference, see: [Template Variable Reference](./subscribe-variables.md)
+For the template variables, resource helper functions, and a Clash resource migration example, see the [Template Variable Reference](./subscribe-variables.md). An existing template can keep its proxy conversion and traffic/expiry sections, then replace manually maintained `proxy-groups`, `rule-providers`, and `RULE-SET` entries with resource loops. The template still generates the final client format and rule order. VMess/VLESS examples should use `.Password` or `$.UserInfo.Password`, not the unavailable `.UUID` field.
 
 UserInfo Fields:
 
@@ -168,6 +169,19 @@ UserInfo Fields:
 - `Upload` - Uploaded traffic
 - `Traffic` - Total traffic
 - `SubscribeURL` - Subscription link
+
+### Resources
+
+Under **Subscription Management**, you can define rule sets and proxy groups for your templates.
+
+- **Rule sets** have two source tabs. In **Remote source (http)**, enter the URL, file format and refresh interval for the client to download the list. In **Local rules (inline)**, enter one rule per line for the template’s inline `Rules` payload. Saving keeps only the selected source and replaces any previously saved source. A rule set cannot be deleted while any group references it. The rule set list shows its referencing groups and disables delete until all bindings are removed. New remote lists use the `text` file format by default. For either source, the **Behavior** field defaults to `classical` for typed rules. Select `domain` for a domain list or `ipcidr` for a CIDR list. Templates can read routing options from the rule set’s `Config` field.
+- **Proxy groups** can form a tree of any depth. Drag a group's handle to reorder siblings and move its whole subtree. Rules from earlier branches match first. Within a branch, children match before their parent. Each ordinary group has controls to enable it, add a child, edit it and delete it. The built-in proxy and direct groups are always-on outlets for the proxy-first and direct-first preferences. You can reorder and rename them. Ordinary groups, Proxy, Direct and Auto support multiple rule-set bindings. Final catches unmatched traffic. On upgrade, former children of a built-in outlet become root groups with that outlet as their first choice.
+
+In the group editor, select existing rule sets from the **Bound rule sets** dropdown. Each selection appears as a tag. Use its × button to remove that binding, then save the group.
+
+The group editor offers selector, URL test, fallback and load balance. Each type exposes its settings, including the test URL, interval, tolerance or balancing strategy. **Hide in Clash clients** controls group visibility while keeping the group available for routing. Built-in Auto comes first, is hidden by default and tests the nodes. Proxy lists Auto as its first candidate. Built-in Final comes last and receives the last `MATCH` rule. Resource-aware templates can emit these settings using `clashProxyGroup`, `singBoxProxyGroup` and `proxyGroupFinal`.
+
+In a client form, the **Resources** tab selects the rule sets and proxy groups available to that template. Selecting a child group automatically includes its ancestors so the parent can serve as the default outlet. When rule-set IDs are explicitly selected, rule sets bound to selected groups are also loaded. An empty selection for a resource type continues to mean all resources of that type for compatibility with older clients. Use `.RuleSets`, `.ProxyGroups`, or `.Resources` and helpers such as `ruleSetsForGroup` in the template. The legacy route management URL redirects to rule sets because routing configuration is now stored on rule sets.
 
 ### Downloads
 
@@ -241,7 +255,7 @@ Each platform is optional. When filled, corresponding platform badges will be di
 
 ### Base64 Format Example
 ```go
-{{range .Proxies}}{{.Type}}://{{.UUID}}@{{.Server}}:{{.Port}}?security={{.Security}}&sni={{.SNI}}#{{.Name}}
+{{range .Proxies}}{{.Type}}://{{$.UserInfo.Password}}@{{.Server}}:{{.Port}}?security={{.Security}}&sni={{.SNI}}#{{.Name}}
 {{end}}
 ```
 
@@ -253,8 +267,8 @@ proxies:
     type: {{.Type}}
     server: {{.Server}}
     port: {{.Port}}
-    {{if eq .Type "vless"}}uuid: {{.UUID}}{{end}}
-    {{if eq .Type "vmess"}}uuid: {{.UUID}}{{end}}
+    {{if eq .Type "vless"}}uuid: {{.Password}}{{end}}
+    {{if eq .Type "vmess"}}uuid: {{.Password}}{{end}}
     {{if eq .Type "trojan"}}password: {{.Password}}{{end}}
 {{end}}
 ```
@@ -263,9 +277,9 @@ proxies:
 ```go
 {{range .Proxies}}
 {{if eq .Type "vless"}}
-vless://{{.UUID}}@{{.Server}}:{{.Port}}
+vless://{{$.UserInfo.Password}}@{{.Server}}:{{.Port}}
 {{else if eq .Type "vmess"}}
-vmess://{{.UUID}}@{{.Server}}:{{.Port}}
+vmess://{{$.UserInfo.Password}}@{{.Server}}:{{.Port}}
 {{end}}
 {{end}}
 ```

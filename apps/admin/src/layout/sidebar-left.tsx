@@ -5,8 +5,6 @@ import { Popover } from "@heroui/react";
 import {
   Sidebar,
   SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -39,45 +37,63 @@ export function SidebarLeft({
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [openFlyout, setOpenFlyout] = useState<string | null>(null);
 
+  const groupKey = (item: NavItem, parentKey = "") =>
+    parentKey ? `${parentKey}/${item.title}` : item.title;
+
+  const collectGroupDefaults = (
+    items: NavItem[],
+    result: Record<string, boolean>,
+    parentKey = ""
+  ) => {
+    for (const item of items) {
+      if (!hasChildren(item)) continue;
+      const key = groupKey(item, parentKey);
+      if (result[key] === undefined) result[key] = item.defaultOpen ?? true;
+      collectGroupDefaults(item.items, result, key);
+    }
+  };
+
   React.useEffect(() => {
     setOpenGroups((prev) => {
-      const next: Record<string, boolean> = { ...prev };
-      navs.forEach((nav) => {
-        if (hasChildren(nav) && next[nav.title] === undefined) {
-          next[nav.title] = nav.defaultOpen ?? true;
-        }
-      });
+      const next = { ...prev };
+      collectGroupDefaults(navs, next);
       return next;
     });
   }, [navs]);
 
-  const handleToggleGroup = (title: string) => {
-    setOpenGroups((prev) => ({ ...prev, [title]: !prev[title] }));
+  const handleToggleGroup = (key: string) => {
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const normalize = (p: string) =>
     p.endsWith("/") && p !== "/" ? p.replace(/\/+$/, "") : p;
-  const isActiveUrl = (url: string) => {
+  const isActiveUrl = (url: string, exact = false) => {
     const path = normalize(pathname);
     const target = normalize(url);
-    if (target === "/dashboard") return path === target;
+    if (target === "/dashboard" || exact) return path === target;
     if (path === target) return true;
     return path.startsWith(`${target}/`);
   };
 
   const isNavActive = (nav: NavItem): boolean =>
-    (nav.url ? isActiveUrl(nav.url) : false) ||
-    (nav.activeUrls?.some(isActiveUrl) ?? false) ||
+    (nav.url ? isActiveUrl(nav.url, nav.exact) : false) ||
+    (nav.activeUrls?.some((url) => isActiveUrl(url)) ?? false) ||
     (nav.items?.some(isNavActive) ?? false);
 
   const isGroupActive = (nav: NavItem) => isNavActive(nav);
 
   React.useEffect(() => {
     setOpenGroups((prev) => {
-      const next: Record<string, boolean> = { ...prev };
-      navs.forEach((nav) => {
-        if (hasChildren(nav) && isGroupActive(nav)) next[nav.title] = true;
-      });
+      const next = { ...prev };
+      const expandActiveGroups = (items: NavItem[], parentKey = "") => {
+        for (const item of items) {
+          if (!hasChildren(item)) continue;
+          const key = groupKey(item, parentKey);
+          if (isGroupActive(item)) next[key] = true;
+          expandActiveGroups(item.items, key);
+        }
+      };
+      expandActiveGroups(navs);
       return next;
     });
   }, [pathname, navs]);
@@ -97,6 +113,39 @@ export function SidebarLeft({
         </SidebarMenuButton>
       );
     }
+
+    const renderFlyoutItems = (items: NavItem[], parentKey = "") =>
+      items.map((item) => {
+        const key = groupKey(item, parentKey);
+        if (hasChildren(item)) {
+          return (
+            <li className="space-y-1" key={key}>
+              <div className="px-2 py-1 font-medium text-muted text-xs">
+                {item.title}
+              </div>
+              <ul className="pl-2">{renderFlyoutItems(item.items, key)}</ul>
+            </li>
+          );
+        }
+        return (
+          <li key={key}>
+            <Link
+              aria-current={isNavActive(item) ? "page" : undefined}
+              className={cn(
+                "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-focus",
+                isNavActive(item)
+                  ? "bg-primary-50 font-medium text-primary-500 dark:bg-default dark:text-foreground"
+                  : "text-default-600 hover:bg-primary-50 hover:text-primary-500 dark:hover:bg-default dark:hover:text-foreground"
+              )}
+              onClick={() => setOpenFlyout(null)}
+              to={item.url || "/dashboard"}
+            >
+              {item.icon && <Icon className="size-4" icon={item.icon} />}
+              <span className="truncate">{item.title}</span>
+            </Link>
+          </li>
+        );
+      });
 
     return (
       <Popover
@@ -118,31 +167,73 @@ export function SidebarLeft({
             <Popover.Heading className="border-b px-3 py-2 font-medium text-muted text-xs">
               {nav.title}
             </Popover.Heading>
-            <ul className="p-1">
-              {nav.items?.map((item) => (
-                <li key={item.title}>
-                  <Link
-                    aria-current={isNavActive(item) ? "page" : undefined}
-                    className={cn(
-                      "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-focus",
-                      isNavActive(item)
-                        ? "bg-primary-50 font-medium text-primary-500 dark:bg-default dark:text-foreground"
-                        : "text-default-600 hover:bg-primary-50 hover:text-primary-500 dark:hover:bg-default dark:hover:text-foreground"
-                    )}
-                    onClick={() => setOpenFlyout(null)}
-                    to={item.url}
-                  >
-                    {item.icon && <Icon className="size-4" icon={item.icon} />}
-                    <span className="truncate">{item.title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <ul className="space-y-1 p-1">{renderFlyoutItems(nav.items)}</ul>
           </Popover.Dialog>
         </Popover.Content>
       </Popover>
     );
   };
+
+  const renderExpandedItems = (
+    items: NavItem[],
+    parentKey = "",
+    depth = 0
+  ): React.ReactNode =>
+    items.map((item) => {
+      const key = groupKey(item, parentKey);
+      if (hasChildren(item)) {
+        const isOpen = openGroups[key] ?? false;
+        return (
+          <SidebarMenuItem
+            className={cn("py-1", depth > 1 && "ml-2")}
+            key={key}
+          >
+            <SidebarMenuButton
+              aria-expanded={isOpen}
+              className="group/nav-label flex h-8 w-full items-center justify-between text-default-600 hover:bg-primary-50 hover:text-primary-500 dark:hover:bg-default dark:hover:text-foreground"
+              isActive={false}
+              onClick={() => handleToggleGroup(key)}
+              size="sm"
+              style={{ fontWeight: 500 }}
+              tabIndex={0}
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                {item.icon && (
+                  <Icon className="size-4 shrink-0" icon={item.icon} />
+                )}
+                <span className="truncate text-sm">{item.title}</span>
+              </span>
+              <Icon
+                className={`ml-2 size-4 transition-transform ${isOpen ? "" : "-rotate-90"}`}
+                icon="mdi:chevron-down"
+              />
+            </SidebarMenuButton>
+            {isOpen && (
+              <SidebarMenu className="mt-1 pl-3">
+                {renderExpandedItems(item.items, key, depth + 1)}
+              </SidebarMenu>
+            )}
+          </SidebarMenuItem>
+        );
+      }
+
+      return (
+        <SidebarMenuItem key={key}>
+          <SidebarMenuButton
+            asChild
+            className="h-8"
+            isActive={isNavActive(item)}
+            size="sm"
+            tooltip={item.title}
+          >
+            <Link to={item.url || "/dashboard"}>
+              {item.icon && <Icon className="size-4" icon={item.icon} />}
+              <span className="text-sm">{item.title}</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      );
+    });
 
   return (
     <Sidebar className="border-r-0" collapsible="icon" {...props}>
@@ -182,121 +273,74 @@ export function SidebarLeft({
       </SidebarHeader>
 
       <SidebarContent className="py-2">
-        <div className="flex w-full flex-col gap-1">
-          {!isMobile && state === "collapsed"
-            ? navs.map((nav) => (
-                <div className="mx-auto" key={nav.title}>
-                  {renderCollapsedFlyout(nav)}
-                </div>
-              ))
-            : navs.map((nav) => {
-                if (hasChildren(nav)) {
-                  const isOpen = openGroups[nav.title] ?? false;
-                  return (
-                    <SidebarGroup className={cn("py-1")} key={nav.title}>
-                      <SidebarMenuButton
-                        aria-expanded={isOpen}
-                        className={cn(
-                          "group/nav-label mb-2 flex h-8 w-full items-center justify-between text-default-600 hover:bg-primary-50 hover:text-primary-500 dark:hover:bg-default dark:hover:text-foreground"
-                        )}
-                        isActive={false}
-                        onClick={() => handleToggleGroup(nav.title)}
-                        size="sm"
-                        style={{ fontWeight: 500 }}
-                        tabIndex={0}
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          {"icon" in nav && (nav as any).icon ? (
-                            <Icon
-                              className="size-4 shrink-0"
-                              icon={(nav as any).icon}
-                            />
-                          ) : null}
-                          <span className="truncate text-sm">{nav.title}</span>
-                        </span>
-                        <Icon
-                          className={`ml-2 size-4 transition-transform ${isOpen ? "" : "-rotate-90"}`}
-                          icon="mdi:chevron-down"
-                        />
-                      </SidebarMenuButton>
-                      {isOpen && (
-                        <SidebarGroupContent className="px-4">
-                          <SidebarMenu>
-                            {nav.items?.map((item: any) => (
-                              <SidebarMenuItem key={item.title}>
-                                <SidebarMenuButton
-                                  asChild
-                                  className="h-8"
-                                  isActive={isNavActive(item)}
-                                  size="sm"
-                                  tooltip={item.title}
-                                >
-                                  <Link to={item.url}>
-                                    {item.icon && (
-                                      <Icon
-                                        className="size-4"
-                                        icon={item.icon}
-                                      />
-                                    )}
-                                    <span className="text-sm">
-                                      {item.title}
-                                    </span>
-                                  </Link>
-                                </SidebarMenuButton>
-                              </SidebarMenuItem>
-                            ))}
-                          </SidebarMenu>
-                        </SidebarGroupContent>
-                      )}
-                    </SidebarGroup>
-                  );
-                }
-
+        {!isMobile && state === "collapsed" ? (
+          <div className="flex w-full flex-col gap-1">
+            {navs.map((nav) => (
+              <div className="mx-auto" key={nav.title}>
+                {renderCollapsedFlyout(nav)}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="flex w-full flex-col gap-1">
+            {navs.map((nav) => {
+              const key = groupKey(nav);
+              if (hasChildren(nav)) {
+                const isOpen = openGroups[key] ?? false;
                 return (
-                  <SidebarGroup className="py-1" key={nav.title}>
-                    <SidebarGroupContent>
-                      <SidebarMenu>
-                        <SidebarMenuItem>
-                          <SidebarMenuButton
-                            asChild={"url" in nav && !!(nav as any).url}
-                            className="h-8"
-                            isActive={
-                              "url" in nav && (nav as any).url
-                                ? isActiveUrl((nav as any).url)
-                                : false
-                            }
-                            size="sm"
-                            tooltip={nav.title}
-                          >
-                            {"url" in nav && (nav as any).url ? (
-                              <Link to={(nav as any).url}>
-                                {"icon" in nav && (nav as any).icon ? (
-                                  <Icon
-                                    className="size-4"
-                                    icon={(nav as any).icon}
-                                  />
-                                ) : null}
-                                <span className="text-sm">{nav.title}</span>
-                              </Link>
-                            ) : (
-                              <>
-                                {"icon" in nav && (nav as any).icon ? (
-                                  <Icon
-                                    className="size-4"
-                                    icon={(nav as any).icon}
-                                  />
-                                ) : null}
-                                <span className="text-sm">{nav.title}</span>
-                              </>
-                            )}
-                          </SidebarMenuButton>
-                        </SidebarMenuItem>
+                  <div className="py-1" key={key}>
+                    <SidebarMenuButton
+                      aria-expanded={isOpen}
+                      className="group/nav-label flex h-8 w-full items-center justify-between text-default-600 hover:bg-primary-50 hover:text-primary-500 dark:hover:bg-default dark:hover:text-foreground"
+                      isActive={false}
+                      onClick={() => handleToggleGroup(key)}
+                      size="sm"
+                      style={{ fontWeight: 500 }}
+                      tabIndex={0}
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        {nav.icon && (
+                          <Icon className="size-4 shrink-0" icon={nav.icon} />
+                        )}
+                        <span className="truncate text-sm">{nav.title}</span>
+                      </span>
+                      <Icon
+                        className={`ml-2 size-4 transition-transform ${isOpen ? "" : "-rotate-90"}`}
+                        icon="mdi:chevron-down"
+                      />
+                    </SidebarMenuButton>
+                    {isOpen && (
+                      <SidebarMenu className="mt-1 px-4">
+                        {renderExpandedItems(nav.items, key, 1)}
                       </SidebarMenu>
-                    </SidebarGroupContent>
-                  </SidebarGroup>
+                    )}
+                  </div>
                 );
-              })}
-        </div>
+              }
+
+              return (
+                <SidebarMenu key={key}>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      className="h-8"
+                      isActive={isNavActive(nav)}
+                      size="sm"
+                      tooltip={nav.title}
+                    >
+                      <Link to={nav.url || "/dashboard"}>
+                        {nav.icon && (
+                          <Icon className="size-4" icon={nav.icon} />
+                        )}
+                        <span className="text-sm">{nav.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              );
+            })}
+          </div>
+        )}
       </SidebarContent>
     </Sidebar>
   );

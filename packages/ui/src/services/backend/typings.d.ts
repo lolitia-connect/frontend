@@ -384,6 +384,7 @@ declare namespace BackendAPI {
     enabled?: boolean;
     node_type?: string;
     is_hidden?: boolean;
+    sort?: number;
     node_group_ids?: string[];
   };
 
@@ -460,12 +461,27 @@ declare namespace BackendAPI {
     template: string;
     output_format: string;
     default_params?: string;
+    rule_set_ids?: number[];
+    proxy_group_ids?: number[];
+    route_ids?: number[];
     download_link: DownloadLink;
   };
 
   type CreateSubscribeGroupRequest = {
     name: string;
     description: string;
+  };
+
+  type CreateSubscribeProxyGroupRequest = {
+    name: string;
+    description?: string;
+    type?: string;
+    config: Record<string, any>;
+    rule_set_ids?: number[];
+    parent_id?: string;
+    preference?: string;
+    builtin_key?: string;
+    enabled: boolean;
   };
 
   type CreateSubscribeRequest = {
@@ -495,6 +511,27 @@ declare namespace BackendAPI {
     renewal_reset?: boolean;
     show_original_price: boolean;
     auto_create_group: boolean;
+  };
+
+  type CreateSubscribeRouteRequest = {
+    name: string;
+    description?: string;
+    type?: string;
+    config: Record<string, any>;
+    enabled: boolean;
+  };
+
+  type CreateSubscribeRuleSetRequest = {
+    name: string;
+    description?: string;
+    type?: string;
+    url: string;
+    rules?: string[];
+    config: Record<string, any>;
+    behavior?: string;
+    format?: string;
+    interval?: number;
+    enabled: boolean;
   };
 
   type CreateTicketFollowRequest = {
@@ -609,7 +646,19 @@ declare namespace BackendAPI {
     id: string;
   };
 
+  type DeleteSubscribeProxyGroupRequest = {
+    id: string;
+  };
+
   type DeleteSubscribeRequest = {
+    id: string;
+  };
+
+  type DeleteSubscribeRouteRequest = {
+    id: string;
+  };
+
+  type DeleteSubscribeRuleSetRequest = {
     id: string;
   };
 
@@ -1192,6 +1241,10 @@ declare namespace BackendAPI {
     list: MessageLog[];
   };
 
+  type GetNekoproxyBindingRequest = {
+    node_id: number;
+  };
+
   type GetNodeGroupListRequest = {
     page: number;
     size: number;
@@ -1381,6 +1434,36 @@ declare namespace BackendAPI {
   type GetSubscribeLogResponse = {
     list: UserSubscribeLog[];
     total: number;
+  };
+
+  type GetSubscribeProxyGroupListRequest = {
+    page: number;
+    size: number;
+  };
+
+  type GetSubscribeProxyGroupListResponse = {
+    total: number;
+    list: SubscribeProxyGroup[];
+  };
+
+  type GetSubscribeRouteListRequest = {
+    page: number;
+    size: number;
+  };
+
+  type GetSubscribeRouteListResponse = {
+    total: number;
+    list: SubscribeRoute[];
+  };
+
+  type GetSubscribeRuleSetListRequest = {
+    page: number;
+    size: number;
+  };
+
+  type GetSubscribeRuleSetListResponse = {
+    total: number;
+    list: SubscribeRuleSet[];
   };
 
   type GetSubscriptionRequest = {
@@ -1857,6 +1940,10 @@ declare namespace BackendAPI {
     search?: string;
   };
 
+  type getV1AdminServerNekoproxyBindingParams = {
+    node_id: number;
+  };
+
   type getV1AdminServerNodeConfigParams = {
     server_id: number;
   };
@@ -1882,6 +1969,21 @@ declare namespace BackendAPI {
     language?: string;
     search?: string;
     node_group_id?: number;
+  };
+
+  type getV1AdminSubscribeProxyGroupListParams = {
+    page: number;
+    size: number;
+  };
+
+  type getV1AdminSubscribeRouteListParams = {
+    page: number;
+    size: number;
+  };
+
+  type getV1AdminSubscribeRuleSetListParams = {
+    page: number;
+    size: number;
   };
 
   type getV1AdminTicketDetailParams = {
@@ -1962,6 +2064,13 @@ declare namespace BackendAPI {
     subscribe_id: number;
     start_time: number;
     end_time: number;
+  };
+
+  type getV1AdminWithdrawalListParams = {
+    page: number;
+    size: number;
+    status?: number;
+    user_id?: number;
   };
 
   type getV1AuthCheckParams = {
@@ -2062,6 +2171,18 @@ declare namespace BackendAPI {
     orderNo: string;
   };
 
+  type GetWithdrawalListRequest = {
+    page: number;
+    size: number;
+    status?: number;
+    user_id?: number;
+  };
+
+  type GetWithdrawalListResponse = {
+    list: WithdrawalLog[];
+    total: number;
+  };
+
   type GiftLog = {
     type: number;
     user_id: string;
@@ -2146,6 +2267,10 @@ declare namespace BackendAPI {
 
   type LoginResponse = {
     token: string;
+    invite_required?: boolean;
+    oauth_token?: string;
+    email_required?: boolean;
+    email_verify?: boolean;
   };
 
   type LogResponse = {
@@ -2194,10 +2319,17 @@ declare namespace BackendAPI {
   };
 
   type NekoproxyBinding = {
+    sync_on_save: boolean;
     node_id: string;
     api_url: string;
     forward_id: string;
     session_id: string;
+  };
+
+  type NekoproxyBindingUpdate = {
+    action: string;
+    forward_id?: string;
+    session_id?: string;
   };
 
   type NekoproxyChain = {
@@ -2229,6 +2361,12 @@ declare namespace BackendAPI {
     enabled: boolean;
     paused: boolean;
     sessions: NekoproxySession[];
+  };
+
+  type NekoproxyNodeEntry = {
+    binding?: NekoproxyBinding;
+    address: string;
+    port: number;
   };
 
   type NekoproxyNodeOptions = {
@@ -2276,7 +2414,7 @@ declare namespace BackendAPI {
     enabled?: boolean;
     node_type: string;
     is_hidden?: boolean;
-    sort?: number;
+    sort: number;
     node_group_id?: string;
     node_group_ids?: string[];
     created_at: number;
@@ -2370,10 +2508,18 @@ declare namespace BackendAPI {
   type OAuthLoginGetTokenRequest = {
     method: string;
     callback: any;
+    invite?: string;
   };
 
   type OAuthLoginResponse = {
     redirect: string;
+  };
+
+  type OAuthRegisterRequest = {
+    oauth_token: string;
+    invite?: string;
+    email?: string;
+    code?: string;
   };
 
   type OnlineUser = {
@@ -2583,6 +2729,10 @@ declare namespace BackendAPI {
   };
 
   type postV2PublicOrdersOrderNoEventTicketParams = {
+    orderNo: string;
+  };
+
+  type postV2PublicOrdersOrderNoReconcileParams = {
     orderNo: string;
   };
 
@@ -3094,6 +3244,12 @@ declare namespace BackendAPI {
     all: OrdersStatistics;
   };
 
+  type ReviewWithdrawalRequest = {
+    id: string;
+    status: number;
+    reason?: string;
+  };
+
   type SecurityConfig = {
     sni: string;
     allow_insecure?: boolean;
@@ -3187,6 +3343,8 @@ declare namespace BackendAPI {
   };
 
   type ServerNodeProtocol = {
+    id: string;
+    name: string;
     type: string;
     ratio: number;
   };
@@ -3331,6 +3489,11 @@ declare namespace BackendAPI {
     sort: number;
   };
 
+  type SortSubscribeProxyGroupsRequest = {
+    parent_id?: string;
+    ids: string[];
+  };
+
   type StopBatchSendEmailTaskRequest = {
     id: string;
   };
@@ -3378,6 +3541,9 @@ declare namespace BackendAPI {
     template: string;
     output_format: string;
     default_params?: string;
+    rule_set_ids?: number[];
+    proxy_group_ids?: number[];
+    route_ids?: number[];
     download_link?: DownloadLink;
     created_at: number;
     updated_at: number;
@@ -3463,6 +3629,22 @@ declare namespace BackendAPI {
     timestamp: number;
   };
 
+  type SubscribeProxyGroup = {
+    id: string;
+    name: string;
+    description?: string;
+    type: string;
+    config: Record<string, any>;
+    rule_set_ids?: number[];
+    parent_id?: string;
+    sort: number;
+    preference: string;
+    builtin_key?: string;
+    enabled: boolean;
+    created_at: number;
+    updated_at: number;
+  };
+
   type SubscribeRequest = {
     Token: string;
     Type: string;
@@ -3475,6 +3657,33 @@ declare namespace BackendAPI {
     Config: number[];
     Header: string;
     Headers: Record<string, any>;
+  };
+
+  type SubscribeRoute = {
+    id: string;
+    name: string;
+    description?: string;
+    type: string;
+    config: Record<string, any>;
+    enabled: boolean;
+    created_at: number;
+    updated_at: number;
+  };
+
+  type SubscribeRuleSet = {
+    id: string;
+    name: string;
+    description?: string;
+    type: string;
+    url: string;
+    rules?: string[];
+    config: Record<string, any>;
+    behavior?: string;
+    format?: string;
+    interval: number;
+    enabled: boolean;
+    created_at: number;
+    updated_at: number;
   };
 
   type SubscribeSortRequest = {
@@ -3774,7 +3983,7 @@ declare namespace BackendAPI {
     name: string;
     type?: string;
     description: string;
-    sort: number;
+    sort?: number;
     for_calculation?: boolean;
     is_expired_group?: boolean;
     expired_days_limit?: number;
@@ -3785,11 +3994,8 @@ declare namespace BackendAPI {
   };
 
   type UpdateNodeRequest = {
-    nekoproxy_binding?: {
-      action: "bind" | "unbind" | "sync";
-      forward_id?: string;
-      session_id?: string;
-    };
+    nekoproxy_binding?: NekoproxyBindingUpdate;
+    nekoproxy_sync_on_save?: boolean;
     id: string;
     name: string;
     tags?: string[];
@@ -3801,6 +4007,7 @@ declare namespace BackendAPI {
     enabled?: boolean;
     node_type?: string;
     is_hidden?: boolean;
+    sort?: number;
     node_group_ids?: string[];
   };
 
@@ -3871,6 +4078,9 @@ declare namespace BackendAPI {
     template: string;
     output_format: string;
     default_params?: string;
+    rule_set_ids?: number[];
+    proxy_group_ids?: number[];
+    route_ids?: number[];
     download_link?: DownloadLink;
   };
 
@@ -3878,6 +4088,19 @@ declare namespace BackendAPI {
     id: string;
     name: string;
     description: string;
+  };
+
+  type UpdateSubscribeProxyGroupRequest = {
+    name: string;
+    description?: string;
+    type?: string;
+    config: Record<string, any>;
+    rule_set_ids?: number[];
+    parent_id?: string;
+    preference?: string;
+    builtin_key?: string;
+    enabled: boolean;
+    id: string;
   };
 
   type UpdateSubscribeRequest = {
@@ -3908,6 +4131,29 @@ declare namespace BackendAPI {
     reset_cycle: number;
     renewal_reset?: boolean;
     show_original_price: boolean;
+  };
+
+  type UpdateSubscribeRouteRequest = {
+    name: string;
+    description?: string;
+    type?: string;
+    config: Record<string, any>;
+    enabled: boolean;
+    id: string;
+  };
+
+  type UpdateSubscribeRuleSetRequest = {
+    name: string;
+    description?: string;
+    type?: string;
+    url: string;
+    rules?: string[];
+    config: Record<string, any>;
+    behavior?: string;
+    format?: string;
+    interval?: number;
+    enabled: boolean;
+    id: string;
   };
 
   type UpdateTicketStatusRequest = {
@@ -4270,6 +4516,10 @@ declare namespace BackendAPI {
     amount: number;
     currency: string;
     expires_at: number;
+  };
+
+  type V2ReconcileOrderRequest = {
+    checkout_token?: string;
   };
 
   type VeifyConfig = {

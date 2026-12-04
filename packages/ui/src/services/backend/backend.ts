@@ -863,7 +863,9 @@ export async function getV1AdminGroupSubscribeMapping(options?: {
     msg?: string;
     data?: BackendAPI.GetSubscribeGroupMappingResponse;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/group/subscribe/mapping`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/group/subscribe/mapping`,
     {
       method: "GET",
       ...(options || {}),
@@ -876,7 +878,9 @@ export async function getV1AdminLogAdminActionList(
   options?: { [key: string]: any }
 ) {
   return request<{ code?: number; msg?: string; data?: any }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/log/admin-action/list`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/log/admin-action/list`,
     {
       method: "GET",
       params: {
@@ -1052,7 +1056,9 @@ export async function getV1AdminLogServerTrafficList(
     msg?: string;
     data?: BackendAPI.FilterServerTrafficLogResponse;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/log/server/traffic/list`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/log/server/traffic/list`,
     {
       method: "GET",
       params: {
@@ -1303,7 +1309,9 @@ export async function postV1AdminMarketingQuotaCreate(
   options?: { [key: string]: any }
 ) {
   return request<{ code?: number; msg?: string; data?: any }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/marketing/quota/create`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/marketing/quota/create`,
     {
       method: "POST",
       headers: {
@@ -1833,7 +1841,9 @@ export async function deleteV1AdminRedemptionCodeBatch(
   options?: { [key: string]: any }
 ) {
   return request<{ code?: number; msg?: string; data?: any }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/redemption/code/batch`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/redemption/code/batch`,
     {
       method: "DELETE",
       headers: {
@@ -1870,7 +1880,9 @@ export async function putV1AdminRedemptionCodeStatus(
   options?: { [key: string]: any }
 ) {
   return request<{ code?: number; msg?: string; data?: any }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/redemption/code/status`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/redemption/code/status`,
     {
       method: "PUT",
       headers: {
@@ -1891,7 +1903,9 @@ export async function getV1AdminRedemptionRecordList(
     msg?: string;
     data?: BackendAPI.GetRedemptionRecordListResponse;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/redemption/record/list`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/redemption/record/list`,
     {
       method: "GET",
       params: {
@@ -1951,6 +1965,28 @@ export async function getV1AdminServerList(
     },
     ...(options || {}),
   });
+}
+
+export async function getV1AdminServerNekoproxyBinding(
+  params: BackendAPI.getV1AdminServerNekoproxyBindingParams,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.NekoproxyNodeEntry;
+  }>(
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/server/nekoproxy/binding`,
+    {
+      method: "GET",
+      params: {
+        ...params,
+      },
+      ...(options || {}),
+    }
+  );
 }
 
 export async function putV1AdminServerNekoproxyBinding(
@@ -2444,7 +2480,9 @@ export async function deleteV1AdminSubscribeGroupBatch(
   options?: { [key: string]: any }
 ) {
   return request<{ code?: number; msg?: string; data?: any }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/subscribe/group/batch`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/subscribe/group/batch`,
     {
       method: "DELETE",
       headers: {
@@ -2489,6 +2527,112 @@ export async function getV1AdminSubscribeList(
   });
 }
 
+export async function putV1AdminSubscribeProxyGroup(
+  body: BackendAPI.UpdateSubscribeProxyGroupRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.SubscribeProxyGroup;
+  }>(
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/subscribe/proxy-group`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+export async function postV1AdminSubscribeProxyGroup(
+  body: BackendAPI.CreateSubscribeProxyGroupRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.SubscribeProxyGroup;
+  }>(
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/subscribe/proxy-group`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+export async function deleteV1AdminSubscribeProxyGroup(
+  body: BackendAPI.DeleteSubscribeProxyGroupRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{ code?: number; msg?: string; data?: any }>(
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/subscribe/proxy-group`,
+    {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+export async function getV1AdminSubscribeProxyGroupList(
+  params: BackendAPI.getV1AdminSubscribeProxyGroupListParams,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.GetSubscribeProxyGroupListResponse;
+  }>(
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/subscribe/proxy-group/list`,
+    {
+      method: "GET",
+      params: {
+        ...params,
+      },
+      ...(options || {}),
+    }
+  );
+}
+
+export async function postV1AdminSubscribeProxyGroupSort(
+  body: BackendAPI.SortSubscribeProxyGroupsRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{ code?: number; msg?: string; data?: any }>(
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/subscribe/proxy-group/sort`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
 export async function postV1AdminSubscribeResetAllToken(options?: {
   [key: string]: any;
 }) {
@@ -2502,6 +2646,160 @@ export async function postV1AdminSubscribeResetAllToken(options?: {
     }/v1/admin/subscribe/reset_all_token`,
     {
       method: "POST",
+      ...(options || {}),
+    }
+  );
+}
+
+export async function putV1AdminSubscribeRoute(
+  body: BackendAPI.UpdateSubscribeRouteRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.SubscribeRoute;
+  }>(`${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/subscribe/route`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    data: body,
+    ...(options || {}),
+  });
+}
+
+export async function postV1AdminSubscribeRoute(
+  body: BackendAPI.CreateSubscribeRouteRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.SubscribeRoute;
+  }>(`${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/subscribe/route`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    data: body,
+    ...(options || {}),
+  });
+}
+
+export async function deleteV1AdminSubscribeRoute(
+  body: BackendAPI.DeleteSubscribeRouteRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{ code?: number; msg?: string; data?: any }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/subscribe/route`,
+    {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+export async function getV1AdminSubscribeRouteList(
+  params: BackendAPI.getV1AdminSubscribeRouteListParams,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.GetSubscribeRouteListResponse;
+  }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/subscribe/route/list`,
+    {
+      method: "GET",
+      params: {
+        ...params,
+      },
+      ...(options || {}),
+    }
+  );
+}
+
+export async function putV1AdminSubscribeRuleSet(
+  body: BackendAPI.UpdateSubscribeRuleSetRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.SubscribeRuleSet;
+  }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/subscribe/rule-set`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+export async function postV1AdminSubscribeRuleSet(
+  body: BackendAPI.CreateSubscribeRuleSetRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.SubscribeRuleSet;
+  }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/subscribe/rule-set`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+export async function deleteV1AdminSubscribeRuleSet(
+  body: BackendAPI.DeleteSubscribeRuleSetRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{ code?: number; msg?: string; data?: any }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/subscribe/rule-set`,
+    {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+export async function getV1AdminSubscribeRuleSetList(
+  params: BackendAPI.getV1AdminSubscribeRuleSetListParams,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.GetSubscribeRuleSetListResponse;
+  }>(
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/subscribe/rule-set/list`,
+    {
+      method: "GET",
+      params: {
+        ...params,
+      },
       ...(options || {}),
     }
   );
@@ -2532,7 +2830,9 @@ export async function getV1AdminSystemCurrencyConfig(options?: {
     msg?: string;
     data?: BackendAPI.CurrencyConfig;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/system/currency_config`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/system/currency_config`,
     {
       method: "GET",
       ...(options || {}),
@@ -2545,7 +2845,9 @@ export async function putV1AdminSystemCurrencyConfig(
   options?: { [key: string]: any }
 ) {
   return request<{ code?: number; msg?: string; data?: any }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/system/currency_config`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/system/currency_config`,
     {
       method: "PUT",
       headers: {
@@ -2704,7 +3006,9 @@ export async function getV1AdminSystemRegisterConfig(options?: {
     msg?: string;
     data?: BackendAPI.RegisterConfig;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/system/register_config`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/system/register_config`,
     {
       method: "GET",
       ...(options || {}),
@@ -2717,7 +3021,9 @@ export async function putV1AdminSystemRegisterConfig(
   options?: { [key: string]: any }
 ) {
   return request<{ code?: number; msg?: string; data?: any }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/system/register_config`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/system/register_config`,
     {
       method: "PUT",
       headers: {
@@ -2799,7 +3105,9 @@ export async function getV1AdminSystemSubscribeConfig(options?: {
     msg?: string;
     data?: BackendAPI.SubscribeConfig;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/system/subscribe_config`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/system/subscribe_config`,
     {
       method: "GET",
       ...(options || {}),
@@ -2812,7 +3120,9 @@ export async function putV1AdminSystemSubscribeConfig(
   options?: { [key: string]: any }
 ) {
   return request<{ code?: number; msg?: string; data?: any }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/system/subscribe_config`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/system/subscribe_config`,
     {
       method: "PUT",
       headers: {
@@ -3381,7 +3691,9 @@ export async function getV1AdminUserSubscribeDetail(
     msg?: string;
     data?: BackendAPI.UserSubscribeDetail;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/user/subscribe/detail`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/user/subscribe/detail`,
     {
       method: "GET",
       params: {
@@ -3401,7 +3713,9 @@ export async function getV1AdminUserSubscribeDevice(
     msg?: string;
     data?: BackendAPI.GetUserSubscribeDevicesResponse;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/user/subscribe/device`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/user/subscribe/device`,
     {
       method: "GET",
       params: {
@@ -3497,7 +3811,9 @@ export async function postV1AdminUserSubscribeToggle(
   options?: { [key: string]: any }
 ) {
   return request<{ code?: number; msg?: string; data?: any }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/user/subscribe/toggle`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/admin/user/subscribe/toggle`,
     {
       method: "POST",
       headers: {
@@ -3531,6 +3847,40 @@ export async function getV1AdminUserSubscribeTrafficLogs(
   );
 }
 
+export async function getV1AdminWithdrawalList(
+  params: BackendAPI.getV1AdminWithdrawalListParams,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.GetWithdrawalListResponse;
+  }>(`${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/withdrawal/list`, {
+    method: "GET",
+    params: {
+      ...params,
+    },
+    ...(options || {}),
+  });
+}
+
+export async function putV1AdminWithdrawalStatus(
+  body: BackendAPI.ReviewWithdrawalRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{ code?: number; msg?: string; data?: any }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/withdrawal/status`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
 export async function postV1AuthAdminCaptchaGenerate(options?: {
   [key: string]: any;
 }) {
@@ -3539,7 +3889,9 @@ export async function postV1AuthAdminCaptchaGenerate(options?: {
     msg?: string;
     data?: BackendAPI.GenerateCaptchaResponse;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/auth/admin/captcha/generate`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/auth/admin/captcha/generate`,
     {
       method: "POST",
       ...(options || {}),
@@ -3771,6 +4123,24 @@ export async function postV1AuthOauthLoginToken(
     msg?: string;
     data?: BackendAPI.LoginResponse;
   }>(`${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/auth/oauth/login/token`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    data: body,
+    ...(options || {}),
+  });
+}
+
+export async function postV1AuthOauthRegister(
+  body: BackendAPI.OAuthRegisterRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.LoginResponse;
+  }>(`${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/auth/oauth/register`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -4206,7 +4576,9 @@ export async function postV1PublicPortalOrderCheckout(
     msg?: string;
     data?: BackendAPI.CheckoutOrderResponse;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/public/portal/order/checkout`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/public/portal/order/checkout`,
     {
       method: "POST",
       headers: {
@@ -4246,7 +4618,9 @@ export async function getV1PublicPortalPaymentMethod(options?: {
     msg?: string;
     data?: BackendAPI.GetAvailablePaymentMethodsResponse;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/public/portal/payment-method`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/public/portal/payment-method`,
     {
       method: "GET",
       ...(options || {}),
@@ -4461,7 +4835,9 @@ export async function getV1PublicUserAffiliateCount(options?: {
     msg?: string;
     data?: BackendAPI.QueryUserAffiliateCountResponse;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/public/user/affiliate/count`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/public/user/affiliate/count`,
     {
       method: "GET",
       ...(options || {}),
@@ -4834,7 +5210,9 @@ export async function putV1PublicUserSubscribeToken(
   options?: { [key: string]: any }
 ) {
   return request<{ code?: number; msg?: string; data?: any }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/public/user/subscribe_token`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/public/user/subscribe_token`,
     {
       method: "PUT",
       headers: {
@@ -4904,7 +5282,9 @@ export async function postV1PublicUserUnbindTelegram(options?: {
   [key: string]: any;
 }) {
   return request<{ code?: number; msg?: string; data?: any }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/public/user/unbind_telegram`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/public/user/unbind_telegram`,
     {
       method: "POST",
       ...(options || {}),
@@ -4938,7 +5318,9 @@ export async function postV1PublicUserUnsubscribePre(
     msg?: string;
     data?: BackendAPI.PreUnsubscribeResponse;
   }>(
-    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/public/user/unsubscribe/pre`,
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v1/public/user/unsubscribe/pre`,
     {
       method: "POST",
       headers: {
@@ -5085,6 +5467,32 @@ export async function getV2PublicOrdersOrderNoEvents(
     {
       method: "GET",
       params: { ...queryParams },
+      ...(options || {}),
+    }
+  );
+}
+
+export async function postV2PublicOrdersOrderNoReconcile(
+  params: BackendAPI.postV2PublicOrdersOrderNoReconcileParams,
+  body: BackendAPI.V2ReconcileOrderRequest,
+  options?: { [key: string]: any }
+) {
+  const { orderNo: param0, ...queryParams } = params;
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.V2OrderResponse;
+  }>(
+    `${
+      process.env.NEXT_PUBLIC_API_PREFIX || ""
+    }/v2/public/orders/${param0}/reconcile`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      params: { ...queryParams },
+      data: body,
       ...(options || {}),
     }
   );

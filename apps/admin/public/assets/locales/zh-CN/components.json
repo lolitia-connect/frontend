@@ -120,6 +120,9 @@
     "followSystem": "系统默认",
     "label": "语言"
   },
+  "tag": {
+    "remove": "移除「{{name}}」"
+  },
   "noResults": "未找到结果",
   "pagination": {
     "pageInfo": "第 {{page}} 页，共 {{total}} 页",

@@ -23,6 +23,8 @@ export const routeI18nNamespaces: Record<string, string[]> = {
   "/dashboard/product": ["product"],
   "/dashboard/servers": ["servers"],
   "/dashboard/subscribe": ["subscribe"],
+  "/dashboard/subscribe/rule-sets": ["subscribe"],
+  "/dashboard/subscribe/proxy-groups": ["subscribe"],
   "/dashboard/system": ["system"],
   "/dashboard/ticket": ["ticket"],
   "/dashboard/user": ["user"],

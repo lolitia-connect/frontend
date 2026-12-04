@@ -1595,6 +1595,21 @@
         "tag": "json:\"default_params,omitempty\""
       },
       {
+        "name": "RuleSetIds",
+        "type": "[]int64",
+        "tag": "json:\"rule_set_ids,omitempty\""
+      },
+      {
+        "name": "ProxyGroupIds",
+        "type": "[]int64",
+        "tag": "json:\"proxy_group_ids,omitempty\""
+      },
+      {
+        "name": "RouteIds",
+        "type": "[]int64",
+        "tag": "json:\"route_ids,omitempty\""
+      },
+      {
         "name": "DownloadLink",
         "type": "DownloadLink",
         "tag": "json:\"download_link\""
@@ -1610,6 +1625,53 @@
         "name": "Description",
         "type": "string",
         "tag": "json:\"description\""
+      }
+    ],
+    "CreateSubscribeProxyGroupRequest": [
+      {
+        "name": "Name",
+        "type": "string",
+        "tag": "json:\"name\" validate:\"required\""
+      },
+      {
+        "name": "Description",
+        "type": "string",
+        "tag": "json:\"description,omitempty\""
+      },
+      {
+        "name": "Type",
+        "type": "string",
+        "tag": "json:\"type,omitempty\""
+      },
+      {
+        "name": "Config",
+        "type": "map[string]unknown",
+        "tag": "json:\"config\""
+      },
+      {
+        "name": "RuleSetIds",
+        "type": "[]int64",
+        "tag": "json:\"rule_set_ids,omitempty\""
+      },
+      {
+        "name": "ParentId",
+        "type": "*int64",
+        "tag": "json:\"parent_id,omitempty,string\""
+      },
+      {
+        "name": "Preference",
+        "type": "string",
+        "tag": "json:\"preference,omitempty\""
+      },
+      {
+        "name": "BuiltinKey",
+        "type": "string",
+        "tag": "json:\"builtin_key,omitempty\""
+      },
+      {
+        "name": "Enabled",
+        "type": "bool",
+        "tag": "json:\"enabled\""
       }
     ],
     "CreateSubscribeRequest": [
@@ -1742,6 +1804,85 @@
         "name": "AutoCreateGroup",
         "type": "bool",
         "tag": "json:\"auto_create_group\""
+      }
+    ],
+    "CreateSubscribeRouteRequest": [
+      {
+        "name": "Name",
+        "type": "string",
+        "tag": "json:\"name\" validate:\"required\""
+      },
+      {
+        "name": "Description",
+        "type": "string",
+        "tag": "json:\"description,omitempty\""
+      },
+      {
+        "name": "Type",
+        "type": "string",
+        "tag": "json:\"type,omitempty\""
+      },
+      {
+        "name": "Config",
+        "type": "map[string]unknown",
+        "tag": "json:\"config\""
+      },
+      {
+        "name": "Enabled",
+        "type": "bool",
+        "tag": "json:\"enabled\""
+      }
+    ],
+    "CreateSubscribeRuleSetRequest": [
+      {
+        "name": "Name",
+        "type": "string",
+        "tag": "json:\"name\" validate:\"required\""
+      },
+      {
+        "name": "Description",
+        "type": "string",
+        "tag": "json:\"description,omitempty\""
+      },
+      {
+        "name": "Type",
+        "type": "string",
+        "tag": "json:\"type,omitempty\""
+      },
+      {
+        "name": "URL",
+        "type": "string",
+        "tag": "json:\"url\""
+      },
+      {
+        "name": "Rules",
+        "type": "[]string",
+        "tag": "json:\"rules,omitempty\""
+      },
+      {
+        "name": "Config",
+        "type": "map[string]unknown",
+        "tag": "json:\"config\""
+      },
+      {
+        "name": "Behavior",
+        "type": "string",
+        "tag": "json:\"behavior,omitempty\""
+      },
+      {
+        "name": "Format",
+        "type": "string",
+        "tag": "json:\"format,omitempty\""
+      },
+      {
+        "name": "Interval",
+        "type": "int",
+        "tag": "json:\"interval,omitempty\""
+      },
+      {
+        "name": "Enabled",
+        "type": "bool",
+        "tag": "json:\"enabled\""
       }
     ],
     "CreateTicketFollowRequest": [
@@ -2044,7 +2185,28 @@
         "tag": "json:\"id,string\" validate:\"required\""
       }
     ],
+    "DeleteSubscribeProxyGroupRequest": [
+      {
+        "name": "Id",
+        "type": "int64",
+        "tag": "json:\"id,string\" validate:\"required\""
+      }
+    ],
     "DeleteSubscribeRequest": [
+      {
+        "name": "Id",
+        "type": "int64",
+        "tag": "json:\"id,string\" validate:\"required\""
+      }
+    ],
+    "DeleteSubscribeRouteRequest": [
+      {
+        "name": "Id",
+        "type": "int64",
+        "tag": "json:\"id,string\" validate:\"required\""
+      }
+    ],
+    "DeleteSubscribeRuleSetRequest": [
       {
         "name": "Id",
         "type": "int64",
@@ -3920,6 +4082,78 @@
         "name": "Total",
         "type": "int64",
         "tag": "json:\"total\""
+      }
+    ],
+    "GetSubscribeProxyGroupListRequest": [
+      {
+        "name": "Page",
+        "type": "int",
+        "tag": "form:\"page\""
+      },
+      {
+        "name": "Size",
+        "type": "int",
+        "tag": "form:\"size\""
+      }
+    ],
+    "GetSubscribeProxyGroupListResponse": [
+      {
+        "name": "Total",
+        "type": "int64",
+        "tag": "json:\"total\""
+      },
+      {
+        "name": "List",
+        "type": "[]SubscribeProxyGroup",
+        "tag": "json:\"list\""
+      }
+    ],
+    "GetSubscribeRouteListRequest": [
+      {
+        "name": "Page",
+        "type": "int",
+        "tag": "form:\"page\""
+      },
+      {
+        "name": "Size",
+        "type": "int",
+        "tag": "form:\"size\""
+      }
+    ],
+    "GetSubscribeRouteListResponse": [
+      {
+        "name": "Total",
+        "type": "int64",
+        "tag": "json:\"total\""
+      },
+      {
+        "name": "List",
+        "type": "[]SubscribeRoute",
+        "tag": "json:\"list\""
+      }
+    ],
+    "GetSubscribeRuleSetListRequest": [
+      {
+        "name": "Page",
+        "type": "int",
+        "tag": "form:\"page\""
+      },
+      {
+        "name": "Size",
+        "type": "int",
+        "tag": "form:\"size\""
+      }
+    ],
+    "GetSubscribeRuleSetListResponse": [
+      {
+        "name": "Total",
+        "type": "int64",
+        "tag": "json:\"total\""
+      },
+      {
+        "name": "List",
+        "type": "[]SubscribeRuleSet",
+        "tag": "json:\"list\""
       }
     ],
     "GetSubscriptionRequest": [
@@ -8543,6 +8777,18 @@
         "tag": "json:\"sort\" validate:\"gte=0,lte=2147483647\""
       }
     ],
+    "SortSubscribeProxyGroupsRequest": [
+      {
+        "name": "ParentId",
+        "type": "*int64",
+        "tag": "json:\"parent_id,omitempty,string\""
+      },
+      {
+        "name": "Ids",
+        "type": "[]string",
+        "tag": "json:\"ids\""
+      }
+    ],
     "StopBatchSendEmailTaskRequest": [
       {
         "name": "Id",
@@ -8749,6 +8995,21 @@
         "tag": "json:\"default_params,omitempty\""
       },
       {
+        "name": "RuleSetIds",
+        "type": "[]int64",
+        "tag": "json:\"rule_set_ids,omitempty\""
+      },
+      {
+        "name": "ProxyGroupIds",
+        "type": "[]int64",
+        "tag": "json:\"proxy_group_ids,omitempty\""
+      },
+      {
+        "name": "RouteIds",
+        "type": "[]int64",
+        "tag": "json:\"route_ids,omitempty\""
+      },
+      {
         "name": "DownloadLink",
         "type": "DownloadLink",
         "tag": "json:\"download_link,omitempty\""
@@ -8933,6 +9194,73 @@
         "tag": "json:\"timestamp\""
       }
     ],
+    "SubscribeProxyGroup": [
+      {
+        "name": "Id",
+        "type": "int64",
+        "tag": "json:\"id,string\""
+      },
+      {
+        "name": "Name",
+        "type": "string",
+        "tag": "json:\"name\""
+      },
+      {
+        "name": "Description",
+        "type": "string",
+        "tag": "json:\"description,omitempty\""
+      },
+      {
+        "name": "Type",
+        "type": "string",
+        "tag": "json:\"type\""
+      },
+      {
+        "name": "Config",
+        "type": "map[string]unknown",
+        "tag": "json:\"config\""
+      },
+      {
+        "name": "RuleSetIds",
+        "type": "[]int64",
+        "tag": "json:\"rule_set_ids,omitempty\""
+      },
+      {
+        "name": "ParentId",
+        "type": "*int64",
+        "tag": "json:\"parent_id,omitempty,string\""
+      },
+      {
+        "name": "Sort",
+        "type": "int",
+        "tag": "json:\"sort\""
+      },
+      {
+        "name": "Preference",
+        "type": "string",
+        "tag": "json:\"preference\""
+      },
+      {
+        "name": "BuiltinKey",
+        "type": "string",
+        "tag": "json:\"builtin_key,omitempty\""
+      },
+      {
+        "name": "Enabled",
+        "type": "bool",
+        "tag": "json:\"enabled\""
+      },
+      {
+        "name": "CreatedAt",
+        "type": "int64",
+        "tag": "json:\"created_at\""
+      },
+      {
+        "name": "UpdatedAt",
+        "type": "int64",
+        "tag": "json:\"updated_at\""
+      }
+    ],
     "SubscribeRequest": [
       {
         "name": "Token",
@@ -8967,6 +9295,115 @@
       {
         "name": "Headers",
         "type": "map[string]string"
+      }
+    ],
+    "SubscribeRoute": [
+      {
+        "name": "Id",
+        "type": "int64",
+        "tag": "json:\"id,string\""
+      },
+      {
+        "name": "Name",
+        "type": "string",
+        "tag": "json:\"name\""
+      },
+      {
+        "name": "Description",
+        "type": "string",
+        "tag": "json:\"description,omitempty\""
+      },
+      {
+        "name": "Type",
+        "type": "string",
+        "tag": "json:\"type\""
+      },
+      {
+        "name": "Config",
+        "type": "map[string]unknown",
+        "tag": "json:\"config\""
+      },
+      {
+        "name": "Enabled",
+        "type": "bool",
+        "tag": "json:\"enabled\""
+      },
+      {
+        "name": "CreatedAt",
+        "type": "int64",
+        "tag": "json:\"created_at\""
+      },
+      {
+        "name": "UpdatedAt",
+        "type": "int64",
+        "tag": "json:\"updated_at\""
+      }
+    ],
+    "SubscribeRuleSet": [
+      {
+        "name": "Id",
+        "type": "int64",
+        "tag": "json:\"id,string\""
+      },
+      {
+        "name": "Name",
+        "type": "string",
+        "tag": "json:\"name\""
+      },
+      {
+        "name": "Description",
+        "type": "string",
+        "tag": "json:\"description,omitempty\""
+      },
+      {
+        "name": "Type",
+        "type": "string",
+        "tag": "json:\"type\""
+      },
+      {
+        "name": "URL",
+        "type": "string",
+        "tag": "json:\"url\""
+      },
+      {
+        "name": "Rules",
+        "type": "[]string",
+        "tag": "json:\"rules,omitempty\""
+      },
+      {
+        "name": "Config",
+        "type": "map[string]unknown",
+        "tag": "json:\"config\""
+      },
+      {
+        "name": "Behavior",
+        "type": "string",
+        "tag": "json:\"behavior,omitempty\""
+      },
+      {
+        "name": "Format",
+        "type": "string",
+        "tag": "json:\"format,omitempty\""
+      },
+      {
+        "name": "Interval",
+        "type": "int",
+        "tag": "json:\"interval\""
+      },
+      {
+        "name": "Enabled",
+        "type": "bool",
+        "tag": "json:\"enabled\""
+      },
+      {
+        "name": "CreatedAt",
+        "type": "int64",
+        "tag": "json:\"created_at\""
+      },
+      {
+        "name": "UpdatedAt",
+        "type": "int64",
+        "tag": "json:\"updated_at\""
       }
     ],
     "SubscribeSortRequest": [
@@ -10285,6 +10722,21 @@
         "tag": "json:\"default_params,omitempty\""
       },
       {
+        "name": "RuleSetIds",
+        "type": "[]int64",
+        "tag": "json:\"rule_set_ids,omitempty\""
+      },
+      {
+        "name": "ProxyGroupIds",
+        "type": "[]int64",
+        "tag": "json:\"proxy_group_ids,omitempty\""
+      },
+      {
+        "name": "RouteIds",
+        "type": "[]int64",
+        "tag": "json:\"route_ids,omitempty\""
+      },
+      {
         "name": "DownloadLink",
         "type": "DownloadLink",
         "tag": "json:\"download_link,omitempty\""
@@ -10305,6 +10757,18 @@
         "name": "Description",
         "type": "string",
         "tag": "json:\"description\""
+      }
+    ],
+    "UpdateSubscribeProxyGroupRequest": [
+      {
+        "name": "",
+        "type": "CreateSubscribeProxyGroupRequest",
+        "embedded": true
+      },
+      {
+        "name": "Id",
+        "type": "int64",
+        "tag": "json:\"id,string\" validate:\"required\""
       }
     ],
     "UpdateSubscribeRequest": [
@@ -10442,6 +10906,30 @@
         "name": "ShowOriginalPrice",
         "type": "bool",
         "tag": "json:\"show_original_price\""
+      }
+    ],
+    "UpdateSubscribeRouteRequest": [
+      {
+        "name": "",
+        "type": "CreateSubscribeRouteRequest",
+        "embedded": true
+      },
+      {
+        "name": "Id",
+        "type": "int64",
+        "tag": "json:\"id,string\" validate:\"required\""
+      }
+    ],
+    "UpdateSubscribeRuleSetRequest": [
+      {
+        "name": "",
+        "type": "CreateSubscribeRuleSetRequest",
+        "embedded": true
+      },
+      {
+        "name": "Id",
+        "type": "int64",
+        "tag": "json:\"id,string\" validate:\"required\""
       }
     ],
     "UpdateTicketStatusRequest": [
@@ -12834,9 +13322,83 @@
       "response": "GetSubscribeListResponse"
     },
     {
+      "method": "GET",
+      "path": "/v1/admin/subscribe/proxy-group/list",
+      "request": "GetSubscribeProxyGroupListRequest",
+      "response": "GetSubscribeProxyGroupListResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/subscribe/proxy-group/sort",
+      "request": "SortSubscribeProxyGroupsRequest"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/admin/subscribe/proxy-group",
+      "request": "DeleteSubscribeProxyGroupRequest"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/subscribe/proxy-group",
+      "request": "CreateSubscribeProxyGroupRequest",
+      "response": "SubscribeProxyGroup"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/subscribe/proxy-group",
+      "request": "UpdateSubscribeProxyGroupRequest",
+      "response": "SubscribeProxyGroup"
+    },
+    {
       "method": "POST",
       "path": "/v1/admin/subscribe/reset_all_token",
       "response": "ResetAllSubscribeTokenResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/subscribe/route/list",
+      "request": "GetSubscribeRouteListRequest",
+      "response": "GetSubscribeRouteListResponse"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/admin/subscribe/route",
+      "request": "DeleteSubscribeRouteRequest"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/subscribe/route",
+      "request": "CreateSubscribeRouteRequest",
+      "response": "SubscribeRoute"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/subscribe/route",
+      "request": "UpdateSubscribeRouteRequest",
+      "response": "SubscribeRoute"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/admin/subscribe/rule-set/list",
+      "request": "GetSubscribeRuleSetListRequest",
+      "response": "GetSubscribeRuleSetListResponse"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/admin/subscribe/rule-set",
+      "request": "DeleteSubscribeRuleSetRequest"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/subscribe/rule-set",
+      "request": "CreateSubscribeRuleSetRequest",
+      "response": "SubscribeRuleSet"
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/admin/subscribe/rule-set",
+      "request": "UpdateSubscribeRuleSetRequest",
+      "response": "SubscribeRuleSet"
     },
     {
       "method": "POST",
@@ -13731,6 +14293,6 @@
       "path": "/v2/server/:server_id"
     }
   ],
-  "backendCommit": "8a84176afffff1308256e1e69a552391b0dd0fbc",
+  "backendCommit": "a8c72c470c3b67f9c3a3963543e903ac74272c25",
   "backendDirty": true
 }

@@ -22,6 +22,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
+import { Checkbox } from "@workspace/ui/components/checkbox";
 import {
   Form,
   FormControl,
@@ -51,7 +52,12 @@ import {
   getApplicationSubscribeApplicationList as getSubscribeApplicationList,
   putApplicationSubscribeApplication as updateSubscribeApplication,
 } from "@workspace/ui/services/admin/admin";
-import { useRef, useState } from "react";
+import {
+  getSubscribeProxyGroupList,
+  getSubscribeRuleSetList,
+} from "@workspace/ui/services/admin/subscription-resources";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
@@ -74,6 +80,8 @@ const createClientFormSchema = (t: any) =>
     scheme: z.string().optional(),
     template: z.string(),
     output_format: z.string(),
+    rule_set_ids: z.array(z.number()),
+    proxy_group_ids: z.array(z.number()),
     default_params: z
       .string()
       .max(255)
@@ -106,12 +114,96 @@ const createClientFormSchema = (t: any) =>
 
 type ClientFormData = z.infer<ReturnType<typeof createClientFormSchema>>;
 
+function ResourceReferenceField({
+  control,
+  items,
+  name,
+  label,
+  emptyText,
+}: any) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }: any) => {
+        const selected = (field.value || []).map(String);
+        return (
+          <FormItem>
+            <FormLabel>{label}</FormLabel>
+            <FormControl>
+              <div className="grid gap-2 rounded-md border p-3">
+                {items.length === 0 ? (
+                  <span className="text-muted text-sm">{emptyText}</span>
+                ) : (
+                  items.map((item: any) => {
+                    const id = String(item.id);
+                    return (
+                      <Checkbox
+                        checked={selected.includes(id)}
+                        key={id}
+                        onCheckedChange={(checked) => {
+                          const next = new Set(selected);
+                          if (checked) next.add(id);
+                          else next.delete(id);
+                          field.onChange(Array.from(next, Number));
+                        }}
+                      >
+                        {item.name}
+                      </Checkbox>
+                    );
+                  })
+                )}
+              </div>
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        );
+      }}
+    />
+  );
+}
+
+function TemplateFieldHelp({
+  children,
+  portalContainer,
+  title,
+}: {
+  children: React.ReactNode;
+  portalContainer: HTMLDivElement | null;
+  title: string;
+}) {
+  return (
+    <Tooltip delay={150}>
+      <Tooltip.Trigger
+        aria-label={title}
+        className="inline-flex size-7 shrink-0 cursor-help items-center justify-center rounded-md text-muted hover:bg-surface-secondary hover:text-foreground"
+      >
+        <Icon className="size-4" icon="mdi:help-circle-outline" />
+      </Tooltip.Trigger>
+      <Tooltip.Content
+        className="wrap-anywhere w-max max-w-[min(28rem,calc(100vw-2rem))] break-normal border border-surface-border bg-surface p-3 text-surface-foreground"
+        placement="bottom start"
+        UNSTABLE_portalContainer={portalContainer ?? undefined}
+      >
+        <div className="space-y-2 text-sm [&_ul]:list-outside [&_ul]:list-disc [&_ul]:ps-4">
+          <div className="font-medium">{title}</div>
+          {children}
+        </div>
+      </Tooltip.Content>
+    </Tooltip>
+  );
+}
+
 export function ProtocolForm() {
   const { t } = useTranslation("subscribe");
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const [helpPortal, setHelpPortal] = useState<HTMLDivElement | null>(null);
   const [editingClient, setEditingClient] =
     useState<API.SubscribeApplication | null>(null);
+  const [ruleSets, setRuleSets] = useState<any[]>([]);
+  const [proxyGroups, setProxyGroups] = useState<any[]>([]);
+  const [resourcesLoading, setResourcesLoading] = useState(false);
   const tableRef = useRef<ProTableActions>(null);
 
   const clientFormSchema = createClientFormSchema(t);
@@ -126,6 +218,8 @@ export function ProtocolForm() {
       scheme: "",
       template: "",
       output_format: "",
+      rule_set_ids: [],
+      proxy_group_ids: [],
       default_params: "",
       download_link: {
         windows: "",
@@ -138,6 +232,26 @@ export function ProtocolForm() {
     },
   });
 
+  const loadResources = async () => {
+    setResourcesLoading(true);
+    try {
+      const [{ data: rules }, { data: groups }] = await Promise.all([
+        getSubscribeRuleSetList({ page: 1, size: 1000 }),
+        getSubscribeProxyGroupList({ page: 1, size: 1000 }),
+      ]);
+      setRuleSets(rules?.data?.list || []);
+      setProxyGroups(groups?.data?.list || []);
+    } catch (error) {
+      console.error("Failed to load subscription resources:", error);
+      toast.danger(t("resources.loadFailed", "Failed to load resources"));
+    } finally {
+      setResourcesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (open) loadResources();
+  }, [open]);
   const request = async (
     pagination: { page: number; size: number },
     _filter: Record<string, unknown>
@@ -263,6 +377,8 @@ export function ProtocolForm() {
       scheme: "",
       template: "",
       output_format: "",
+      rule_set_ids: [],
+      proxy_group_ids: [],
       default_params: "",
       download_link: {
         windows: "",
@@ -280,6 +396,8 @@ export function ProtocolForm() {
     setEditingClient(client);
     form.reset({
       ...client,
+      rule_set_ids: client.rule_set_ids || [],
+      proxy_group_ids: client.proxy_group_ids || [],
       default_params: client.default_params || "",
       download_link: client.download_link || {
         windows: "",
@@ -421,8 +539,9 @@ export function ProtocolForm() {
         }}
         columns={columns}
         header={{
+          className: "max-sm:flex-col max-sm:items-stretch",
           title: (
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold text-lg">
                 {t("protocol.title", "Client Management")}
               </h2>
@@ -477,6 +596,13 @@ export function ProtocolForm() {
                             id="template"
                           >
                             {t("form.tabs.template", "Templates")}
+                            <TabIndicator />
+                          </TabsTrigger>
+                          <TabsTrigger
+                            className="w-auto flex-1 whitespace-nowrap"
+                            id="resources"
+                          >
+                            {t("form.tabs.resources", "Resources")}
                             <TabIndicator />
                           </TabsTrigger>
                           <TabsTrigger
@@ -689,108 +815,90 @@ export function ProtocolForm() {
                           name="scheme"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="flex items-center gap-2">
-                                {t("form.fields.scheme", "URL Scheme")}
-
-                                <Tooltip>
-                                  <Tooltip.Trigger
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                    }}
-                                  >
-                                    <Icon
-                                      className="h-4 w-4 text-muted"
-                                      icon="mdi:help-circle-outline"
-                                    />
-                                  </Tooltip.Trigger>
-                                  <Tooltip.Content
-                                    className="max-w-md bg-accent-soft text-accent-soft-foreground"
-                                    placement="right"
-                                  >
-                                    <div className="space-y-2 text-sm">
-                                      <div className="font-medium">
-                                        {t(
-                                          "form.descriptions.scheme.title",
-                                          "URL Scheme template"
-                                        )}
-                                      </div>
-
-                                      <div>
-                                        <div className="font-medium">
-                                          {t(
-                                            "form.descriptions.scheme.variables",
-                                            "Supports variables:"
-                                          )}
-                                        </div>
-                                        <ul className="ml-2 list-disc space-y-1 text-xs">
-                                          <li>
-                                            <code className="rounded px-1">
-                                              {"${url}"}
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.scheme.urlVariable",
-                                              "subscription URL"
-                                            )}
-                                          </li>
-                                          <li>
-                                            <code className="rounded px-1">
-                                              {"${name}"}
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.scheme.nameVariable",
-                                              "site name"
-                                            )}
-                                          </li>
-                                        </ul>
-                                      </div>
-
-                                      <div>
-                                        <div className="font-medium">
-                                          {t(
-                                            "form.descriptions.scheme.functions",
-                                            "Supports functions:"
-                                          )}
-                                        </div>
-                                        <ul className="ml-2 list-disc space-y-1 text-xs">
-                                          <li>
-                                            <code className="rounded px-1">
-                                              {"${encodeURIComponent(...)}"}
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.scheme.urlEncoding",
-                                              "URL encoding"
-                                            )}
-                                          </li>
-                                          <li>
-                                            <code className="rounded px-1">
-                                              {"${window.btoa(...)}"}
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.scheme.base64Encoding",
-                                              "Base64 encoding"
-                                            )}
-                                          </li>
-                                          <li>
-                                            <code className="rounded px-1">
-                                              {"${JSON.stringify(...)}"}
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.scheme.jsonStringify",
-                                              "JSON object to string"
-                                            )}
-                                          </li>
-                                        </ul>
-                                      </div>
+                              <div className="flex items-center gap-1">
+                                <FormLabel>
+                                  {t("form.fields.scheme", "URL Scheme")}
+                                </FormLabel>
+                                <TemplateFieldHelp
+                                  portalContainer={helpPortal}
+                                  title={t(
+                                    "form.descriptions.scheme.title",
+                                    "URL Scheme template"
+                                  )}
+                                >
+                                  <div>
+                                    <div className="font-medium">
+                                      {t(
+                                        "form.descriptions.scheme.variables",
+                                        "Supports variables:"
+                                      )}
                                     </div>
-                                  </Tooltip.Content>
-                                </Tooltip>
-                              </FormLabel>
+                                    <ul className="space-y-1 text-xs">
+                                      <li>
+                                        <code className="rounded px-1">
+                                          {"${url}"}
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.scheme.urlVariable",
+                                          "subscription URL"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          {"${name}"}
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.scheme.nameVariable",
+                                          "site name"
+                                        )}
+                                      </li>
+                                    </ul>
+                                  </div>
+
+                                  <div>
+                                    <div className="font-medium">
+                                      {t(
+                                        "form.descriptions.scheme.functions",
+                                        "Supports functions:"
+                                      )}
+                                    </div>
+                                    <ul className="space-y-1 text-xs">
+                                      <li>
+                                        <code className="rounded px-1">
+                                          {"${encodeURIComponent(...)}"}
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.scheme.urlEncoding",
+                                          "URL encoding"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          {"${window.btoa(...)}"}
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.scheme.base64Encoding",
+                                          "Base64 encoding"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          {"${JSON.stringify(...)}"}
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.scheme.jsonStringify",
+                                          "JSON object to string"
+                                        )}
+                                      </li>
+                                    </ul>
+                                  </div>
+                                </TemplateFieldHelp>
+                              </div>
                               <FormControl>
                                 <Input
                                   placeholder="clash://install-config?url=${url}&name=${name}"
@@ -807,141 +915,193 @@ export function ProtocolForm() {
                           name="template"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="flex items-center gap-2">
-                                {t(
-                                  "form.fields.template",
-                                  "Subscription File Template"
-                                )}
-
-                                <Tooltip>
-                                  <Tooltip.Trigger
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                    }}
-                                  >
-                                    <Icon
-                                      className="h-4 w-4 text-muted"
-                                      icon="mdi:help-circle-outline"
-                                    />
-                                  </Tooltip.Trigger>
-                                  <Tooltip.Content
-                                    className="max-w-md bg-accent-soft text-accent-soft-foreground"
-                                    placement="right"
-                                  >
-                                    <div className="space-y-2 text-sm">
-                                      <div className="font-medium">
-                                        {t(
-                                          "form.descriptions.template.title",
-                                          "Go Template Syntax"
-                                        )}
-                                      </div>
-
-                                      <div>
-                                        <div className="font-medium">
-                                          {t(
-                                            "form.descriptions.template.variables",
-                                            "Available variables:"
-                                          )}
-                                        </div>
-                                        <ul className="ml-2 list-disc space-y-1 text-xs">
-                                          <li>
-                                            <code className="rounded px-1">
-                                              .SiteName
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.template.siteName",
-                                              "site name"
-                                            )}
-                                          </li>
-                                          <li>
-                                            <code className="rounded px-1">
-                                              .SubscribeName
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.template.subscribeName",
-                                              "subscription name"
-                                            )}
-                                          </li>
-                                          <li>
-                                            <code className="rounded px-1">
-                                              .Proxies
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.template.nodes",
-                                              "proxy nodes list"
-                                            )}
-                                          </li>
-                                          <li>
-                                            <code className="rounded px-1">
-                                              .UserInfo
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.template.userInfo",
-                                              "user info (traffic, expiry, etc.)"
-                                            )}
-                                          </li>
-                                          <li>
-                                            <code className="rounded px-1">
-                                              .UserInfo.NowhereKey
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.template.nowhereKey",
-                                              "NW3 shared key; other protocols continue to use .UserInfo.Password"
-                                            )}
-                                          </li>
-                                        </ul>
-                                      </div>
-
-                                      <div>
-                                        <div className="font-medium">
-                                          {t(
-                                            "form.descriptions.template.functions",
-                                            "Template functions:"
-                                          )}
-                                        </div>
-                                        <ul className="ml-2 list-disc space-y-1 text-xs">
-                                          <li>
-                                            <code className="rounded px-1">
-                                              {"{{range .Proxies}}...{{end}}"}
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.template.range",
-                                              "iterate arrays"
-                                            )}
-                                          </li>
-                                          <li>
-                                            <code className="rounded px-1">
-                                              {"{{if .condition}}...{{end}}"}
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.template.if",
-                                              "conditional statements"
-                                            )}
-                                          </li>
-                                          <li>
-                                            <code className="rounded px-1">
-                                              {"{{sprig_func}}"}
-                                            </code>{" "}
-                                            -{" "}
-                                            {t(
-                                              "form.descriptions.template.sprig",
-                                              "Sprig function library (string processing, dates, etc.)"
-                                            )}
-                                          </li>
-                                        </ul>
-                                      </div>
+                              <div className="flex items-center gap-1">
+                                <FormLabel>
+                                  {t(
+                                    "form.fields.template",
+                                    "Subscription File Template"
+                                  )}
+                                </FormLabel>
+                                <TemplateFieldHelp
+                                  portalContainer={helpPortal}
+                                  title={t(
+                                    "form.descriptions.template.title",
+                                    "Go Template Syntax"
+                                  )}
+                                >
+                                  <div>
+                                    <div className="font-medium">
+                                      {t(
+                                        "form.descriptions.template.variables",
+                                        "Available variables:"
+                                      )}
                                     </div>
-                                  </Tooltip.Content>
-                                </Tooltip>
-                              </FormLabel>
+                                    <ul className="space-y-1 text-xs">
+                                      <li>
+                                        <code className="rounded px-1">
+                                          .SiteName
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.siteName",
+                                          "site name"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          .SubscribeName
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.subscribeName",
+                                          "subscription name"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          .Proxies
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.nodes",
+                                          "proxy nodes list"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          .UserInfo
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.userInfo",
+                                          "user info (traffic, expiry, etc.)"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          .Proxies[].Password
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.proxyPassword",
+                                          "protocol-ready credential; Nowhere receives its NW3 shared key"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          .RuleSets / .ProxyGroups
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.resources",
+                                          "rule sets and proxy groups selected for this client"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          .Resources
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.resourcesAggregate",
+                                          "aggregate resource object"
+                                        )}
+                                      </li>
+                                    </ul>
+                                  </div>
+
+                                  <div>
+                                    <div className="font-medium">
+                                      {t(
+                                        "form.descriptions.template.functions",
+                                        "Template functions:"
+                                      )}
+                                    </div>
+                                    <ul className="space-y-1 text-xs">
+                                      <li>
+                                        <code className="rounded px-1">
+                                          proxyGroupOutlet $group
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.groupOutlet",
+                                          "get the nearest enabled ancestor as the default outlet"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          ruleSetsForGroup $group
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.boundRuleSets",
+                                          "get the rule sets bound to a proxy group"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          proxyGroupParent $group
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.groupParent",
+                                          "get the parent group; nil for a root group"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          proxyNames .Proxies
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.proxyNames",
+                                          "get proxy node names for a client group"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          proxyGroupTargets $group $proxyNames
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.proxyGroupTargets",
+                                          "build ordered Clash candidates from the parent outlet and preference"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          {"{{range .Proxies}}...{{end}}"}
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.range",
+                                          "iterate arrays"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          {"{{if .condition}}...{{end}}"}
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.if",
+                                          "conditional statements"
+                                        )}
+                                      </li>
+                                      <li>
+                                        <code className="rounded px-1">
+                                          {"{{sprig_func}}"}
+                                        </code>{" "}
+                                        -{" "}
+                                        {t(
+                                          "form.descriptions.template.sprig",
+                                          "Sprig function library (string processing, dates, etc.)"
+                                        )}
+                                      </li>
+                                    </ul>
+                                  </div>
+                                </TemplateFieldHelp>
+                              </div>
                               <FormControl>
                                 <GoTemplateEditor
                                   enableSprig
@@ -957,6 +1117,40 @@ export function ProtocolForm() {
                             </FormItem>
                           )}
                         />
+                      </TabsContent>
+
+                      <TabsContent className="space-y-4" id="resources">
+                        <p className="text-muted text-sm">
+                          {t(
+                            "form.descriptions.resources",
+                            "Choose the rule sets and proxy groups exposed to this template. Leave a list empty to use all available resources of that type."
+                          )}
+                        </p>
+                        <ResourceReferenceField
+                          control={form.control}
+                          emptyText={t(
+                            "resources.noRuleSets",
+                            "No rule sets available"
+                          )}
+                          items={ruleSets}
+                          label={t("resources.ruleSets", "Rule sets")}
+                          name="rule_set_ids"
+                        />
+                        <ResourceReferenceField
+                          control={form.control}
+                          emptyText={t(
+                            "resources.noGroups",
+                            "No proxy groups available"
+                          )}
+                          items={proxyGroups}
+                          label={t("resources.groups", "Proxy groups")}
+                          name="proxy_group_ids"
+                        />
+                        {resourcesLoading && (
+                          <p className="text-muted text-sm">
+                            {t("resources.loading", "Loading resources...")}
+                          </p>
+                        )}
                       </TabsContent>
 
                       <TabsContent className="space-y-4" id="download">
@@ -1017,6 +1211,12 @@ export function ProtocolForm() {
           </Sheet.Content>
         </Sheet.Backdrop>
       </Sheet>
+      {/* Keep the tooltip outside the clipped Sheet and visible to React Aria. */}
+      {open &&
+        createPortal(
+          <div data-react-aria-top-layer="" ref={setHelpPortal} />,
+          document.body
+        )}
     </>
   );
 }

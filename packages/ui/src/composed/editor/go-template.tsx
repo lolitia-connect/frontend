@@ -2,6 +2,7 @@
 
 import type { Monaco } from "@monaco-editor/react";
 import {
+  editorThemeColors,
   MonacoEditor,
   type MonacoEditorProps,
 } from "@workspace/ui/composed/editor/monaco-editor";
@@ -33,6 +34,22 @@ interface CompletionItem {
   label: string;
   sortText: string;
 }
+
+const CUSTOM_TEMPLATE_FUNCTIONS = [
+  "ruleSetByID",
+  "proxyGroupByID",
+  "proxyGroupByBuiltin",
+  "proxyGroupParent",
+  "proxyGroupOutlet",
+  "ruleSetsForGroup",
+  "proxyGroupsInDisplayOrder",
+  "proxyGroupsForParent",
+  "proxyNames",
+  "proxyGroupTargets",
+  "clashProxyGroup",
+  "singBoxProxyGroup",
+  "proxyGroupFinal",
+];
 
 const SORT_PREFIXES = {
   RANGE_VAR: "aa_var_",
@@ -905,9 +922,19 @@ export function GoTemplateEditor({
                 }))
               : [];
 
+            const customTemplateFunctions: CompletionItem[] =
+              CUSTOM_TEMPLATE_FUNCTIONS.map((fn) => ({
+                label: fn,
+                kind: COMPLETION_KINDS.FUNCTION,
+                insertText: fn,
+                documentation: `Subscription resource helper: ${fn}`,
+                sortText: `${SORT_PREFIXES.SPRIG}resource_${fn}`,
+              }));
+
             const baseCompletionItems: CompletionItem[] = [
               ...templateFunctions,
               ...snippetCompletions,
+              ...customTemplateFunctions,
               ...sprigFunctions,
             ];
             let allCompletions: CompletionItem[] = [...baseCompletionItems];
@@ -1226,10 +1253,7 @@ export function GoTemplateEditor({
         { token: "template-variable", foreground: "F8F8F2" },
         { token: "keyword", foreground: "FF79C6" },
       ],
-      colors: {
-        ...DraculaTheme.colors,
-        "editor.background": "#00000000",
-      },
+      colors: editorThemeColors,
     });
   };
 

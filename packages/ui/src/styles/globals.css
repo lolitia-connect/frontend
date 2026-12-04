@@ -12,6 +12,69 @@
    `dark:` Tailwind variant aligned with that mechanism. */
 @custom-variant dark (&:is(.dark *));
 
+.workspace-monaco .monaco-editor {
+  --vscode-editorStickyScroll-background: var(--background);
+  --vscode-editorStickyScrollGutter-background: var(--background);
+  --vscode-editorStickyScrollHover-background: var(--surface-tertiary);
+  --vscode-editorStickyScroll-shadow: color-mix(
+    in oklch,
+    var(--foreground) 12%,
+    transparent
+  );
+  --vscode-scrollbar-background: transparent;
+  --vscode-scrollbarSlider-background: transparent;
+  --vscode-scrollbarSlider-hoverBackground: color-mix(
+    in oklch,
+    var(--foreground) 18%,
+    transparent
+  );
+  --vscode-scrollbarSlider-activeBackground: color-mix(
+    in oklch,
+    var(--foreground) 28%,
+    transparent
+  );
+}
+
+.workspace-monaco .monaco-editor .sticky-widget {
+  z-index: 12;
+  overflow: visible;
+  background-color: var(--background);
+  box-shadow: 0 3px 8px -5px var(--vscode-editorStickyScroll-shadow);
+}
+
+.workspace-monaco .monaco-editor .sticky-widget::after {
+  position: absolute;
+  inset: 0 auto 0 100%;
+  z-index: -1;
+  width: 14px;
+  content: "";
+  background-color: var(--background);
+  box-shadow: 0 3px 8px -5px var(--vscode-editorStickyScroll-shadow);
+}
+
+.workspace-monaco .monaco-editor .sticky-widget .sticky-widget-lines-scrollable,
+.workspace-monaco .monaco-editor .sticky-widget .sticky-widget-lines,
+.workspace-monaco .monaco-editor .sticky-widget .sticky-line-content,
+.workspace-monaco .monaco-editor .sticky-widget .sticky-widget-line-numbers,
+.workspace-monaco .monaco-editor .sticky-widget .sticky-line-number {
+  background-color: var(--background);
+}
+
+.workspace-monaco .monaco-editor .editor-scrollable > .scrollbar {
+  background-color: transparent;
+}
+
+/* Adapt Dracula's syntax colors without inverting the HeroUI surfaces. */
+.workspace-monaco:not(:is(.dark *, [data-theme="dark"] *))
+:is(
+  .lines-content,
+  .margin,
+  .sticky-line-content > span,
+  .sticky-line-number-inner
+) {
+  filter: invert(1);
+}
+
 /* Keep Latin glyphs in Fredoka/Sen; resolve CJK at each language boundary. */
 @theme inline {
   --font-sans:

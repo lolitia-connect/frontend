@@ -6,6 +6,9 @@
     "label": "言語",
     "followSystem": "システムの既定値"
   },
+  "tag": {
+    "remove": "「{{name}}」を削除"
+  },
   "noResults": "結果が見つかりません",
   "search": "検索",
   "theme": {

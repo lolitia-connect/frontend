@@ -27,7 +27,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ProxyGroupForm, RuleSetForm } from "./resource-forms";
 
-function RuleSetDeleteTrigger({ groupNames, groupsLoaded, t }: any) {
+function RuleSetDeleteTrigger({ groupNames, groupsLoaded }: any) {
+  const { t } = useTranslation("subscribe");
   const isDisabled = !groupsLoaded || groupNames.length > 0;
   const reason = groupsLoaded
     ? t(
@@ -140,7 +141,6 @@ export function RuleSets() {
               <RuleSetDeleteTrigger
                 groupNames={referencesByRuleSet.get(String(row.id)) || []}
                 groupsLoaded={groupsLoaded}
-                t={t}
               />
             }
           />,
@@ -219,6 +219,7 @@ export function RuleSets() {
 }
 
 function GroupSiblings({ items, parentId, onReorder, ...props }: any) {
+  const { t } = useTranslation("subscribe");
   const auto = items.find((g) => g.builtin_key === "auto");
   const direct = items.find((g) => g.builtin_key === "direct");
   const proxy = items.find((g) => g.builtin_key === "proxy");
@@ -243,7 +244,7 @@ function GroupSiblings({ items, parentId, onReorder, ...props }: any) {
         disabled={props.loading}
         items={movable}
         label={(group) =>
-          props.t("resources.reorderGroup", "Reorder {{name}}", {
+          t("resources.reorderGroup", "Reorder {{name}}", {
             name: group.name,
           })
         }
@@ -280,8 +281,8 @@ function GroupRow({
   onSave,
   onDelete,
   onToggleEnabled,
-  t,
 }: any) {
+  const { t } = useTranslation("subscribe");
   const children = childrenByParent.get(String(group.id)) || [];
   const isExpanded = expandedIds.has(String(group.id));
   const boundRuleSets = (group.rule_set_ids || [])
@@ -447,7 +448,6 @@ function GroupRow({
           onToggleEnabled={onToggleEnabled}
           parentId={String(group.id)}
           ruleSets={ruleSets}
-          t={t}
         />
       )}
     </div>
@@ -642,7 +642,6 @@ export function ProxyGroups() {
             onToggle={toggle}
             onToggleEnabled={toggleEnabled}
             ruleSets={ruleSets}
-            t={t}
           />
         </div>
       )}

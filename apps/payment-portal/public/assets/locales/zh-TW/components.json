@@ -6,6 +6,9 @@
     "label": "語言",
     "followSystem": "系統預設"
   },
+  "tag": {
+    "remove": "移除「{{name}}」"
+  },
   "noResults": "找不到結果",
   "search": "搜尋",
   "theme": {

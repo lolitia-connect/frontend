@@ -150,6 +150,9 @@
     "traffic": "トラフィック統計",
     "wallet": "資産明細"
   },
+  "tag": {
+    "remove": "「{{name}}」を削除"
+  },
   "noResults": "結果が見つかりません",
   "pagination": {
     "pageInfo": "{{page}} ページ目、全 {{total}} ページ",

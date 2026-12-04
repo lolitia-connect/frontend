@@ -6,6 +6,9 @@
     "label": "Language",
     "followSystem": "System default"
   },
+  "tag": {
+    "remove": "Remove {{name}}"
+  },
   "noResults": "No results found",
   "search": "Search",
   "theme": {

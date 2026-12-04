@@ -150,6 +150,9 @@
     "traffic": "流量统计",
     "wallet": "资产明细"
   },
+  "tag": {
+    "remove": "移除「{{name}}」"
+  },
   "noResults": "未找到结果",
   "pagination": {
     "pageInfo": "第 {{page}} 页，共 {{total}} 页",

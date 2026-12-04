@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 export interface NavItem {
   activeUrls?: string[];
   defaultOpen?: boolean;
+  exact?: boolean;
   icon?: string;
   items?: NavItem[];
   title: string;
@@ -50,9 +51,26 @@ export function useNavs() {
             icon: "uil:object-group",
           },
           {
-            title: t("Subscribe Config", "Subscribe Config"),
-            url: "/dashboard/subscribe",
+            title: t("Subscription Management", "Subscription Management"),
             icon: "uil:clipboard-notes",
+            items: [
+              {
+                title: t("Client Settings", "Client Settings"),
+                exact: true,
+                url: "/dashboard/subscribe",
+                icon: "uil:setting",
+              },
+              {
+                title: t("Rule Set Settings", "Rule Set Settings"),
+                url: "/dashboard/subscribe/rule-sets",
+                icon: "uil:list-ul",
+              },
+              {
+                title: t("Group Settings", "Group Settings"),
+                url: "/dashboard/subscribe/proxy-groups",
+                icon: "uil:object-group",
+              },
+            ],
           },
           {
             title: t("Product Management", "Product Management"),

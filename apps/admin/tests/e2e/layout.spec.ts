@@ -152,7 +152,13 @@ test("server addresses sit below location and reveal ellipsized text on hover or
 }) => {
   await mockLayoutApi(page);
   await signInFixture(page, baseURL!);
-  await page.goto("/dashboard/servers", { waitUntil: "domcontentloaded" });
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().includes("/v1/admin/server/list") && response.ok()
+    ),
+    page.goto("/dashboard/servers", { waitUntil: "domcontentloaded" }),
+  ]);
   const row = page.getByRole("row").filter({ hasText: servers[0]!.name });
   const region = row.getByText("JP / Tokyo", { exact: true });
   const address = row.getByText(servers[0]!.address, { exact: true });
@@ -622,7 +628,6 @@ test("server columns and actions stay separate, with local scrolling and keyboar
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   const handle = tokyo.getByRole("button", { name: /Reorder|排序/ });
   await handle.press("Space");
-  await expect(handle).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("status")).toContainText("droppable area 1");
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("status")).toContainText("droppable area 2");

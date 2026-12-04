@@ -1,7 +1,6 @@
-import { Badge } from "@workspace/ui/components/badge";
 import { Input } from "@workspace/ui/components/input";
+import { RemovableTag } from "@workspace/ui/composed/removable-tag";
 import { cn } from "@workspace/ui/lib/utils";
-import { X } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 
@@ -121,26 +120,11 @@ export function TagInput({
         onClick={() => inputRef.current?.focus()}
       >
         {tags.map((tag, index) => (
-          <Badge
-            className="flex items-center gap-1 border-accent bg-accent/10 px-1"
+          <RemovableTag
             key={tag}
-            onClick={(e) => e.stopPropagation()}
-            variant="outline"
-          >
-            {tag}
-            <button
-              className="ml-1 inline-flex items-center justify-center"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                handleRemoveTag(index);
-              }}
-              onMouseDown={(e) => e.preventDefault()}
-              type="button"
-            >
-              <X className="size-4 cursor-pointer rounded-sm hover:text-danger" />
-            </button>
-          </Badge>
+            name={tag}
+            onRemove={() => handleRemoveTag(index)}
+          />
         ))}
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <Input

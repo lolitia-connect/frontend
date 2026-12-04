@@ -224,7 +224,7 @@ export const subscribeSchema = {
         // Password for trojan/tuic
         Password: {
           type: "string",
-          description: "Password for authentication",
+          description: "Protocol-ready user credential injected for this proxy",
         },
       },
     },
@@ -233,11 +233,10 @@ export const subscribeSchema = {
     type: "object",
     description: "User information",
     properties: {
-      Password: { type: "string", description: "User password" },
-      NowhereKey: {
+      Password: {
         type: "string",
         description:
-          "NW3 shared key: 32 lowercase hexadecimal characters; use .UserInfo.NowhereKey for Nowhere only",
+          "Protocol-ready user credential; Nowhere receives its NW3 shared key",
       },
       ExpiredAt: { type: "string", description: "Expiration date" },
       Download: { type: "number", description: "Downloaded bytes" },
@@ -247,6 +246,103 @@ export const subscribeSchema = {
         type: "string",
         description: "Subscription URL",
       },
+    },
+  },
+  RuleSets: {
+    type: "array",
+    description: "Clash-compatible rule sets available to the selected client",
+    items: {
+      type: "object",
+      properties: {
+        Id: { type: "number", description: "Rule set ID" },
+        Name: { type: "string", description: "Provider name used in RULE-SET" },
+        Type: {
+          type: "string",
+          description:
+            "Legacy template label (defaults to list). Use URL to distinguish http and inline providers.",
+        },
+        URL: {
+          type: "string",
+          description: "Remote URL; empty for inline rules",
+        },
+        Rules: {
+          type: "array",
+          items: { type: "string" },
+          description:
+            "Local rules for the inline payload, empty for remote sources",
+        },
+        Config: {
+          type: "object",
+          description: "Client-specific routing options",
+        },
+        Behavior: {
+          type: "string",
+          description:
+            "Clash rule syntax: classical (default), domain, or ipcidr",
+        },
+        Format: {
+          type: "string",
+          description: "Remote rule format, such as yaml or text",
+        },
+        Interval: {
+          type: "number",
+          description: "Remote provider refresh interval in seconds",
+        },
+        Enabled: {
+          type: "boolean",
+          description: "Whether this resource should be emitted",
+        },
+      },
+    },
+  },
+  ProxyGroups: {
+    type: "array",
+    description: "Proxy groups and hierarchy available to the selected client",
+    items: {
+      type: "object",
+      properties: {
+        Id: { type: "number", description: "Proxy group ID" },
+        Name: { type: "string", description: "Client-side group name" },
+        Description: { type: "string", description: "Group description" },
+        Type: { type: "string", description: "Client-specific group type" },
+        Config: {
+          type: "object",
+          description: "Client-specific group options",
+        },
+        RuleSetIds: {
+          type: "array",
+          items: { type: "number" },
+          description: "Bound rule set IDs",
+        },
+        Sort: {
+          type: "number",
+          description: "Position among siblings, in ascending order",
+        },
+        ParentId: {
+          type: "number",
+          description: "Parent group ID; empty for root groups",
+        },
+        Preference: {
+          type: "string",
+          description: "proxy-first or direct-first for normal groups",
+        },
+        BuiltinKey: {
+          type: "string",
+          description: "Stable built-in role: auto, proxy, direct, or final",
+        },
+        Enabled: {
+          type: "boolean",
+          description: "Whether this resource should be emitted",
+        },
+      },
+    },
+  },
+  Resources: {
+    type: "object",
+    description: "Aggregate selected subscription resources",
+    properties: {
+      RuleSets: { type: "array", items: { type: "object" } },
+      ProxyGroups: { type: "array", items: { type: "object" } },
     },
   },
 };

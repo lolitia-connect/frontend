@@ -64,6 +64,7 @@ export interface ProTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   empty?: React.ReactNode;
   header?: {
+    className?: string;
     title?: React.ReactNode;
     toolbar?: React.ReactNode | React.ReactNode[];
     hidden?: boolean;
@@ -280,7 +281,12 @@ export function ProTable<
   return (
     <div className="flex w-full min-w-0 max-w-full flex-col gap-4" ref={ref}>
       {!header?.hidden && (
-        <div className="flex flex-wrap-reverse items-center justify-between gap-4">
+        <div
+          className={cn(
+            "flex flex-wrap-reverse items-center justify-between gap-4",
+            header?.className
+          )}
+        >
           <div className="min-w-0 max-w-full">
             {params ? (
               <ColumnFilter

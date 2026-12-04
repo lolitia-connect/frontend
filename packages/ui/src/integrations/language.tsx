@@ -136,9 +136,22 @@ export function LanguageProvider({
   // above is declared first, so it is already subscribed when this runs and the
   // resulting `languageChanged` is not missed.
   useEffect(() => {
-    // Honour an explicit choice, otherwise fall back to the browser.
-    applyDetectedLanguage();
-    setStoredPreference(getStoredLanguage());
+    // Let the initial route finish its hydration pass before applying the
+    // browser-only preference. Streaming routes can hydrate their page subtree
+    // after this provider mounts, so switching immediately can change translated
+    // text underneath a still-dehydrated server segment.
+    let timeout: number | undefined;
+    const frame = window.requestAnimationFrame(() => {
+      timeout = window.setTimeout(() => {
+        applyDetectedLanguage();
+        setStoredPreference(getStoredLanguage());
+      }, 0);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      if (timeout !== undefined) window.clearTimeout(timeout);
+    };
   }, []);
 
   return (

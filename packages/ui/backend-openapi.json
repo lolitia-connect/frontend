@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Lolitia local backend",
-    "version": "8a84176afffff1308256e1e69a552391b0dd0fbc"
+    "version": "a8c72c470c3b67f9c3a3963543e903ac74272c25"
   },
   "paths": {
     "/v1/admin/ads/": {
@@ -5296,6 +5296,176 @@
         }
       }
     },
+    "/v1/admin/subscribe/proxy-group/list": {
+      "get": {
+        "tags": ["backend"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {
+                      "$ref": "#/components/schemas/GetSubscribeProxyGroupListResponse"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/subscribe/proxy-group/sort": {
+      "post": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SortSubscribeProxyGroupsRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/subscribe/proxy-group": {
+      "delete": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteSubscribeProxyGroupRequest"
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {
+                      "$ref": "#/components/schemas/SubscribeProxyGroup"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubscribeProxyGroupRequest"
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {
+                      "$ref": "#/components/schemas/SubscribeProxyGroup"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubscribeProxyGroupRequest"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/subscribe/reset_all_token": {
       "post": {
         "tags": ["backend"],
@@ -5315,6 +5485,272 @@
                     }
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/subscribe/route/list": {
+      "get": {
+        "tags": ["backend"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {
+                      "$ref": "#/components/schemas/GetSubscribeRouteListResponse"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/subscribe/route": {
+      "delete": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteSubscribeRouteRequest"
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/SubscribeRoute" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubscribeRouteRequest"
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/SubscribeRoute" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubscribeRouteRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/subscribe/rule-set/list": {
+      "get": {
+        "tags": ["backend"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {
+                      "$ref": "#/components/schemas/GetSubscribeRuleSetListResponse"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/subscribe/rule-set": {
+      "delete": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteSubscribeRuleSetRequest"
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/SubscribeRuleSet" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubscribeRuleSetRequest"
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/SubscribeRuleSet" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubscribeRuleSetRequest"
               }
             }
           }
@@ -11189,6 +11625,18 @@
           "template": { "type": "string" },
           "output_format": { "type": "string" },
           "default_params": { "type": "string" },
+          "rule_set_ids": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" }
+          },
+          "proxy_group_ids": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" }
+          },
+          "route_ids": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" }
+          },
           "download_link": { "$ref": "#/components/schemas/DownloadLink" }
         },
         "required": [
@@ -11207,6 +11655,24 @@
           "description": { "type": "string" }
         },
         "required": ["name", "description"]
+      },
+      "CreateSubscribeProxyGroupRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "type": "string" },
+          "config": { "type": "object", "additionalProperties": {} },
+          "rule_set_ids": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" }
+          },
+          "parent_id": { "type": "string", "nullable": true },
+          "preference": { "type": "string" },
+          "builtin_key": { "type": "string" },
+          "enabled": { "type": "boolean" }
+        },
+        "required": ["name", "config", "enabled"]
       },
       "CreateSubscribeRequest": {
         "type": "object",
@@ -11267,6 +11733,33 @@
           "show_original_price",
           "auto_create_group"
         ]
+      },
+      "CreateSubscribeRouteRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "type": "string" },
+          "config": { "type": "object", "additionalProperties": {} },
+          "enabled": { "type": "boolean" }
+        },
+        "required": ["name", "config", "enabled"]
+      },
+      "CreateSubscribeRuleSetRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "type": "string" },
+          "url": { "type": "string" },
+          "rules": { "type": "array", "items": { "type": "string" } },
+          "config": { "type": "object", "additionalProperties": {} },
+          "behavior": { "type": "string" },
+          "format": { "type": "string" },
+          "interval": { "type": "integer", "format": "int64" },
+          "enabled": { "type": "boolean" }
+        },
+        "required": ["name", "url", "config", "enabled"]
       },
       "CreateTicketFollowRequest": {
         "type": "object",
@@ -11439,7 +11932,22 @@
         "properties": { "id": { "type": "string" } },
         "required": ["id"]
       },
+      "DeleteSubscribeProxyGroupRequest": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } },
+        "required": ["id"]
+      },
       "DeleteSubscribeRequest": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } },
+        "required": ["id"]
+      },
+      "DeleteSubscribeRouteRequest": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } },
+        "required": ["id"]
+      },
+      "DeleteSubscribeRuleSetRequest": {
         "type": "object",
         "properties": { "id": { "type": "string" } },
         "required": ["id"]
@@ -12771,6 +13279,63 @@
           "total": { "type": "integer", "format": "int64" }
         },
         "required": ["list", "total"]
+      },
+      "GetSubscribeProxyGroupListRequest": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "format": "int64" },
+          "size": { "type": "integer", "format": "int64" }
+        },
+        "required": ["page", "size"]
+      },
+      "GetSubscribeProxyGroupListResponse": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer", "format": "int64" },
+          "list": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SubscribeProxyGroup" }
+          }
+        },
+        "required": ["total", "list"]
+      },
+      "GetSubscribeRouteListRequest": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "format": "int64" },
+          "size": { "type": "integer", "format": "int64" }
+        },
+        "required": ["page", "size"]
+      },
+      "GetSubscribeRouteListResponse": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer", "format": "int64" },
+          "list": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SubscribeRoute" }
+          }
+        },
+        "required": ["total", "list"]
+      },
+      "GetSubscribeRuleSetListRequest": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer", "format": "int64" },
+          "size": { "type": "integer", "format": "int64" }
+        },
+        "required": ["page", "size"]
+      },
+      "GetSubscribeRuleSetListResponse": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer", "format": "int64" },
+          "list": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SubscribeRuleSet" }
+          }
+        },
+        "required": ["total", "list"]
       },
       "GetSubscriptionRequest": {
         "type": "object",
@@ -15330,6 +15895,14 @@
         },
         "required": ["id", "sort"]
       },
+      "SortSubscribeProxyGroupsRequest": {
+        "type": "object",
+        "properties": {
+          "parent_id": { "type": "string", "nullable": true },
+          "ids": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["ids"]
+      },
       "StopBatchSendEmailTaskRequest": {
         "type": "object",
         "properties": { "id": { "type": "string" } },
@@ -15418,6 +15991,18 @@
           "template": { "type": "string" },
           "output_format": { "type": "string" },
           "default_params": { "type": "string" },
+          "rule_set_ids": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" }
+          },
+          "proxy_group_ids": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" }
+          },
+          "route_ids": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" }
+          },
           "download_link": { "$ref": "#/components/schemas/DownloadLink" },
           "created_at": { "type": "integer", "format": "int64" },
           "updated_at": { "type": "integer", "format": "int64" }
@@ -15585,6 +16170,38 @@
           "timestamp"
         ]
       },
+      "SubscribeProxyGroup": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "type": "string" },
+          "config": { "type": "object", "additionalProperties": {} },
+          "rule_set_ids": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" }
+          },
+          "parent_id": { "type": "string", "nullable": true },
+          "sort": { "type": "integer", "format": "int64" },
+          "preference": { "type": "string" },
+          "builtin_key": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "created_at": { "type": "integer", "format": "int64" },
+          "updated_at": { "type": "integer", "format": "int64" }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "config",
+          "sort",
+          "preference",
+          "enabled",
+          "created_at",
+          "updated_at"
+        ]
+      },
       "SubscribeRequest": {
         "type": "object",
         "properties": {
@@ -15613,6 +16230,57 @@
           }
         },
         "required": ["Config", "Header", "Headers"]
+      },
+      "SubscribeRoute": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "type": "string" },
+          "config": { "type": "object", "additionalProperties": {} },
+          "enabled": { "type": "boolean" },
+          "created_at": { "type": "integer", "format": "int64" },
+          "updated_at": { "type": "integer", "format": "int64" }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "config",
+          "enabled",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "SubscribeRuleSet": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "type": "string" },
+          "url": { "type": "string" },
+          "rules": { "type": "array", "items": { "type": "string" } },
+          "config": { "type": "object", "additionalProperties": {} },
+          "behavior": { "type": "string" },
+          "format": { "type": "string" },
+          "interval": { "type": "integer", "format": "int64" },
+          "enabled": { "type": "boolean" },
+          "created_at": { "type": "integer", "format": "int64" },
+          "updated_at": { "type": "integer", "format": "int64" }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "url",
+          "config",
+          "interval",
+          "enabled",
+          "created_at",
+          "updated_at"
+        ]
       },
       "SubscribeSortRequest": {
         "type": "object",
@@ -16288,6 +16956,18 @@
           "template": { "type": "string" },
           "output_format": { "type": "string" },
           "default_params": { "type": "string" },
+          "rule_set_ids": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" }
+          },
+          "proxy_group_ids": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" }
+          },
+          "route_ids": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" }
+          },
           "download_link": { "$ref": "#/components/schemas/DownloadLink" }
         },
         "required": [
@@ -16307,6 +16987,25 @@
           "description": { "type": "string" }
         },
         "required": ["id", "name", "description"]
+      },
+      "UpdateSubscribeProxyGroupRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "type": "string" },
+          "config": { "type": "object", "additionalProperties": {} },
+          "rule_set_ids": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" }
+          },
+          "parent_id": { "type": "string", "nullable": true },
+          "preference": { "type": "string" },
+          "builtin_key": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "id": { "type": "string" }
+        },
+        "required": ["name", "config", "enabled", "id"]
       },
       "UpdateSubscribeRequest": {
         "type": "object",
@@ -16369,6 +17068,35 @@
           "reset_cycle",
           "show_original_price"
         ]
+      },
+      "UpdateSubscribeRouteRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "type": "string" },
+          "config": { "type": "object", "additionalProperties": {} },
+          "enabled": { "type": "boolean" },
+          "id": { "type": "string" }
+        },
+        "required": ["name", "config", "enabled", "id"]
+      },
+      "UpdateSubscribeRuleSetRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "type": { "type": "string" },
+          "url": { "type": "string" },
+          "rules": { "type": "array", "items": { "type": "string" } },
+          "config": { "type": "object", "additionalProperties": {} },
+          "behavior": { "type": "string" },
+          "format": { "type": "string" },
+          "interval": { "type": "integer", "format": "int64" },
+          "enabled": { "type": "boolean" },
+          "id": { "type": "string" }
+        },
+        "required": ["name", "url", "config", "enabled", "id"]
       },
       "UpdateTicketStatusRequest": {
         "type": "object",

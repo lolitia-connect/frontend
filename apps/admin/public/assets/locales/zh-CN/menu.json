@@ -28,6 +28,9 @@
   "Server Traffic": "服务器流量",
   "Subscribe": "订阅",
   "Subscribe Config": "订阅配置",
+  "Subscribe Settings": "订阅设置",
+  "Rule Set Settings": "规则集设置",
+  "Group Settings": "分组设置",
   "Subscribe Traffic": "订阅流量",
   "System": "系统",
   "System Config": "系统配置",
@@ -41,5 +44,7 @@
   "Traffic Analytics": "流量分析",
   "Commission Management": "佣金管理",
   "Order Creation": "订单创建",
-  "Unmatched Payments": "未匹配付款"
+  "Unmatched Payments": "未匹配付款",
+  "Subscription Management": "订阅及客户端设置",
+  "Client Settings": "客户端设置"
 }

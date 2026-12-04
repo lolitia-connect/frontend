@@ -103,8 +103,7 @@
 
 ## 客户端表单
 
-点击"添加 (Add)"或"编辑 (Edit)"时打开的侧边栏表单,分为三个标签页。
-
+点击"添加 (Add)"或"编辑 (Edit)"时打开的侧边栏表单,分为四个标签页。
 ### 基本信息 (Basic Info)
 
 **图标 (Icon)**
@@ -145,11 +144,13 @@
 - 功能: 自定义 URL Scheme
 - 示例: `clash://`, `vmess://`
 - 用途: 一键导入订阅
+- 将鼠标悬停在帮助图标上，或用键盘聚焦图标，即可查看支持的变量和函数。
 
 **模板 (Template)** - 必填
 - 类型: Go Template 编辑器
 - 功能: 使用 Go 模板语法编写订阅内容
 - 支持: 语法高亮、代码补全
+- 点击全屏按钮可将编辑器展开至浏览器可视区域。按 `Esc` 或点击退出全屏按钮，编辑器会恢复表单中的原高度，草稿和撤销历史也会保留。
 - 变量:
   - <code v-pre>{{.SiteName}}</code>: 网站名称
   - <code v-pre>{{.SubscribeName}}</code>: 订阅名称
@@ -158,7 +159,7 @@
 
 **模板变量说明**
 
-详细的模板变量参考请查看：[模板变量参考](./subscribe-variables.md)
+详细的模板变量、资源辅助函数和 Clash 资源迁移示例请查看：[模板变量参考](./subscribe-variables.md)。旧模板可以保留现有 `proxies` 节点转换和流量/到期时间计算，改用资源循环替换手写的 `proxy-groups`、`rule-providers` 与 `RULE-SET` 列表；模板仍负责生成最终客户端格式和路由顺序。VMess/VLESS 示例应使用 `.Password` 或 `$.UserInfo.Password`，不要使用未提供的 `.UUID` 字段。
 
 用户信息 (UserInfo) 字段：
 
@@ -168,6 +169,19 @@
 - `Upload` - 已上传流量
 - `Traffic` - 总流量
 - `SubscribeURL` - 订阅链接
+
+### 资源引用 (Resources)
+
+在“订阅管理”下可以定义规则集和代理分组。
+
+- **规则集**有两个来源标签。选择“网络来源（http）”时填写 URL、文件格式和更新间隔，由客户端下载规则集。选择“本地规则（inline）”时每行填写一条规则，模板通过 `Rules` 生成内联列表。保存时仅保留当前标签的来源，切换来源并保存会替换原内容。规则集被任一分组引用时不可删除；分组页面和删除按钮会显示引用分组，解除全部绑定后即可删除。新建网络规则集的文件格式默认为 `text`。两种来源的“行为”都是基础配置项，默认值 `classical` 适用于带类型前缀的规则。纯域名列表选 `domain`，纯网段列表选 `ipcidr`。规则集的 `Config` 字段可供模板读取路由选项。
+- **代理分组**：拖动组名前的手柄可调整同级顺序，子树随父组一起移动。靠前分支的规则先生成，每个分支内子组的规则先于父组。普通分组可在树形列表中启停、编辑、删除和添加多层子组。内置代理和直连始终启用，作为普通分组的“代理优先”和“直连优先”出口。它们可以改名和排序。普通分组、代理、直连和 Auto 可以绑定多个规则集。Final 接收未匹配流量。升级时，原先挂在内置出口下的普通分组会提升为顶层，并以原来的出口为首选。
+
+在分组编辑器的“绑定规则集”下拉框中可选择多个已有规则集。每个选中的规则集显示为一个标签，点击标签上的 × 即可解除该项绑定，保存后生效。
+
+分组编辑器提供选择器、URL 测试、故障转移和负载均衡。选择类型后可设置相应参数，例如测速 URL、间隔、容差或均衡策略。“在 Clash 客户端隐藏”保留分组和它的路由，只控制客户端里的显示。内置 Auto 固定首位，默认隐藏，测试节点并作为代理组的首选出口。内置 Final 固定末位，接收最后一条 `MATCH` 规则。有资源引用的模板可用 `clashProxyGroup`、`singBoxProxyGroup` 和 `proxyGroupFinal` 生成这些配置。
+
+在客户端表单的“资源引用”标签页中选择模板可使用的规则集和分组。选择子组时会自动包含其全部父组，保证父组可以作为默认出口；当客户端显式选择规则集时，分组绑定的规则集也会一并加载。某类资源 ID 留空仍表示使用该类全部资源，以兼容旧客户端。Go 模板可以使用 `.RuleSets`、`.ProxyGroups` 或 `.Resources`，并通过 `ruleSetsForGroup` 等函数解析关系。旧路由管理地址会跳转到规则集页面，因为路由配置已经并入规则集。
 
 ### 下载链接 (Downloads)
 
@@ -241,7 +255,7 @@
 
 ### Base64 格式示例
 ```go
-{{range .Proxies}}{{.Type}}://{{.UUID}}@{{.Server}}:{{.Port}}?security={{.Security}}&sni={{.SNI}}#{{.Name}}
+{{range .Proxies}}{{.Type}}://{{$.UserInfo.Password}}@{{.Server}}:{{.Port}}?security={{.Security}}&sni={{.SNI}}#{{.Name}}
 {{end}}
 ```
 
@@ -253,8 +267,8 @@ proxies:
     type: {{.Type}}
     server: {{.Server}}
     port: {{.Port}}
-    {{if eq .Type "vless"}}uuid: {{.UUID}}{{end}}
-    {{if eq .Type "vmess"}}uuid: {{.UUID}}{{end}}
+    {{if eq .Type "vless"}}uuid: {{.Password}}{{end}}
+    {{if eq .Type "vmess"}}uuid: {{.Password}}{{end}}
     {{if eq .Type "trojan"}}password: {{.Password}}{{end}}
 {{end}}
 ```
@@ -263,9 +277,9 @@ proxies:
 ```go
 {{range .Proxies}}
 {{if eq .Type "vless"}}
-vless://{{.UUID}}@{{.Server}}:{{.Port}}
+vless://{{$.UserInfo.Password}}@{{.Server}}:{{.Port}}
 {{else if eq .Type "vmess"}}
-vmess://{{.UUID}}@{{.Server}}:{{.Port}}
+vmess://{{$.UserInfo.Password}}@{{.Server}}:{{.Port}}
 {{end}}
 {{end}}
 ```

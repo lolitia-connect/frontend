@@ -28,6 +28,9 @@
   "Server Traffic": "Server Traffic",
   "Subscribe": "Subscribe",
   "Subscribe Config": "Subscribe Config",
+  "Subscribe Settings": "Subscribe Settings",
+  "Rule Set Settings": "Rule Set Settings",
+  "Group Settings": "Group Settings",
   "Subscribe Traffic": "Subscribe Traffic",
   "System": "System",
   "System Config": "System Config",
@@ -41,5 +44,7 @@
   "Traffic Analytics": "Traffic Analytics",
   "Commission Management": "Commission Management",
   "Order Creation": "Order Creation",
-  "Unmatched Payments": "Unmatched Payments"
+  "Unmatched Payments": "Unmatched Payments",
+  "Subscription Management": "Subscription Management",
+  "Client Settings": "Client Settings"
 }

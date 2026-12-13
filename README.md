@@ -79,6 +79,19 @@ frontend/
 
 三个应用都可作为独立的 Next.js 站点部署，例如在 Netlify 上各自关联 `apps/<应用>` 目录下的 `netlify.toml`。文档站使用仓库根目录的 [netlify.toml](netlify.toml)。
 
+### Coolify（Railpack）
+
+用户端和管理端提供了独立的 Railpack 配置：[railpack.user.json](railpack.user.json) 和 [railpack.admin.json](railpack.admin.json)。两个应用共享 Bun workspace，因此在 Coolify 中需要将 **Base Directory** 设置为项目根目录，不要设置为具体的 `apps/<应用>` 目录。
+
+为每个应用创建一个 Coolify Application，选择 **Railpack**，并设置：
+
+| 应用 | 构建时环境变量 `RAILPACK_CONFIG_FILE` | 暴露端口 |
+| --- | --- | ---: |
+| 用户端 | `railpack.user.json` | `3000` |
+| 管理端 | `railpack.admin.json` | `3001` |
+
+`RAILPACK_CONFIG_FILE` 是 Railpack 的构建时变量，用于选择对应的配置文件。部署时还需要设置各应用的 `NEXT_PUBLIC_API_BASE_URL` 等环境变量，具体见 [用户端配置](apps/user/README.md#配置) 和 [管理端配置](apps/admin/README.md#配置)。
+
 ## 更多文档
 
 - [前端开发指南](docs/zh/guide/frontend-development.md)

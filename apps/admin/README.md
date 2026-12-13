@@ -82,6 +82,10 @@ apps/admin/
 
 本应用可作为独立的 Next.js 站点部署，例如在 Netlify 上关联 `apps/admin` 目录并使用其中的 [netlify.toml](netlify.toml)。部署时在托管平台设置 `NEXT_PUBLIC_API_BASE_URL` 等环境变量。
 
+### Coolify（Railpack）
+
+使用仓库根目录的 [railpack.admin.json](../../railpack.admin.json)。由于本项目是 Bun workspace，Coolify 的 **Base Directory** 应设置为项目根目录 `/`，并将 **Build Pack** 设置为 **Railpack**。在构建时环境变量中添加 `RAILPACK_CONFIG_FILE=railpack.admin.json`，暴露端口 `3001`，再配置本节列出的 `NEXT_PUBLIC_*` 环境变量。
+
 ## 许可证
 
 本项目采用 [GNU 许可证](../../LICENSE)。

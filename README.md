@@ -1,145 +1,94 @@
-<a name="readme-top"></a>
+# PPanel 前端
 
-<div align="center">
+面板的 Web 前端，基于 Next.js、React、TypeScript、TailwindCSS 和 HeroUI，用 Bun 和 Turborepo 管理。仓库包含三个应用和一个共享 UI 包，全部连接服务端的 API。
 
-<img width="160" src="https://raw.githubusercontent.com/perfect-panel/ppanel-assets/refs/heads/main/logo.svg">
+> 本项目基于 PPanel 修改制作。
 
-<h1>PPanel web</h1>
+## 应用
 
-This is a PPanel web powered by PPanel
+前端下有三个子应用，位于 `apps/` 目录：
 
-English
-·
-[Chinese](./README.zh-CN.md)
-·
-[Changelog](./CHANGELOG.md)
-·
-[Report Bug][issues-link]
-·
-[Request Feature][issues-link]
+| 应用 | 目录 | 端口 | 说明 |
+| --- | --- | --- | --- |
+| [用户端](apps/user/README.md) | `apps/user` | 3000 | 面向订阅用户：购买套餐、查看订阅、管理账号 |
+| [管理端](apps/admin/README.md) | `apps/admin` | 3001 | 面向管理员：管理用户、节点、订单和系统配置 |
+| [收银端](apps/payment-portal/README.md) | `apps/payment-portal` | 3002 | 面向用户的独立充值页面 |
 
-<!-- SHIELD GROUP -->
+## 支持的功能
 
-[![][github-release-shield]][github-release-link]
-[![][github-releasedate-shield]][github-releasedate-link]
-[![][github-action-test-shield]][github-action-test-link]
-[![][github-action-release-shield]][github-action-release-link]<br/>
-[![][github-contributors-shield]][github-contributors-link]
-[![][github-forks-shield]][github-forks-link]
-[![][github-stars-shield]][github-stars-link]
-[![][github-issues-shield]][github-issues-link]
-[![][github-license-shield]][github-license-link]
+各应用的详细功能见上方链接，这里列出概要。
 
-![][split]
+- `packages/ui`：三个应用共用的组件、请求封装、API 服务、主题样式，以及由后端路由生成的接口类型。
+- Sentry 错误上报与会话回放（仅生产环境）。
+- 单元测试（Vitest）、端到端测试（Playwright）、无障碍检查、后端契约测试。
+- 国际化：i18next 提取、同步和状态检查。
 
-</div>
-
-> **Article 1.**
-> All human beings are born free and equal in dignity and rights.
-> They are endowed with reason and conscience and should act towards one another in a spirit of brotherhood.
->
-> **Article 12.**
-> No one shall be subjected to arbitrary interference with his privacy, family, home or correspondence, nor to attacks upon his honour and reputation.
-> Everyone has the right to the protection of the law against such interference or attacks.
->
-> **Article 19.**
-> Everyone has the right to freedom of opinion and expression; this right includes freedom to hold opinions without interference and to seek, receive and impart information and ideas through any media and regardless of frontiers.
->
-> _Source: [United Nations – Universal Declaration of Human Rights (UN.org)](https://www.un.org/sites/un2.un.org/files/2021/03/udhr.pdf)_
-
-## 📦 Application List
-
-| 📦 Application                                                                                                                                                                                                                                                                                                                                | 🖼️ Preview                                                     |
-| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- |
-| [**PPanel User Web**][ppanel-user-web-github]<br/>Developed with modern frontend technologies (Next.js, TypeScript, TailwindCSS), providing basic user features with support for multiple languages and themes.<br/>[![One-Click Deploy](https://img.shields.io/badge/Deploy%20with-Vercel-blue?style=for-the-badge)][ppanel-user-web-deploy] | [![Preview][ppanel-user-web-cover]][ppanel-user-web-github]    |
-| [**PPanel Admin Web**][ppanel-admin-web-github]<br/>Developed with modern frontend technologies, this admin web provides basic data management features with support for multiple languages and themes.<br/>[![One-Click Deploy](https://img.shields.io/badge/Deploy%20with-Vercel-blue?style=for-the-badge)][ppanel-admin-web-deploy]        | [![Preview][ppanel-admin-web-cover]][ppanel-admin-web-preview] |
-
-## ⌨️ Local Development
-
-You can use Github Codespaces for online development:
-
-[![][codespaces-shield]][codespaces-link]
-
-You can use Gitpod for online development:
-
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)][gitpod-link]
-
-or clone it for local development:
+## 本地开发
 
 ```bash
-git clone https://github.com/perfect-panel/frontend.git
+git clone https://github.com/lolitia-connect/frontend.git
 cd frontend
 
-# Install dependencies
+# 安装依赖
 bun install
+
+# 同时启动三个应用
+bun run dev
+
+# 或只启动其中一个
+bun run --cwd apps/user dev
+bun run --cwd apps/admin dev
+bun run --cwd apps/payment-portal dev
 ```
 
-## 📚 Documentation
+用户端和管理端在 `.env` 中设置 `NEXT_PUBLIC_API_BASE_URL`，浏览器会直接访问该地址，因此服务端需要允许站点来源的跨域请求。收银端保留 `/api` 重写。各应用的环境变量见 [apps/user/.env.example](apps/user/.env.example)、[apps/admin/.env.example](apps/admin/.env.example)、[apps/payment-portal/.env.example](apps/payment-portal/.env.example)。
 
-- [Frontend development guide](docs/guide/frontend-development.md): tests, typography, UI conventions, OAuth callbacks, and payment-portal maintenance.
-- [Sentry configuration](docs/guide/separation/frontend.md#error-tracking): per-app DSNs, sampling, and telemetry privacy.
-- Application quick starts: [User Web](apps/user/README.md) and [Admin Web](apps/admin/README.md).
-- Maintainer references: [customization and sync records](.ai/sync-diffs/README.md) and [development agent guidance](.ai/prompts/README.md).
+## 常用命令
 
-## 🤝 Contributing
+| 命令 | 说明 |
+| --- | --- |
+| `bun run dev` | 启动全部应用的开发服务器 |
+| `bun run build` | 构建全部应用 |
+| `bun run build:user` / `build:admin` / `build:payment-portal` | 只构建其中一个应用 |
+| `bun run lint` / `bun run check` | Biome 代码检查 |
+| `bun run test` | 各应用单元测试与共享测试 |
+| `bun run test:e2e` | 各应用 Playwright 端到端测试 |
+| `bun run test:contract` | 后端契约测试 |
+| `bun run api:refresh` | 从后端路由重新生成接口类型 |
+| `bun run i18n:extract` / `bun run i18n:sync` | 提取、同步多语言文案 |
+| `bun run docs:dev` | 启动文档站 |
 
-Contributions of all types are more than welcome,
-if you're interested in contributing code, feel free to check out our GitHub
-[Issues][github-issues-link] to get stuck in to show us what you’re made of.
+## 目录结构
 
-[![][pr-welcome-shield]][pr-welcome-link]
+```
+frontend/
+├── apps/
+│   ├── user/            # 用户端
+│   ├── admin/           # 管理端
+│   └── payment-portal/  # 收银端
+├── packages/
+│   ├── ui/                  # 共享组件、API 服务、主题样式
+│   └── typescript-config/   # 共享 TypeScript 配置
+├── docs/                    # VitePress 文档站源码
+├── functions/               # Cloudflare Pages 的 API 代理
+├── scripts/                 # 构建与契约脚本
+└── tests/                   # 跨应用的契约、代理和端到端辅助测试
+```
 
-[![][contributors-contrib]][contributors-url]
+## 部署
 
-<div align="right">
+三个应用都可作为独立的 Next.js 站点部署，例如在 Netlify 上各自关联 `apps/<应用>` 目录下的 `netlify.toml`。文档站使用仓库根目录的 [netlify.toml](netlify.toml)。
 
-[![][back-to-top]](#readme-top)
+## 更多文档
 
-</div>
+- [前端开发指南](docs/zh/guide/frontend-development.md)
+- [管理端使用手册](docs/zh/admin)
+- 维护者参考：[同步台账](.ai/sync-diffs/README.md)、[开发 agent 指引](.ai/prompts/README.md)
 
----
+## 贡献
 
-## 📝 License
+欢迎各类贡献，可以先查看 [Issues](https://github.com/lolitia-connect/frontend/issues) 了解待处理的问题。
 
-Copyright © 2024 [PPanel][profile-link]. <br />
-This project is [GNU](./LICENSE) licensed.
+## 许可证
 
-<!-- LINK GROUP -->
-
-[back-to-top]: https://img.shields.io/badge/-BACK_TO_TOP-151515?style=flat-square
-[codespaces-link]: https://codespaces.new/perfect-panel/ppanel-web
-[codespaces-shield]: https://github.com/codespaces/badge.svg
-[contributors-contrib]: https://contrib.rocks/image?repo=perfect-panel/ppanel-web
-[contributors-url]: https://github.com/perfect-panel/frontend/graphs/contributors
-[github-action-release-link]: https://github.com/perfect-panel/frontend/actions/workflows/release.yml
-[github-action-release-shield]: https://img.shields.io/github/actions/workflow/status/perfect-panel/ppanel-web/release.yml?label=release&labelColor=black&logo=githubactions&logoColor=white&style=flat-square
-[github-action-test-link]: https://github.com/perfect-panel/frontend/actions/workflows/test.yml
-[github-action-test-shield]: https://img.shields.io/github/actions/workflow/status/perfect-panel/ppanel-web/test.yml?label=test&labelColor=black&logo=githubactions&logoColor=white&style=flat-square
-[github-contributors-link]: https://github.com/perfect-panel/frontend/graphs/contributors
-[github-contributors-shield]: https://img.shields.io/github/contributors/perfect-panel/ppanel-web?color=c4f042&labelColor=black&style=flat-square
-[github-forks-link]: https://github.com/perfect-panel/frontend/network/members
-[github-forks-shield]: https://img.shields.io/github/forks/perfect-panel/ppanel-web?color=8ae8ff&labelColor=black&style=flat-square
-[github-issues-link]: https://github.com/perfect-panel/frontend/issues
-[github-issues-shield]: https://img.shields.io/github/issues/perfect-panel/ppanel-web?color=ff80eb&labelColor=black&style=flat-square
-[github-license-link]: https://github.com/perfect-panel/frontend/blob/master/LICENSE
-[github-license-shield]: https://img.shields.io/github/license/perfect-panel/ppanel-web?color=white&labelColor=black&style=flat-square
-[github-release-link]: https://github.com/perfect-panel/frontend/releases
-[github-release-shield]: https://img.shields.io/github/v/release/perfect-panel/ppanel-web?style=flat-square&sort=semver&logo=github
-[github-releasedate-link]: https://github.com/perfect-panel/frontend/releases
-[github-releasedate-shield]: https://img.shields.io/github/release-date/perfect-panel/ppanel-web?labelColor=black&style=flat-square
-[github-stars-link]: https://github.com/perfect-panel/frontend/network/stargazers
-[github-stars-shield]: https://img.shields.io/github/stars/perfect-panel/ppanel-web?color=ffcb47&labelColor=black&style=flat-square
-[gitpod-link]: https://gitpod.io/#https://github.com/perfect-panel/frontend
-[issues-link]: https://github.com/perfect-panel/frontend/issues/new/choose
-[pr-welcome-link]: https://github.com/perfect-panel/frontend/pulls
-[pr-welcome-shield]: https://img.shields.io/badge/🤯_pr_welcome-%E2%86%92-ffcb47?labelColor=black&style=for-the-badge
-[profile-link]: https://github.com/perfect-panel
-[split]: https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/rainbow.png
-[ppanel-user-web-github]: https://github.com/perfect-panel/frontend/tree/main/apps/user
-[ppanel-user-web-cover]: https://urlscan.io/liveshot/?width=1920&height=1080&url=https://user.ppanel.dev
-[ppanel-user-web-preview]: https://user.ppanel.dev
-[ppanel-user-web-deploy]: https://vercel.com/new/clone?demo-description=PPanel%20is%20a%20pure%2C%20professional%2C%20and%20perfect%20open-source%20proxy%20panel%20tool%2C%20designed%20to%20be%20your%20ideal%20choice%20for%20learning%20and%20practical%20use&demo-image=https%3A%2F%2Furlscan.io%2Fliveshot%2F%3Fwidth%3D1920%26height%3D1080%26url%3Dhttps%3A%2F%2Fuser.ppanel.dev&demo-title=PPanel%20User%20Web&demo-url=https%3A%2F%2Fuser.ppanel.dev%2F&from=.&project-name=ppanel-user-web&repository-name=ppanel-web&repository-url=https%3A%2F%2Fgithub.com%2Fperfect-panel%2Fppanel-web&root-directory=apps%2Fuser&skippable-integrations=1
-[ppanel-admin-web-github]: https://github.com/perfect-panel/frontend/tree/main/apps/admin
-[ppanel-admin-web-cover]: https://urlscan.io/liveshot/?width=1920&height=1080&url=https://admin.ppanel.dev
-[ppanel-admin-web-preview]: https://admin.ppanel.dev
-[ppanel-admin-web-deploy]: https://vercel.com/new/clone?demo-description=PPanel%20is%20a%20pure%2C%20professional%2C%20and%20perfect%20open-source%20proxy%20panel%20tool%2C%20designed%20to%20be%20your%20ideal%20choice%20for%20learning%20and%20practical%20use&demo-image=https%3A%2F%2Furlscan.io%2Fliveshot%2F%3Fwidth%3D1920%26height%3D1080%26url%3Dhttps%3A%2F%2Fadmin.ppanel.dev&demo-title=PPanel%20Admin%20Web&demo-url=https%3A%2F%2Fadmin.ppanel.dev%2F&from=.&project-name=ppanel-admin-web&repository-name=ppanel-web&repository-url=https%3A%2F%2Fgithub.com%2Fperfect-panel%2Fppanel-web&root-directory=apps%2Fadmin&skippable-integrations=1
+本项目采用 [GNU 许可证](./LICENSE)。

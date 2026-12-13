@@ -1,148 +1,75 @@
-<a name="readme-top"></a>
+# PPanel 用户端
 
-<div align="center">
+面板面向订阅用户的应用，位于前端仓库的 `apps/user`。
 
-<img width="160" src="https://raw.githubusercontent.com/perfect-panel/ppanel-assets/refs/heads/main/logo.svg">
+## 支持的功能
 
-<h1>PPanel user web</h1>
+- **首页**：落地页、产品展示和全球节点分布图；可通过环境变量关闭落地页，访问首页时直接跳转登录页。
+- **登录与注册**：邮箱、手机号两种方式；支持 Apple、Facebook、GitHub、Google、Telegram 第三方登录；集成 Cloudflare Turnstile 人机验证。
+- **购买与支付**：购买页展示套餐，支持下单、查看订单列表与订单详情、续费和支付；支付完成后回到订单页确认结果。
+- **仪表盘**：订阅概览、流量使用统计、设备在线统计。
+- **订阅**：查看订阅链接，通过二维码导入客户端。
+- **节点**：查看可用节点列表。
+- **钱包**：余额记录、佣金与提现记录、兑换码。
+- **工单**：提交工单并跟进回复。
+- **公告与教程**：查看公告和教程文档。
+- **个人资料**：修改密码、通知设置、绑定或解绑第三方账号与 Telegram、注销账号。
+- **多语言**：英语、简体中文、繁体中文（台湾、香港）、日语，以及「偽中国語」和纯 emoji 两种趣味语言。语言选择保存在浏览器中，也可以跟随系统。
+- **明暗主题**切换。
 
-This is a PPanel user web powered by PPanel
+## 本地开发
 
-English
-·
-[Chinese](./README.zh-CN.md)
-·
-[Changelog](../../CHANGELOG.md)
-·
-[Report Bug][issues-link]
-·
-[Request Feature][issues-link]
-
-<!-- SHIELD GROUP -->
-
-[![][github-release-shield]][github-release-link]
-[![][github-releasedate-shield]][github-releasedate-link]
-[![][github-action-release-shield]][github-action-release-link]<br/>
-[![][github-contributors-shield]][github-contributors-link]
-[![][github-forks-shield]][github-forks-link]
-[![][github-stars-shield]][github-stars-link]
-[![][github-issues-shield]][github-issues-link]
-[![][github-license-shield]][github-license-link]
-
-![](https://urlscan.io/liveshot/?width=1920&height=1080&url=https://user.ppanel.dev)
-
-</div>
-
-<details>
-<summary><kbd>Table of contents</kbd></summary>
-
-#### TOC
-
-- [⌨️ Local Development](#️-local-development)
-- [📚 Documentation](#-documentation)
-- [🚀 Deploy on Vercel](#-deploy-on-vercel)
-- [🤝 Contributing](#-contributing)
-- [📝 License](#-license)
-
-####
-
-</details>
-
-## ⌨️ Local Development
-
-You can use Github Codespaces for online development:
-
-[![][codespaces-shield]][codespaces-link]
-
-You can use Gitpod for online development:
-
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)][gitpod-link]
-
-or clone it for local development:
+在仓库根目录执行：
 
 ```bash
-git clone https://github.com/perfect-panel/frontend.git
-cd frontend
-
-# Install dependencies
 bun install
-
-# Run the development server
-cd apps/user
-bun dev
+bun run --cwd apps/user dev
 ```
 
-Open <http://localhost:3000> with your browser to see the result. Configure `NEXT_PUBLIC_API_BASE_URL` using [.env.example](.env.example); the backend must allow this site's origin.
+开发服务器运行在 <http://localhost:3000>。
 
-## 📚 Documentation
+## 配置
 
-- [Development guide](../../docs/guide/frontend-development.md#user-app-maintenance): landing-page UI, empty-state conventions, OAuth callbacks, and testing.
-- [Shared setup and project documentation](../../README.md#-documentation).
+复制 [.env.example](.env.example) 为 `.env` 并按需修改：
 
-The user language menu supports English, Simplified Chinese, Traditional Chinese (Taiwan / Hong Kong), Japanese, 偽中国語 (`ja-x-pseudo`), and emoji (`en-x-emoji`, shown as 😀 Emoji). Explicit choices persist across reloads; selecting “System default” resumes following the browser language.
+| `NEXT_PUBLIC_API_BASE_URL` | 服务端 API 地址。浏览器直接访问该地址，服务端需允许本站跨域请求 |
+| `NEXT_PUBLIC_API_PREFIX` | 可选，加在 `/v1`、`/v2` 前的路径前缀（如 `/api`） |
+| `NEXT_PUBLIC_CDN_URL` | 静态资源 CDN 地址 |
+| `NEXT_PUBLIC_TUTORIAL_DOCUMENT` | 是否启用教程文档功能 |
+| `NEXT_PUBLIC_SENTRY_DSN` | 生产环境的 Sentry DSN，开发和测试环境不上报 |
+| `NEXT_PUBLIC_SENTRY_RELEASE` | 可选，发布标识（如提交 SHA） |
 
-The pseudo language uses Japanese-style Han characters. Emoji mode uses only emoji for translated interface text, while keeping dynamic account details, amounts, and site names intact. Language names in the menu stay unchanged; the system-default label follows the active language (💻🔄 in emoji mode). Both catalogs cover every namespace in the [locale resources](./public/assets/locales/) and must retain the English catalog's keys and interpolation variables. External tutorials, plan content, and verification services use Japanese and English base locales respectively.
+## 常用命令
 
-## 🚀 Deploy on Vercel
+| 命令 | 说明 |
+| --- | --- |
+| `bun run --cwd apps/user dev` | 启动开发服务器 |
+| `bun run --cwd apps/user build` | 构建 |
+| `bun run --cwd apps/user lint` | Biome 代码检查 |
+| `bun run --cwd apps/user typecheck` | TypeScript 类型检查 |
+| `bun run --cwd apps/user test` | 单元测试 |
+| `bun run --cwd apps/user test:e2e` | Playwright 端到端测试 |
+| `bun run --cwd apps/user i18n:extract` / `i18n:sync` | 提取、同步多语言文案 |
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?demo-description=PPanel%20is%20a%20pure%2C%20professional%2C%20and%20perfect%20open-source%20proxy%20panel%20tool%2C%20designed%20to%20be%20your%20ideal%20choice%20for%20learning%20and%20practical%20use&demo-image=https%3A%2F%2Furlscan.io%2Fliveshot%2F%3Fwidth%3D1920%26height%3D1080%26url%3Dhttps%3A%2F%user.ppanel.dev&demo-title=PPanel%20User%20Web&demo-url=https%3A%2F%2Fuser.ppanel.dev%2F&from=.&project-name=ppanel-user-web&repository-name=ppanel-web&repository-url=https%3A%2F%2Fgithub.com%2Fperfect-panel%2Fppanel-web&root-directory=apps%user&skippable-integrations=1)
+## 目录结构
 
-The easiest way to deploy your Next.js app is to use the
-[Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme)
-from the creators of Next.js.
+```
+apps/user/
+├── app/           # Next.js 路由：auth、oauth、bind、payment、purchasing 及用户中心各页面
+├── public/        # 静态资源，含 assets/locales 下的多语言文案
+├── src/
+│   ├── sections/  # 按页面划分的业务组件
+│   ├── stores/    # 状态管理
+│   └── config/    # 国际化配置
+└── tests/e2e/     # Playwright 端到端测试
+```
 
-Check out our
-[Next.js deployment documentation](https://nextjs.org/docs/deployment)
-for more details.
+共享的组件、请求封装和 API 服务位于 [`packages/ui`](../../packages/ui)。
 
-## 🤝 Contributing
+## 部署
 
-Contributions of all types are more than welcome,
-if you're interested in contributing code, feel free to check out our GitHub
-[Issues][github-issues-link] to get stuck in to show us what you’re made of.
+本应用可作为独立的 Next.js 站点部署，例如在 Netlify 上关联 `apps/user` 目录并使用其中的 [netlify.toml](netlify.toml)。部署时在托管平台设置 `NEXT_PUBLIC_API_BASE_URL` 等环境变量。
 
-[![][pr-welcome-shield]][pr-welcome-link]
+## 许可证
 
-[![][contributors-contrib]][contributors-url]
-
-<div align="right">
-
-[![][back-to-top]](#readme-top)
-
-</div>
-
----
-
-## 📝 License
-
-Copyright © 2024 [PPanel][profile-link]. <br />
-This project is [GNU](../../LICENSE) licensed.
-
-<!-- LINK GROUP -->
-
-[back-to-top]: https://img.shields.io/badge/-BACK_TO_TOP-151515?style=flat-square
-[codespaces-link]: https://codespaces.new/perfect-panel/frontend
-[codespaces-shield]: https://github.com/codespaces/badge.svg
-[contributors-contrib]: https://contrib.rocks/image?repo=perfect-panel/frontend
-[contributors-url]: https://github.com/perfect-panel/frontend/graphs/contributors
-[github-action-release-link]: https://github.com/perfect-panel/frontend/actions/workflows/release.yml
-[github-action-release-shield]: https://img.shields.io/github/actions/workflow/status/perfect-panel/frontend/release.yml?label=release&labelColor=black&logo=githubactions&logoColor=white&style=flat-square
-[github-contributors-link]: https://github.com/perfect-panel/frontend/graphs/contributors
-[github-contributors-shield]: https://img.shields.io/github/contributors/perfect-panel/frontend?color=c4f042&labelColor=black&style=flat-square
-[github-forks-link]: https://github.com/perfect-panel/frontend/network/members
-[github-forks-shield]: https://img.shields.io/github/forks/perfect-panel/frontend?color=8ae8ff&labelColor=black&style=flat-square
-[github-issues-link]: https://github.com/perfect-panel/frontend/issues
-[github-issues-shield]: https://img.shields.io/github/issues/perfect-panel/frontend?color=ff80eb&labelColor=black&style=flat-square
-[github-license-link]: https://github.com/perfect-panel/frontend/blob/main/LICENSE
-[github-license-shield]: https://img.shields.io/github/license/perfect-panel/frontend?color=white&labelColor=black&style=flat-square
-[github-release-link]: https://github.com/perfect-panel/frontend/releases
-[github-release-shield]: https://img.shields.io/github/v/release/perfect-panel/frontend?style=flat-square&sort=semver&logo=github
-[github-releasedate-link]: https://github.com/perfect-panel/frontend/releases
-[github-releasedate-shield]: https://img.shields.io/github/release-date/perfect-panel/frontend?labelColor=black&style=flat-square
-[github-stars-link]: https://github.com/perfect-panel/frontend/network/stargazers
-[github-stars-shield]: https://img.shields.io/github/stars/perfect-panel/frontend?color=ffcb47&labelColor=black&style=flat-square
-[gitpod-link]: https://gitpod.io/#https://github.com/perfect-panel/frontend
-[issues-link]: https://github.com/perfect-panel/frontend/issues/new/choose
-[pr-welcome-link]: https://github.com/perfect-panel/frontend/pulls
-[pr-welcome-shield]: https://img.shields.io/badge/🤯_pr_welcome-%E2%86%92-ffcb47?labelColor=black&style=for-the-badge
-[profile-link]: https://github.com/perfect-panel
+本项目采用 [GNU 许可证](../../LICENSE)。

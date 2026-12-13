@@ -1,144 +1,87 @@
-<a name="readme-top"></a>
+# PPanel 管理端
 
-<div align="center">
+面板面向管理员的后台管理应用，位于前端仓库的 `apps/admin`。
 
-<img width="160" src="https://raw.githubusercontent.com/perfect-panel/ppanel-assets/refs/heads/main/logo.svg">
+## 支持的功能
 
-<h1>PPanel admin web</h1>
+- **数据看板**：用户、收入、服务器和工单等统计；查看系统版本、查看系统日志、重启系统。
+- **服务器管理**：维护代理服务器，配置 Nekoproxy 连接设置并绑定节点。
+- **节点管理**：一台服务器可运行多个协议实例，可创建、编辑、排序和批量删除节点。
+- **分组管理**：管理节点分组。
+- **订阅管理**：客户端设置、规则集、代理组、路由。
+- **套餐管理**：维护套餐与套餐分组。
+- **订单管理**：查看订单，调整订单状态。
+- **优惠券管理**：创建、编辑、批量删除优惠券。
+- **佣金管理**：审批佣金提现，可通过或驳回并填写驳回原因。
+- **兑换码管理**：按批次生成兑换码。
+- **营销管理**：批量邮件群发和配额活动，可预览人数、查看进度并停止任务。
+- **公告管理**：发布和维护公告。
+- **用户管理**：用户资料、订阅、分组、启用状态，支持批量删除。
+- **工单管理**：查看工单并回复用户。
+- **文档管理**：维护教程文档及其分组。
+- **系统配置**：站点、注册、邀请、邮件、Telegram、服务条款、订阅、节点等配置；发送测试邮件。
+- **登录控制**：启用或停用邮箱、手机号等登录方式，配置邮件和短信平台并发送测试。
+- **支付配置**：配置 Stripe、AlipayF2F、AlipayPlus、EPay 等支付渠道及其手续费。
+- **插件管理**：安装、启用、禁用、重载 WASM 插件。
+- **广告位管理**：维护页面广告。
+- **日志**：登录、注册、订单、未匹配支付、邮件、短信、订阅、重置订阅、订阅流量、服务器流量、流量明细、余额、佣金、赠送金额；支持日志清理。
+- **多语言**：英语、简体中文。
+- **明暗主题**切换。
 
-This is a PPanel admin web powered by PPanel
+## 本地开发
 
-English
-·
-[Chinese](./README.zh-CN.md)
-·
-[Changelog](../../CHANGELOG.md)
-·
-[Report Bug][issues-link]
-·
-[Request Feature][issues-link]
-
-<!-- SHIELD GROUP -->
-
-[![][github-release-shield]][github-release-link]
-[![][github-releasedate-shield]][github-releasedate-link]
-[![][github-action-release-shield]][github-action-release-link]<br/>
-[![][github-contributors-shield]][github-contributors-link]
-[![][github-forks-shield]][github-forks-link]
-[![][github-stars-shield]][github-stars-link]
-[![][github-issues-shield]][github-issues-link]
-[![][github-license-shield]][github-license-link]
-
-![](https://urlscan.io/liveshot/?width=1920&height=1080&url=https://admin.ppanel.dev)
-
-</div>
-
-<details>
-<summary><kbd>Table of contents</kbd></summary>
-
-#### TOC
-
-- [⌨️ Local Development](#️-local-development)
-- [📚 Documentation](#-documentation)
-- [🚀 Deploy on Vercel](#-deploy-on-vercel)
-- [🤝 Contributing](#-contributing)
-- [📝 License](#-license)
-
-####
-
-</details>
-
-## ⌨️ Local Development
-
-You can use Github Codespaces for online development:
-
-[![][codespaces-shield]][codespaces-link]
-
-You can use Gitpod for online development:
-
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)][gitpod-link]
-
-or clone it for local development:
+在仓库根目录执行：
 
 ```bash
-git clone https://github.com/perfect-panel/frontend.git
-cd frontend
-
-# Install dependencies
 bun install
-
-# Run the development server
-cd apps/admin
-bun dev
+bun run --cwd apps/admin dev
 ```
 
-Open <http://localhost:3001> with your browser to see the result. Configure `NEXT_PUBLIC_API_BASE_URL` using [.env.example](.env.example); the backend must allow this site's origin.
+开发服务器运行在 <http://localhost:3001>。
 
-## 📚 Documentation
+## 配置
 
-- [Development guide](../../docs/guide/frontend-development.md#admin-app-maintenance): drawers, breadcrumbs, settings interactions, and browser checks.
-- [Shared setup and project documentation](../../README.md#-documentation).
+复制 [.env.example](.env.example) 为 `.env` 并按需修改：
 
-## 🚀 Deploy on Vercel
+| `NEXT_PUBLIC_API_BASE_URL` | 服务端 API 地址。浏览器直接访问该地址，服务端需允许本站跨域请求 |
+| `NEXT_PUBLIC_API_PREFIX` | 可选，加在 `/v1`、`/v2` 前的路径前缀（如 `/api`） |
+| `NEXT_PUBLIC_CDN_URL` | 静态资源 CDN 地址 |
+| `NEXT_PUBLIC_TUTORIAL_DOCUMENT` | 是否启用教程文档功能 |
+| `NEXT_PUBLIC_SENTRY_DSN` | 生产环境的 Sentry DSN，开发和测试环境不上报 |
+| `NEXT_PUBLIC_SENTRY_RELEASE` | 可选，发布标识（如提交 SHA） |
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?demo-description=PPanel%20is%20a%20pure%2C%20professional%2C%20and%20perfect%20open-source%20proxy%20panel%20tool%2C%20designed%20to%20be%20your%20ideal%20choice%20for%20learning%20and%20practical%20use&demo-image=https%3A%2F%2Furlscan.io%2Fliveshot%2F%3Fwidth%3D1920%26height%3D1080%26url%3Dhttps%3A%2F%2Fadmin.ppanel.dev&demo-title=PPanel%20Admin%20Web&demo-url=https%3A%2F%2Fadmin.ppanel.dev%2F&from=.&project-name=ppanel-admin-web&repository-name=ppanel-web&repository-url=https%3A%2F%2Fgithub.com%2Fperfect-panel%2Fppanel-web&root-directory=apps%2Fadmin&skippable-integrations=1)
+## 常用命令
 
-The easiest way to deploy your Next.js app is to use the
-[Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme)
-from the creators of Next.js.
+| 命令 | 说明 |
+| --- | --- |
+| `bun run --cwd apps/admin dev` | 启动开发服务器 |
+| `bun run --cwd apps/admin build` | 构建 |
+| `bun run --cwd apps/admin lint` | Biome 代码检查 |
+| `bun run --cwd apps/admin typecheck` | TypeScript 类型检查 |
+| `bun run --cwd apps/admin test` | 单元测试 |
+| `bun run --cwd apps/admin test:e2e` | Playwright 端到端测试 |
+| `bun run --cwd apps/admin i18n:extract` / `i18n:sync` | 提取、同步多语言文案 |
 
-Check out our
-[Next.js deployment documentation](https://nextjs.org/docs/deployment)
-for more details.
+## 目录结构
 
-## 🤝 Contributing
+```
+apps/admin/
+├── app/           # Next.js 路由，按 /dashboard/<模块> 组织
+├── public/        # 静态资源，含 assets/locales 下的多语言文案
+├── src/
+│   ├── layout/    # 侧边栏导航和整体布局
+│   ├── sections/  # 按功能模块划分的业务组件
+│   ├── stores/    # 状态管理
+│   └── config/    # 国际化配置
+└── tests/e2e/     # Playwright 端到端测试
+```
 
-Contributions of all types are more than welcome,
-if you're interested in contributing code, feel free to check out our GitHub
-[Issues][github-issues-link] to get stuck in to show us what you’re made of.
+共享的组件、请求封装和 API 服务位于 [`packages/ui`](../../packages/ui)。
 
-[![][pr-welcome-shield]][pr-welcome-link]
+## 部署
 
-[![][contributors-contrib]][contributors-url]
+本应用可作为独立的 Next.js 站点部署，例如在 Netlify 上关联 `apps/admin` 目录并使用其中的 [netlify.toml](netlify.toml)。部署时在托管平台设置 `NEXT_PUBLIC_API_BASE_URL` 等环境变量。
 
-<div align="right">
+## 许可证
 
-[![][back-to-top]](#readme-top)
-
-</div>
-
----
-
-## 📝 License
-
-Copyright © 2024 [PPanel][profile-link]. <br />
-This project is [GNU](../../LICENSE) licensed.
-
-<!-- LINK GROUP -->
-
-[back-to-top]: https://img.shields.io/badge/-BACK_TO_TOP-151515?style=flat-square
-[codespaces-link]: https://codespaces.new/perfect-panel/frontend
-[codespaces-shield]: https://github.com/codespaces/badge.svg
-[contributors-contrib]: https://contrib.rocks/image?repo=perfect-panel/frontend
-[contributors-url]: https://github.com/perfect-panel/frontend/graphs/contributors
-[github-action-release-link]: https://github.com/perfect-panel/frontend/actions/workflows/release.yml
-[github-action-release-shield]: https://img.shields.io/github/actions/workflow/status/perfect-panel/frontend/release.yml?label=release&labelColor=black&logo=githubactions&logoColor=white&style=flat-square
-[github-contributors-link]: https://github.com/perfect-panel/frontend/graphs/contributors
-[github-contributors-shield]: https://img.shields.io/github/contributors/perfect-panel/frontend?color=c4f042&labelColor=black&style=flat-square
-[github-forks-link]: https://github.com/perfect-panel/frontend/network/members
-[github-forks-shield]: https://img.shields.io/github/forks/perfect-panel/frontend?color=8ae8ff&labelColor=black&style=flat-square
-[github-issues-link]: https://github.com/perfect-panel/frontend/issues
-[github-issues-shield]: https://img.shields.io/github/issues/perfect-panel/frontend?color=ff80eb&labelColor=black&style=flat-square
-[github-license-link]: https://github.com/perfect-panel/frontend/blob/main/LICENSE
-[github-license-shield]: https://img.shields.io/github/license/perfect-panel/frontend?color=white&labelColor=black&style=flat-square
-[github-release-link]: https://github.com/perfect-panel/frontend/releases
-[github-release-shield]: https://img.shields.io/github/v/release/perfect-panel/frontend?style=flat-square&sort=semver&logo=github
-[github-releasedate-link]: https://github.com/perfect-panel/frontend/releases
-[github-releasedate-shield]: https://img.shields.io/github/release-date/perfect-panel/frontend?labelColor=black&style=flat-square
-[github-stars-link]: https://github.com/perfect-panel/frontend/network/stargazers
-[github-stars-shield]: https://img.shields.io/github/stars/perfect-panel/frontend?color=ffcb47&labelColor=black&style=flat-square
-[gitpod-link]: https://gitpod.io/#https://github.com/perfect-panel/frontend
-[issues-link]: https://github.com/perfect-panel/frontend/issues/new/choose
-[pr-welcome-link]: https://github.com/perfect-panel/frontend/pulls
-[pr-welcome-shield]: https://img.shields.io/badge/🤯_pr_welcome-%E2%86%92-ffcb47?labelColor=black&style=for-the-badge
-[profile-link]: https://github.com/perfect-panel
+本项目采用 [GNU 许可证](../../LICENSE)。

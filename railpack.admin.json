@@ -11,6 +11,6 @@
     }
   },
   "deploy": {
-    "startCommand": "bun run --cwd apps/admin start"
+    "startCommand": "npm run --prefix apps/admin start"
   }
 }

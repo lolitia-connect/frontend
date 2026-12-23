@@ -1,7 +1,8 @@
 "use client";
 
+import { InitialLoadingOverlay } from "@workspace/ui/composed/initial-loading-overlay";
 import { getCookie } from "@workspace/ui/lib/cookies";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGlobalStore } from "@/stores/global";
 import { fetchInitialConfig } from "@/utils/bootstrap";
 import { Logout } from "@/utils/common";
@@ -16,8 +17,10 @@ import { Logout } from "@/utils/common";
  * The config helper shares its in-flight request between effect invocations.
  */
 export function Bootstrap() {
+  const common = useGlobalStore((state) => state.common);
   const setCommon = useGlobalStore((state) => state.setCommon);
   const getUserInfo = useGlobalStore((state) => state.getUserInfo);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const userStarted = useRef(false);
 
   /**
@@ -41,12 +44,16 @@ export function Bootstrap() {
 
     fetchInitialConfig()
       .then((response) => {
-        if (!cancelled && response.data?.data) {
+        if (cancelled) return;
+        if (response.data?.data) {
           setCommon(response.data.data);
         }
+        setIsInitialLoading(false);
       })
       .catch((error) => {
-        if (!cancelled) console.error("Failed to initialize app:", error);
+        if (cancelled) return;
+        console.error("Failed to initialize app:", error);
+        setIsInitialLoading(false);
       });
 
     return () => {
@@ -66,5 +73,10 @@ export function Bootstrap() {
     }
   }, [getUserInfo]);
 
-  return null;
+  return (
+    <InitialLoadingOverlay
+      isLoading={isInitialLoading}
+      logo={common?.site.site_logo}
+    />
+  );
 }

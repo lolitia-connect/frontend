@@ -1,6 +1,7 @@
 "use client";
 
 import { toast } from "@heroui/react";
+import { InitialLoadingOverlay } from "@workspace/ui/composed/initial-loading-overlay";
 import { getCookie } from "@workspace/ui/lib/cookies";
 import { useEffect, useRef } from "react";
 import { useGlobalStore } from "@/stores/global";
@@ -15,6 +16,7 @@ import { Logout } from "@/utils/common";
  */
 export function AppInitializer() {
   const common = useGlobalStore((state) => state.common);
+  const isLoadingCommon = useGlobalStore((state) => state.isLoadingCommon);
   const setCommon = useGlobalStore((state) => state.setCommon);
   const setCommonError = useGlobalStore((state) => state.setCommonError);
   const getUserInfo = useGlobalStore((state) => state.getUserInfo);
@@ -64,9 +66,15 @@ export function AppInitializer() {
   }, [clearUserLoading, getUserInfo]);
 
   return (
-    <div
-      dangerouslySetInnerHTML={{ __html: common?.site.custom_html || "" }}
-      id="custom_html"
-    />
+    <>
+      <div
+        dangerouslySetInnerHTML={{ __html: common?.site.custom_html || "" }}
+        id="custom_html"
+      />
+      <InitialLoadingOverlay
+        isLoading={isLoadingCommon}
+        logo={common?.site.site_logo}
+      />
+    </>
   );
 }

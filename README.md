@@ -102,6 +102,10 @@ frontend/
 
 欢迎各类贡献，可以先查看 [Issues](https://github.com/lolitia-connect/frontend/issues) 了解待处理的问题。
 
+## 第三方资源
+
+界面中的 Emoji 图形使用 [Twemoji](https://github.com/twitter/twemoji) 渲染；Twemoji 代码采用 MIT 许可证，图形采用 CC-BY 4.0 许可证。
+
 ## 许可证
 
 本项目采用 [GNU 许可证](./LICENSE)。

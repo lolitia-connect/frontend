@@ -4,7 +4,9 @@ import {
   expectInitialContentPaintable,
 } from "../../../../tests/e2e/first-paint";
 import {
+  mockDashboardApi,
   mockLayoutApi,
+  signInFixture,
   siteConfig,
 } from "../../../../tests/e2e/layout.fixtures";
 
@@ -98,6 +100,44 @@ for (const { language, heading, systemLabel, menuLabel, contentLanguage } of [
     expect(errors).toEqual([]);
   });
 }
+
+test("keeps the Emoji dashboard interactive when site config arrives after translations", async ({
+  page,
+  baseURL,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await mockLayoutApi(page);
+  await mockDashboardApi(page);
+  await signInFixture(page, baseURL!, "en-x-emoji");
+
+  // Mount the copy action (and its async icon) only after Emoji is active.
+  let releaseConfig!: () => void;
+  const pendingConfig = new Promise<void>((resolve) => {
+    releaseConfig = resolve;
+  });
+  await page.route(/\/common\/site\/config(?:\?|$)/, async (route) => {
+    await pendingConfig;
+    await route.fallback();
+  });
+  try {
+    await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-x-emoji");
+    await expect(
+      page.getByRole("heading", { name: /Dashboard plan/ })
+    ).toBeVisible();
+  } finally {
+    releaseConfig();
+  }
+
+  const copy = page.getByText("📋", { exact: true });
+  await expect(copy.locator("svg")).toBeVisible();
+  await page.getByTestId("language-switch-trigger").click();
+  await page.getByRole("menuitem", { name: /简体中文/ }).click();
+  await expect(page.getByText("复制", { exact: true })).toBeVisible();
+  await expect(page.getByText(/到期时间: 无限制/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
 
 test("renders each request language in HTML without leaking between requests", async ({
   request,

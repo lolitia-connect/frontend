@@ -5,7 +5,6 @@ import { NavigationProgress } from "@workspace/ui/composed/navigation-progress";
 import { SkipLink } from "@workspace/ui/composed/skip-link";
 import { LanguageProvider } from "@workspace/ui/integrations/language";
 import { ThemeProvider } from "@workspace/ui/integrations/theme";
-import { TwemojiProvider } from "@workspace/ui/integrations/twemoji";
 import { initializeI18n } from "@workspace/ui/lib/i18n";
 import { Suspense } from "react";
 import { fallbackLng, supportedLngs } from "@/config";
@@ -45,17 +44,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
   ensureI18n();
 
   return (
-    <TwemojiProvider>
-      <LanguageProvider supportedLanguages={supportedLngs}>
-        <ThemeProvider>
-          <SkipLink />
-          <Suspense fallback={null}>
-            <NavigationProgress />
-          </Suspense>
-          {children}
-          <Toast.Provider placement="top end" />
-        </ThemeProvider>
-      </LanguageProvider>
-    </TwemojiProvider>
+    <LanguageProvider supportedLanguages={supportedLngs}>
+      <ThemeProvider>
+        <SkipLink />
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
+        {children}
+        <Toast.Provider placement="top end" />
+      </ThemeProvider>
+    </LanguageProvider>
   );
 }

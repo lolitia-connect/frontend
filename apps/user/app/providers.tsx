@@ -5,7 +5,6 @@ import { PageLoading } from "@workspace/ui/composed/page-loading";
 import { SkipLink } from "@workspace/ui/composed/skip-link";
 import { LanguageProvider } from "@workspace/ui/integrations/language";
 import { ThemeProvider } from "@workspace/ui/integrations/theme";
-import { TwemojiProvider } from "@workspace/ui/integrations/twemoji";
 import { createI18nInstance } from "@workspace/ui/lib/i18n";
 import type { Resource } from "i18next";
 import dynamic from "next/dynamic";
@@ -68,25 +67,23 @@ export function Providers({
   );
 
   return (
-    <TwemojiProvider>
-      <I18nextProvider i18n={i18n}>
-        <Suspense fallback={<PageLoading className="min-h-svh" />}>
-          <SWRConfig value={clientCache}>
-            <LanguageProvider
-              defaultLanguage={initialLanguage}
-              supportedLanguages={supportedLngs}
-            >
-              <ThemeProvider>
-                <SkipLink />
-                <AppInitializer />
-                <NavigationProgress />
-                {children}
-                <Toast.Provider placement="bottom end" />
-              </ThemeProvider>
-            </LanguageProvider>
-          </SWRConfig>
-        </Suspense>
-      </I18nextProvider>
-    </TwemojiProvider>
+    <I18nextProvider i18n={i18n}>
+      <Suspense fallback={<PageLoading className="min-h-svh" />}>
+        <SWRConfig value={clientCache}>
+          <LanguageProvider
+            defaultLanguage={initialLanguage}
+            supportedLanguages={supportedLngs}
+          >
+            <ThemeProvider>
+              <SkipLink />
+              <AppInitializer />
+              <NavigationProgress />
+              {children}
+              <Toast.Provider placement="bottom end" />
+            </ThemeProvider>
+          </LanguageProvider>
+        </SWRConfig>
+      </Suspense>
+    </I18nextProvider>
   );
 }

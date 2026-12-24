@@ -104,7 +104,7 @@ frontend/
 
 ## 第三方资源
 
-界面中的 Emoji 图形使用 [Twemoji](https://github.com/twitter/twemoji) 渲染；Twemoji 代码采用 MIT 许可证，图形采用 CC-BY 4.0 许可证。
+三个应用通过随站点发布的 [Twemoji 彩色字体](https://git.sable.moe/SableClient/twemoji) 显示 Emoji，保留原始 Unicode 文本，不替换 React 管理的 DOM 节点。[Twemoji 图形](https://github.com/jdecked/twemoji) 由 Twitter, Inc. 和其他贡献者创作，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。
 
 ## 许可证
 

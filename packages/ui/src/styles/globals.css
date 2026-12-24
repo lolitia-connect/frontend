@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "@sableclient/twemoji-font/index.css";
 @import "./theme.css";
 @import "./fonts.css";
 @import "tw-animate-css";
@@ -75,11 +76,11 @@
   filter: invert(1);
 }
 
-/* Keep Latin glyphs in Fredoka/Sen; resolve CJK at each language boundary. */
+/* Render emoji as text so React retains its DOM nodes during updates. */
 @theme inline {
   --font-sans:
     var(--font-fredoka, "Fredoka"), var(--font-sen, "Sen"), var(--font-cjk),
-    ui-sans-serif, system-ui, sans-serif;
+    "Twemoji", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -89,14 +90,6 @@
 
   body {
     @apply bg-background text-foreground font-sans;
-  }
-
-  img.emoji {
-    display: inline-block;
-    width: 1em;
-    height: 1em;
-    margin: 0 0.05em 0 0.1em;
-    vertical-align: -0.1em;
   }
 
   .container {

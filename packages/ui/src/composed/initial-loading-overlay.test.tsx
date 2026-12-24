@@ -33,6 +33,15 @@ describe("InitialLoadingOverlay", () => {
     expect(screen.queryByText("Loading site")).toBeNull();
   });
 
+  it("keeps the config error visible when the session finishes", () => {
+    const view = render(<InitialLoadingOverlay configFailed isLoading />);
+    expect(screen.queryByLabelText("Loading")).toBeNull();
+    expect(screen.getByText("Failed to load site configuration")).toBeTruthy();
+
+    view.rerender(<InitialLoadingOverlay configFailed isLoading={false} />);
+    expect(screen.getByText("Please refresh and try again.")).toBeTruthy();
+  });
+
   it("removes the full-screen overlay after the initial request completes", () => {
     const view = render(<InitialLoadingOverlay isLoading />);
 

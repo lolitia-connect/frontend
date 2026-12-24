@@ -11,7 +11,7 @@ import { Stats } from "./stats";
 
 export default function Main() {
   const user = useGlobalStore((state) => state.user);
-  const isLoadingUser = useGlobalStore((state) => state.isLoadingUser);
+  const isLoadingUserInfo = useGlobalStore((state) => state.isLoadingUserInfo);
   const isLoadingCommon = useGlobalStore((state) => state.isLoadingCommon);
   const navigate = useNavigate();
 
@@ -19,7 +19,7 @@ export default function Main() {
 
   useEffect(() => {
     // Wait for user info to load before making navigation decisions
-    if (isLoadingUser) {
+    if (isLoadingUserInfo) {
       return;
     }
 
@@ -31,7 +31,7 @@ export default function Main() {
     if (!showLanding) {
       navigate({ to: "/auth" });
     }
-  }, [user, isLoadingUser, navigate, showLanding]);
+  }, [user, isLoadingUserInfo, navigate, showLanding]);
 
   if (!showLanding) return <PageLoading />;
 
@@ -42,7 +42,9 @@ export default function Main() {
       tabIndex={-1}
     >
       <section className="relative min-h-[calc(100svh-4rem)] overflow-hidden">
-        <DeferredGlobe enabled={!(isLoadingCommon || isLoadingUser || user)} />
+        <DeferredGlobe
+          enabled={!(isLoadingCommon || isLoadingUserInfo || user)}
+        />
         <div className="container relative z-10 flex min-h-[calc(100svh-4rem)] flex-col">
           <Hero />
         </div>

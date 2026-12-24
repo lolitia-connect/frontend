@@ -399,16 +399,13 @@ request.interceptors.response.use(
     return response;
   },
   (error: {
-    response?: { data?: unknown; config?: unknown; statusText?: string };
+    config?: { skipErrorHandler?: boolean };
+    response?: { data?: unknown; config?: { skipErrorHandler?: boolean } };
     message?: string;
   }) => {
     handleError({
       data: error.response?.data as { code?: number },
-      config: {
-        skipErrorHandler: (
-          error.response?.config as { skipErrorHandler?: boolean }
-        )?.skipErrorHandler,
-      },
+      config: error.response?.config ?? error.config,
       message: error.message,
     });
     return Promise.reject(error);

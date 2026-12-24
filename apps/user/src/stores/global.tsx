@@ -6,14 +6,14 @@ import { create } from "zustand";
 import { buildUserSubscribeUrls } from "@/utils/subscription";
 
 export interface GlobalStore {
-  clearUserLoading: () => void;
+  clearUserInfoLoading: () => void;
   common: API.GetGlobalConfigResponse;
   commonError?: string;
   getAppSubLink: (url: string, schema?: string) => string;
-  getUserInfo: () => Promise<void>;
+  getUserInfo: (options?: { skipErrorHandler?: boolean }) => Promise<void>;
   getUserSubscribe: (short: string, token: string, type?: string) => string[];
   isLoadingCommon: boolean;
-  isLoadingUser: boolean;
+  isLoadingUserInfo: boolean;
   setCommon: (common: Partial<API.GetGlobalConfigResponse>) => void;
   setCommonError: (error: string) => void;
   setUser: (user?: API.User) => void;
@@ -119,7 +119,7 @@ export const useGlobalStore = create<GlobalStore>((set, get) => ({
   user: undefined,
   commonError: undefined,
   isLoadingCommon: true,
-  isLoadingUser: true,
+  isLoadingUserInfo: true,
   setCommon: (common) =>
     set((state) => ({
       common: {
@@ -131,19 +131,19 @@ export const useGlobalStore = create<GlobalStore>((set, get) => ({
     })),
   setCommonError: (commonError) => set({ commonError, isLoadingCommon: false }),
   setUser: (user) => set({ user }),
-  getUserInfo: async () => {
-    set({ isLoadingUser: true });
+  getUserInfo: async (options) => {
+    set({ isLoadingUserInfo: true });
     try {
-      const { data } = await queryUserInfo();
+      const { data } = await queryUserInfo(options);
       set({ user: data.data });
     } catch (error) {
       console.error("Failed to refresh user:", error);
     } finally {
-      set({ isLoadingUser: false });
+      set({ isLoadingUserInfo: false });
     }
   },
-  clearUserLoading: () => {
-    set({ isLoadingUser: false });
+  clearUserInfoLoading: () => {
+    set({ isLoadingUserInfo: false });
   },
   getUserSubscribe: (short: string, token: string, type?: string) =>
     buildUserSubscribeUrls({

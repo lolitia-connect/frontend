@@ -57,7 +57,7 @@ vi.mock("./create-order", () => ({
 vi.mock("@/stores/global", () => ({
   useGlobalStore: () => ({
     getUserInfo: mocks.getUserInfo,
-    isLoadingUser: false,
+    isLoadingUserInfo: false,
   }),
 }));
 

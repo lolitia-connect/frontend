@@ -32,7 +32,7 @@ import { watchOrderEvents } from "./order-events";
 
 export default function Order() {
   const { t } = useTranslation("order");
-  const { getUserInfo, isLoadingUser } = useGlobalStore();
+  const { getUserInfo, isLoadingUserInfo } = useGlobalStore();
   const [orderNo, setOrderNo] = useState<string | null>();
   const [enabled, setEnabled] = useState<boolean>(false);
   const [accessError, setAccessError] = useState(false);
@@ -219,11 +219,11 @@ export default function Order() {
 
   if (
     orderNo === undefined ||
-    (!(accessError || data) && (isLoading || isLoadingUser))
+    (!(accessError || data) && (isLoading || isLoadingUserInfo))
   )
     return <PageLoading />;
 
-  if (accessError || !(isLoadingUser || canQuery || data)) {
+  if (accessError || !(isLoadingUserInfo || canQuery || data)) {
     return (
       <main className="container py-12">
         <div className="mx-auto max-w-lg space-y-4" role="alert">

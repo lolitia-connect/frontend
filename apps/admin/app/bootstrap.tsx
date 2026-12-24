@@ -20,7 +20,10 @@ export function Bootstrap() {
   const common = useGlobalStore((state) => state.common);
   const setCommon = useGlobalStore((state) => state.setCommon);
   const getUserInfo = useGlobalStore((state) => state.getUserInfo);
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [configStatus, setConfigStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
+  const [isLoadingInitialSession, setIsLoadingInitialSession] = useState(true);
   const userStarted = useRef(false);
 
   /**
@@ -45,15 +48,16 @@ export function Bootstrap() {
     fetchInitialConfig()
       .then((response) => {
         if (cancelled) return;
-        if (response.data?.data) {
-          setCommon(response.data.data);
+        if (!response.data?.data) {
+          throw new Error("Configuration response is empty");
         }
-        setIsInitialLoading(false);
+        setCommon(response.data.data);
+        setConfigStatus("ready");
       })
       .catch((error) => {
         if (cancelled) return;
         console.error("Failed to initialize app:", error);
-        setIsInitialLoading(false);
+        setConfigStatus("error");
       });
 
     return () => {
@@ -66,16 +70,20 @@ export function Bootstrap() {
     userStarted.current = true;
 
     // Restore the session independently, even if public config is slow or fails.
-    if (getCookie("Authorization")) {
-      getUserInfo().catch(() => {
-        /* handled by the store and request interceptor */
-      });
+    if (!getCookie("Authorization")) {
+      setIsLoadingInitialSession(false);
+      return;
     }
+
+    getUserInfo({ skipErrorHandler: true })
+      .catch(() => undefined)
+      .finally(() => setIsLoadingInitialSession(false));
   }, [getUserInfo]);
 
   return (
     <InitialLoadingOverlay
-      isLoading={isInitialLoading}
+      configFailed={configStatus === "error"}
+      isLoading={configStatus === "loading" || isLoadingInitialSession}
       logo={common?.site.site_logo}
     />
   );

@@ -9,7 +9,7 @@ let initialConfigPromise: ReturnType<typeof getGlobalConfig> | undefined;
 // The root route awaits the same promise.
 export function fetchInitialConfig(): ReturnType<typeof getGlobalConfig> {
   if (!initialConfigPromise) {
-    initialConfigPromise = getGlobalConfig();
+    initialConfigPromise = getGlobalConfig({ skipErrorHandler: true });
     // The root route attaches its own handlers later; swallow the rejection
     // here to avoid an unhandled-rejection warning in the meantime.
     initialConfigPromise.catch(() => {

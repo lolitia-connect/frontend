@@ -9,7 +9,7 @@ let initialConfigPromise: Promise<API.GetGlobalConfigResponse> | undefined;
 export function fetchInitialConfig(): Promise<API.GetGlobalConfigResponse> {
   if (!initialConfigPromise) {
     initialConfigPromise = loadRequiredData<API.GetGlobalConfigResponse>(
-      getGlobalConfig,
+      () => getGlobalConfig({ skipErrorHandler: true }),
       { attempts: 1, delayMs: 0 }
     );
     // The root route attaches its own handlers later; swallow the rejection

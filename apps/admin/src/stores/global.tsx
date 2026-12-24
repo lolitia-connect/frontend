@@ -7,7 +7,7 @@ import { create } from "zustand";
 export interface GlobalStore {
   common: API.GetGlobalConfigResponse;
   getAppSubLink: (url: string, schema?: string) => string;
-  getUserInfo: () => Promise<void>;
+  getUserInfo: (options?: { skipErrorHandler?: boolean }) => Promise<void>;
   getUserSubscribe: (short: string, token: string, type?: string) => string[];
   setCommon: (common: Partial<API.GetGlobalConfigResponse>) => void;
   setUser: (user?: API.User) => void;
@@ -123,9 +123,9 @@ export const useGlobalStore = create<GlobalStore>((set, get) => ({
       },
     })),
   setUser: (user) => set({ user }),
-  getUserInfo: async () => {
+  getUserInfo: async (options) => {
     try {
-      const { data } = await currentUser();
+      const { data } = await currentUser(options);
       set({ user: data.data });
     } catch (error) {
       console.error("Failed to refresh user:", error);

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Bootstrap } from "../../app/bootstrap";
@@ -9,7 +9,11 @@ const mocks = vi.hoisted(() => ({
   config: vi.fn(),
   cookie: vi.fn(),
   logout: vi.fn(),
-  store: { getUserInfo: vi.fn(), setCommon: vi.fn() },
+  store: {
+    common: { site: { site_logo: "" } },
+    getUserInfo: vi.fn(),
+    setCommon: vi.fn(),
+  },
 }));
 
 vi.mock("@workspace/ui/lib/cookies", () => ({ getCookie: mocks.cookie }));
@@ -56,12 +60,23 @@ describe("admin startup", () => {
     expect(mocks.store.setCommon).toHaveBeenCalledExactlyOnceWith(config);
   });
 
-  it("still refreshes the admin when site config fails", async () => {
+  it("shows the config error inside the overlay even if the session is pending", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.config.mockRejectedValue(new Error("Config unavailable"));
+    mocks.store.getUserInfo.mockReturnValue(new Promise(() => {}));
     await act(async () => render(<Bootstrap />));
     expect(mocks.store.getUserInfo).toHaveBeenCalledTimes(1);
     expect(mocks.store.setCommon).not.toHaveBeenCalled();
+    expect(screen.getByTestId("initial-loading-overlay").textContent).toContain(
+      "Failed to load site configuration"
+    );
+  });
+
+  it("unblocks admin sign-in when only the session request fails", async () => {
+    mocks.config.mockResolvedValue({ data: { data: { site: {} } } });
+    mocks.store.getUserInfo.mockRejectedValue(new Error("Session unavailable"));
+    await act(async () => render(<Bootstrap />));
+    expect(screen.queryByTestId("initial-loading-overlay")).toBeNull();
   });
 
   it("does not refresh guests or apply config after unmount", async () => {

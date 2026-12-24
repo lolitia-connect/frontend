@@ -1,9 +1,8 @@
 "use client";
 
-import { toast } from "@heroui/react";
 import { InitialLoadingOverlay } from "@workspace/ui/composed/initial-loading-overlay";
 import { getCookie } from "@workspace/ui/lib/cookies";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGlobalStore } from "@/stores/global";
 import { fetchInitialConfig } from "@/utils/bootstrap";
 import { Logout } from "@/utils/common";
@@ -16,11 +15,17 @@ import { Logout } from "@/utils/common";
  */
 export function AppInitializer() {
   const common = useGlobalStore((state) => state.common);
-  const isLoadingCommon = useGlobalStore((state) => state.isLoadingCommon);
   const setCommon = useGlobalStore((state) => state.setCommon);
   const setCommonError = useGlobalStore((state) => state.setCommonError);
   const getUserInfo = useGlobalStore((state) => state.getUserInfo);
-  const clearUserLoading = useGlobalStore((state) => state.clearUserLoading);
+  const clearUserInfoLoading = useGlobalStore(
+    (state) => state.clearUserInfoLoading
+  );
+  const isLoadingCommon = useGlobalStore((state) => state.isLoadingCommon);
+  const configFailed = useGlobalStore(
+    (state) => state.commonError !== undefined
+  );
+  const [isLoadingInitialSession, setIsLoadingInitialSession] = useState(true);
   const userStarted = useRef(false);
 
   useEffect(() => {
@@ -40,9 +45,6 @@ export function AppInitializer() {
         setCommonError(
           error instanceof Error ? error.message : "Unknown configuration error"
         );
-        toast.danger(
-          "Failed to load site configuration. Please refresh and try again."
-        );
       }
     };
 
@@ -58,12 +60,16 @@ export function AppInitializer() {
     userStarted.current = true;
 
     // Session recovery must not wait for the public config request or its retries.
-    if (getCookie("Authorization")) {
-      getUserInfo().catch(clearUserLoading);
-    } else {
-      clearUserLoading();
+    if (!getCookie("Authorization")) {
+      clearUserInfoLoading();
+      setIsLoadingInitialSession(false);
+      return;
     }
-  }, [clearUserLoading, getUserInfo]);
+
+    getUserInfo({ skipErrorHandler: true })
+      .catch(clearUserInfoLoading)
+      .finally(() => setIsLoadingInitialSession(false));
+  }, [clearUserInfoLoading, getUserInfo]);
 
   return (
     <>
@@ -72,7 +78,8 @@ export function AppInitializer() {
         id="custom_html"
       />
       <InitialLoadingOverlay
-        isLoading={isLoadingCommon}
+        configFailed={configFailed}
+        isLoading={isLoadingCommon || isLoadingInitialSession}
         logo={common?.site.site_logo}
       />
     </>

@@ -9,6 +9,7 @@ type QueryOptions<TData, TSelected = TData> = {
   queryKey: QueryKey;
   queryFn: () => Promise<TData> | TData;
   enabled?: boolean;
+  dedupingInterval?: number;
   initialData?: TData;
   placeholderData?: TData | (() => TData);
   select?: (data: TData) => TSelected;
@@ -30,6 +31,7 @@ export function useQuery<TData, TSelected = TData>({
   queryKey,
   queryFn,
   enabled = true,
+  dedupingInterval,
   initialData,
   placeholderData,
   select,
@@ -62,6 +64,7 @@ export function useQuery<TData, TSelected = TData>({
           : refetchInterval || 0
         : 0,
       revalidateOnFocus: enabled && refetchOnWindowFocus,
+      ...(dedupingInterval === undefined ? {} : { dedupingInterval }),
       ...(retry === undefined ? {} : { shouldRetryOnError: Boolean(retry) }),
     }
   );

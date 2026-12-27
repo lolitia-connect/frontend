@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Lolitia local backend",
-    "version": "a8c72c470c3b67f9c3a3963543e903ac74272c25"
+    "version": "0e3f66229d9fbeed4b80d060e98dd4197d164fd8"
   },
   "paths": {
     "/v1/admin/ads/": {
@@ -4184,6 +4184,202 @@
         }
       }
     },
+    "/v1/admin/server/alyra/binding": {
+      "delete": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UnbindAlyraRequest" }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["backend"],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/AlyraNodeEntry" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BindAlyraRequest" }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/server/alyra/config": {
+      "get": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/AlyraConfig" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAlyraConfigRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/server/alyra/state": {
+      "get": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/AlyraState" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/server/alyra/sync": {
+      "post": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/AlyraSyncResponse" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SyncAlyraRequest" }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/server/create": {
       "post": {
         "tags": ["backend"],
@@ -4285,208 +4481,6 @@
                   }
                 }
               }
-            }
-          }
-        }
-      }
-    },
-    "/v1/admin/server/nekoproxy/binding": {
-      "delete": {
-        "tags": ["backend"],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Local backend result envelope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": { "type": "integer" },
-                    "msg": { "type": "string" },
-                    "data": {}
-                  }
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UnbindNekoproxyRequest"
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": ["backend"],
-        "parameters": [
-          {
-            "name": "node_id",
-            "in": "query",
-            "required": true,
-            "schema": { "type": "integer", "format": "int64" }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Local backend result envelope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": { "type": "integer" },
-                    "msg": { "type": "string" },
-                    "data": {
-                      "$ref": "#/components/schemas/NekoproxyNodeEntry"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": ["backend"],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Local backend result envelope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": { "type": "integer" },
-                    "msg": { "type": "string" },
-                    "data": {}
-                  }
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": { "$ref": "#/components/schemas/BindNekoproxyRequest" }
-            }
-          }
-        }
-      }
-    },
-    "/v1/admin/server/nekoproxy/config": {
-      "get": {
-        "tags": ["backend"],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Local backend result envelope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": { "type": "integer" },
-                    "msg": { "type": "string" },
-                    "data": { "$ref": "#/components/schemas/NekoproxyConfig" }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": ["backend"],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Local backend result envelope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": { "type": "integer" },
-                    "msg": { "type": "string" },
-                    "data": {}
-                  }
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateNekoproxyConfigRequest"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/admin/server/nekoproxy/state": {
-      "get": {
-        "tags": ["backend"],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Local backend result envelope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": { "type": "integer" },
-                    "msg": { "type": "string" },
-                    "data": { "$ref": "#/components/schemas/NekoproxyState" }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/admin/server/nekoproxy/sync": {
-      "post": {
-        "tags": ["backend"],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Local backend result envelope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": { "type": "integer" },
-                    "msg": { "type": "string" },
-                    "data": {
-                      "$ref": "#/components/schemas/NekoproxySyncResponse"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": { "$ref": "#/components/schemas/SyncNekoproxyRequest" }
             }
           }
         }
@@ -10859,6 +10853,187 @@
         "properties": { "return_code": { "type": "string" } },
         "required": ["return_code"]
       },
+      "AlyraBinding": {
+        "type": "object",
+        "properties": {
+          "target_port_manual": { "type": "boolean" },
+          "node_id": { "type": "string" },
+          "api_url": { "type": "string" },
+          "forward_id": { "type": "string" },
+          "session_id": { "type": "string" }
+        },
+        "required": [
+          "target_port_manual",
+          "node_id",
+          "api_url",
+          "forward_id",
+          "session_id"
+        ]
+      },
+      "AlyraBindingUpdate": {
+        "type": "object",
+        "properties": {
+          "action": { "type": "string" },
+          "create": {
+            "$ref": "#/components/schemas/CreateAlyraForward",
+            "nullable": true
+          },
+          "target_port_manual": { "type": "boolean", "nullable": true },
+          "target_port": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "group_name": { "type": "string", "nullable": true },
+          "forward_id": { "type": "string" },
+          "session_id": { "type": "string" }
+        },
+        "required": ["action"]
+      },
+      "AlyraChain": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" }
+        },
+        "required": ["id", "name"]
+      },
+      "AlyraConfig": {
+        "type": "object",
+        "properties": {
+          "api_url": { "type": "string" },
+          "has_api_key": { "type": "boolean" }
+        },
+        "required": ["api_url", "has_api_key"]
+      },
+      "AlyraEntryGroup": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "listen_host": { "type": "string" },
+          "port_start": { "type": "integer", "format": "int64" },
+          "port_end": { "type": "integer", "format": "int64" }
+        },
+        "required": ["id", "name", "listen_host", "port_start", "port_end"]
+      },
+      "AlyraForward": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "group_name": { "type": "string" },
+          "team_id": { "type": "string" },
+          "chain_id": { "type": "string" },
+          "chain_name": { "type": "string" },
+          "entry_group_id": { "type": "string" },
+          "protocol": { "type": "string" },
+          "target_host": { "type": "string" },
+          "target_port": { "type": "integer", "format": "int64" },
+          "enabled": { "type": "boolean" },
+          "paused": { "type": "boolean" },
+          "sessions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AlyraSession" }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "chain_id",
+          "chain_name",
+          "protocol",
+          "target_host",
+          "target_port",
+          "enabled",
+          "paused",
+          "sessions"
+        ]
+      },
+      "AlyraNodeEntry": {
+        "type": "object",
+        "properties": {
+          "binding": {
+            "$ref": "#/components/schemas/AlyraBinding",
+            "nullable": true
+          },
+          "address": { "type": "string" },
+          "port": { "type": "integer", "format": "int64" }
+        },
+        "required": ["address", "port"]
+      },
+      "AlyraNodeOptions": {
+        "type": "object",
+        "properties": {
+          "target_port_manual": { "type": "boolean" },
+          "target_port": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "group_name": { "type": "string", "nullable": true },
+          "forward_id": { "type": "string" },
+          "session_id": { "type": "string" },
+          "create": {
+            "$ref": "#/components/schemas/CreateAlyraForward",
+            "nullable": true
+          }
+        }
+      },
+      "AlyraSession": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "address": { "type": "string" },
+          "port": { "type": "integer", "format": "int64" },
+          "status": { "type": "string" },
+          "group_id": { "type": "string" }
+        },
+        "required": ["id", "address", "port", "status", "group_id"]
+      },
+      "AlyraState": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" },
+          "api_url": { "type": "string" },
+          "forwards": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AlyraForward" }
+          },
+          "chains": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AlyraChain" }
+          },
+          "groups": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AlyraEntryGroup" }
+          },
+          "bindings": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AlyraBinding" }
+          }
+        },
+        "required": ["api_url", "forwards", "chains", "groups", "bindings"]
+      },
+      "AlyraSyncError": {
+        "type": "object",
+        "properties": {
+          "node_id": { "type": "string" },
+          "message": { "type": "string" }
+        },
+        "required": ["node_id", "message"]
+      },
+      "AlyraSyncResponse": {
+        "type": "object",
+        "properties": {
+          "updated": { "type": "integer", "format": "int64" },
+          "errors": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AlyraSyncError" }
+          }
+        },
+        "required": ["updated", "errors"]
+      },
       "Announcement": {
         "type": "object",
         "properties": {
@@ -11176,7 +11351,7 @@
           "updated_at"
         ]
       },
-      "BindNekoproxyRequest": {
+      "BindAlyraRequest": {
         "type": "object",
         "properties": {
           "node_id": { "type": "string" },
@@ -11374,6 +11549,27 @@
           "status"
         ]
       },
+      "CreateAlyraForward": {
+        "type": "object",
+        "properties": {
+          "group_name": { "type": "string" },
+          "chain_id": { "type": "string" },
+          "entry_group_id": { "type": "string" },
+          "protocol": { "type": "string" },
+          "target_host": { "type": "string" },
+          "target_port": { "type": "integer", "format": "int64" },
+          "target_port_manual": { "type": "boolean" },
+          "requested_port": { "type": "integer", "format": "int64" }
+        },
+        "required": [
+          "chain_id",
+          "entry_group_id",
+          "protocol",
+          "target_host",
+          "target_port",
+          "requested_port"
+        ]
+      },
       "CreateAnnouncementRequest": {
         "type": "object",
         "properties": {
@@ -11424,26 +11620,6 @@
         },
         "required": ["title", "content"]
       },
-      "CreateNekoproxyForward": {
-        "type": "object",
-        "properties": {
-          "chain_id": { "type": "string" },
-          "entry_group_id": { "type": "string" },
-          "protocol": { "type": "string" },
-          "target_host": { "type": "string" },
-          "target_port": { "type": "integer", "format": "int64" },
-          "target_port_manual": { "type": "boolean" },
-          "requested_port": { "type": "integer", "format": "int64" }
-        },
-        "required": [
-          "chain_id",
-          "entry_group_id",
-          "protocol",
-          "target_host",
-          "target_port",
-          "requested_port"
-        ]
-      },
       "CreateNodeGroupRequest": {
         "type": "object",
         "properties": {
@@ -11484,8 +11660,8 @@
       "CreateNodeRequest": {
         "type": "object",
         "properties": {
-          "nekoproxy": {
-            "$ref": "#/components/schemas/NekoproxyNodeOptions",
+          "alyra": {
+            "$ref": "#/components/schemas/AlyraNodeOptions",
             "nullable": true
           },
           "name": { "type": "string" },
@@ -12625,6 +12801,11 @@
         },
         "required": ["list"]
       },
+      "GetAlyraBindingRequest": {
+        "type": "object",
+        "properties": { "node_id": { "type": "integer", "format": "int64" } },
+        "required": ["node_id"]
+      },
       "GetAnnouncementListRequest": {
         "type": "object",
         "properties": {
@@ -12932,11 +13113,6 @@
           }
         },
         "required": ["total", "list"]
-      },
-      "GetNekoproxyBindingRequest": {
-        "type": "object",
-        "properties": { "node_id": { "type": "integer", "format": "int64" } },
-        "required": ["node_id"]
       },
       "GetNodeGroupListRequest": {
         "type": "object",
@@ -13884,166 +14060,6 @@
           "service_version": { "type": "string" }
         },
         "required": ["secret", "service_name", "service_version"]
-      },
-      "NekoproxyBinding": {
-        "type": "object",
-        "properties": {
-          "sync_on_save": { "type": "boolean" },
-          "node_id": { "type": "string" },
-          "api_url": { "type": "string" },
-          "forward_id": { "type": "string" },
-          "session_id": { "type": "string" }
-        },
-        "required": [
-          "sync_on_save",
-          "node_id",
-          "api_url",
-          "forward_id",
-          "session_id"
-        ]
-      },
-      "NekoproxyBindingUpdate": {
-        "type": "object",
-        "properties": {
-          "action": { "type": "string" },
-          "forward_id": { "type": "string" },
-          "session_id": { "type": "string" }
-        },
-        "required": ["action"]
-      },
-      "NekoproxyChain": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string" },
-          "name": { "type": "string" }
-        },
-        "required": ["id", "name"]
-      },
-      "NekoproxyConfig": {
-        "type": "object",
-        "properties": {
-          "api_url": { "type": "string" },
-          "has_api_token": { "type": "boolean" }
-        },
-        "required": ["api_url", "has_api_token"]
-      },
-      "NekoproxyEntryGroup": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string" },
-          "name": { "type": "string" },
-          "listen_host": { "type": "string" },
-          "port_start": { "type": "integer", "format": "int64" },
-          "port_end": { "type": "integer", "format": "int64" }
-        },
-        "required": ["id", "name", "listen_host", "port_start", "port_end"]
-      },
-      "NekoproxyForward": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string" },
-          "name": { "type": "string" },
-          "chain_id": { "type": "string" },
-          "chain_name": { "type": "string" },
-          "protocol": { "type": "string" },
-          "target_host": { "type": "string" },
-          "target_port": { "type": "integer", "format": "int64" },
-          "enabled": { "type": "boolean" },
-          "paused": { "type": "boolean" },
-          "sessions": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/NekoproxySession" }
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "chain_id",
-          "chain_name",
-          "protocol",
-          "target_host",
-          "target_port",
-          "enabled",
-          "paused",
-          "sessions"
-        ]
-      },
-      "NekoproxyNodeEntry": {
-        "type": "object",
-        "properties": {
-          "binding": {
-            "$ref": "#/components/schemas/NekoproxyBinding",
-            "nullable": true
-          },
-          "address": { "type": "string" },
-          "port": { "type": "integer", "format": "int64" }
-        },
-        "required": ["address", "port"]
-      },
-      "NekoproxyNodeOptions": {
-        "type": "object",
-        "properties": {
-          "forward_id": { "type": "string" },
-          "session_id": { "type": "string" },
-          "create": {
-            "$ref": "#/components/schemas/CreateNekoproxyForward",
-            "nullable": true
-          }
-        }
-      },
-      "NekoproxySession": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string" },
-          "address": { "type": "string" },
-          "port": { "type": "integer", "format": "int64" },
-          "status": { "type": "string" },
-          "group_id": { "type": "string" }
-        },
-        "required": ["id", "address", "port", "status", "group_id"]
-      },
-      "NekoproxyState": {
-        "type": "object",
-        "properties": {
-          "error": { "type": "string" },
-          "api_url": { "type": "string" },
-          "forwards": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/NekoproxyForward" }
-          },
-          "chains": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/NekoproxyChain" }
-          },
-          "groups": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/NekoproxyEntryGroup" }
-          },
-          "bindings": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/NekoproxyBinding" }
-          }
-        },
-        "required": ["api_url", "forwards", "chains", "groups", "bindings"]
-      },
-      "NekoproxySyncError": {
-        "type": "object",
-        "properties": {
-          "node_id": { "type": "string" },
-          "message": { "type": "string" }
-        },
-        "required": ["node_id", "message"]
-      },
-      "NekoproxySyncResponse": {
-        "type": "object",
-        "properties": {
-          "updated": { "type": "integer", "format": "int64" },
-          "errors": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/NekoproxySyncError" }
-          }
-        },
-        "required": ["updated", "errors"]
       },
       "Node": {
         "type": "object",
@@ -16299,7 +16315,7 @@
         },
         "required": ["subscribe_types"]
       },
-      "SyncNekoproxyRequest": {
+      "SyncAlyraRequest": {
         "type": "object",
         "properties": { "node_id": { "type": "string" } }
       },
@@ -16600,15 +16616,15 @@
           "security_config"
         ]
       },
+      "UnbindAlyraRequest": {
+        "type": "object",
+        "properties": { "node_id": { "type": "string" } },
+        "required": ["node_id"]
+      },
       "UnbindDeviceRequest": {
         "type": "object",
         "properties": { "id": { "type": "string" } },
         "required": ["id"]
-      },
-      "UnbindNekoproxyRequest": {
-        "type": "object",
-        "properties": { "node_id": { "type": "string" } },
-        "required": ["node_id"]
       },
       "UnbindOAuthRequest": {
         "type": "object",
@@ -16671,6 +16687,14 @@
           "end_time",
           "status"
         ]
+      },
+      "UpdateAlyraConfigRequest": {
+        "type": "object",
+        "properties": {
+          "api_url": { "type": "string" },
+          "api_key": { "type": "string" }
+        },
+        "required": ["api_url"]
       },
       "UpdateAnnouncementEnableRequest": {
         "type": "object",
@@ -16768,14 +16792,6 @@
         },
         "required": ["enabled", "mode", "config"]
       },
-      "UpdateNekoproxyConfigRequest": {
-        "type": "object",
-        "properties": {
-          "api_url": { "type": "string" },
-          "api_token": { "type": "string" }
-        },
-        "required": ["api_url"]
-      },
       "UpdateNodeGroupRequest": {
         "type": "object",
         "properties": {
@@ -16817,11 +16833,10 @@
       "UpdateNodeRequest": {
         "type": "object",
         "properties": {
-          "nekoproxy_binding": {
-            "$ref": "#/components/schemas/NekoproxyBindingUpdate",
+          "alyra_binding": {
+            "$ref": "#/components/schemas/AlyraBindingUpdate",
             "nullable": true
           },
-          "nekoproxy_sync_on_save": { "type": "boolean", "nullable": true },
           "id": { "type": "string" },
           "name": { "type": "string" },
           "tags": { "type": "array", "items": { "type": "string" } },

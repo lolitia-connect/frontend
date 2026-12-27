@@ -30,6 +30,99 @@ declare namespace BackendAPI {
     return_code: string;
   };
 
+  type AlyraBinding = {
+    target_port_manual: boolean;
+    node_id: string;
+    api_url: string;
+    forward_id: string;
+    session_id: string;
+  };
+
+  type AlyraBindingUpdate = {
+    action: string;
+    create?: CreateAlyraForward;
+    target_port_manual?: boolean;
+    target_port?: number;
+    group_name?: string;
+    forward_id?: string;
+    session_id?: string;
+  };
+
+  type AlyraChain = {
+    id: string;
+    name: string;
+  };
+
+  type AlyraConfig = {
+    api_url: string;
+    has_api_key: boolean;
+  };
+
+  type AlyraEntryGroup = {
+    id: string;
+    name: string;
+    listen_host: string;
+    port_start: number;
+    port_end: number;
+  };
+
+  type AlyraForward = {
+    id: string;
+    name: string;
+    group_name?: string;
+    team_id?: string;
+    chain_id: string;
+    chain_name: string;
+    protocol: string;
+    target_host: string;
+    target_port: number;
+    enabled: boolean;
+    paused: boolean;
+    sessions: AlyraSession[];
+  };
+
+  type AlyraNodeEntry = {
+    binding?: AlyraBinding;
+    address: string;
+    port: number;
+  };
+
+  type AlyraNodeOptions = {
+    target_port_manual?: boolean;
+    target_port?: number;
+    group_name?: string;
+    forward_id?: string;
+    session_id?: string;
+    create?: CreateAlyraForward;
+  };
+
+  type AlyraSession = {
+    id: string;
+    address: string;
+    port: number;
+    status: string;
+    group_id: string;
+  };
+
+  type AlyraState = {
+    error?: string;
+    api_url: string;
+    forwards: AlyraForward[];
+    chains: AlyraChain[];
+    groups: AlyraEntryGroup[];
+    bindings: AlyraBinding[];
+  };
+
+  type AlyraSyncError = {
+    node_id: string;
+    message: string;
+  };
+
+  type AlyraSyncResponse = {
+    updated: number;
+    errors: AlyraSyncError[];
+  };
+
   type Announcement = {
     id: string;
     title: string;
@@ -191,7 +284,7 @@ declare namespace BackendAPI {
     updated_at: number;
   };
 
-  type BindNekoproxyRequest = {
+  type BindAlyraRequest = {
     node_id: string;
     forward_id: string;
     session_id: string;
@@ -310,6 +403,17 @@ declare namespace BackendAPI {
     status: number;
   };
 
+  type CreateAlyraForward = {
+    group_name?: string;
+    chain_id: string;
+    entry_group_id: string;
+    protocol: string;
+    target_host: string;
+    target_port: number;
+    target_port_manual?: boolean;
+    requested_port: number;
+  };
+
   type CreateAnnouncementRequest = {
     title: string;
     content: string;
@@ -348,16 +452,6 @@ declare namespace BackendAPI {
     show?: boolean;
   };
 
-  type CreateNekoproxyForward = {
-    chain_id: string;
-    entry_group_id: string;
-    protocol: string;
-    target_host: string;
-    target_port: number;
-    target_port_manual?: boolean;
-    requested_port: number;
-  };
-
   type CreateNodeGroupRequest = {
     name: string;
     type?: string;
@@ -373,7 +467,7 @@ declare namespace BackendAPI {
   };
 
   type CreateNodeRequest = {
-    nekoproxy?: NekoproxyNodeOptions;
+    alyra?: AlyraNodeOptions;
     name: string;
     tags?: string[];
     port: number;
@@ -1070,6 +1164,10 @@ declare namespace BackendAPI {
     list: Ads[];
   };
 
+  type GetAlyraBindingRequest = {
+    node_id: number;
+  };
+
   type GetAnnouncementListRequest = {
     page: number;
     size: number;
@@ -1239,10 +1337,6 @@ declare namespace BackendAPI {
   type GetMessageLogListResponse = {
     total: number;
     list: MessageLog[];
-  };
-
-  type GetNekoproxyBindingRequest = {
-    node_id: number;
   };
 
   type GetNodeGroupListRequest = {
@@ -1934,14 +2028,14 @@ declare namespace BackendAPI {
     code_id?: number;
   };
 
+  type getV1AdminServerAlyraBindingParams = {
+    node_id: number;
+  };
+
   type getV1AdminServerListParams = {
     page: number;
     size: number;
     search?: string;
-  };
-
-  type getV1AdminServerNekoproxyBindingParams = {
-    node_id: number;
   };
 
   type getV1AdminServerNodeConfigParams = {
@@ -2316,90 +2410,6 @@ declare namespace BackendAPI {
     secret: string;
     service_name: string;
     service_version: string;
-  };
-
-  type NekoproxyBinding = {
-    sync_on_save: boolean;
-    node_id: string;
-    api_url: string;
-    forward_id: string;
-    session_id: string;
-  };
-
-  type NekoproxyBindingUpdate = {
-    action: string;
-    forward_id?: string;
-    session_id?: string;
-  };
-
-  type NekoproxyChain = {
-    id: string;
-    name: string;
-  };
-
-  type NekoproxyConfig = {
-    api_url: string;
-    has_api_token: boolean;
-  };
-
-  type NekoproxyEntryGroup = {
-    id: string;
-    name: string;
-    listen_host: string;
-    port_start: number;
-    port_end: number;
-  };
-
-  type NekoproxyForward = {
-    id: string;
-    name: string;
-    chain_id: string;
-    chain_name: string;
-    protocol: string;
-    target_host: string;
-    target_port: number;
-    enabled: boolean;
-    paused: boolean;
-    sessions: NekoproxySession[];
-  };
-
-  type NekoproxyNodeEntry = {
-    binding?: NekoproxyBinding;
-    address: string;
-    port: number;
-  };
-
-  type NekoproxyNodeOptions = {
-    forward_id?: string;
-    session_id?: string;
-    create?: CreateNekoproxyForward;
-  };
-
-  type NekoproxySession = {
-    id: string;
-    address: string;
-    port: number;
-    status: string;
-    group_id: string;
-  };
-
-  type NekoproxyState = {
-    error?: string;
-    api_url: string;
-    forwards: NekoproxyForward[];
-    chains: NekoproxyChain[];
-    groups: NekoproxyEntryGroup[];
-    bindings: NekoproxyBinding[];
-  };
-
-  type NekoproxySyncError = {
-    node_id: string;
-    message: string;
-  };
-
-  type NekoproxySyncResponse = {
-    updated: number;
-    errors: NekoproxySyncError[];
   };
 
   type Node = {
@@ -3694,7 +3704,7 @@ declare namespace BackendAPI {
     subscribe_types: string[];
   };
 
-  type SyncNekoproxyRequest = {
+  type SyncAlyraRequest = {
     node_id?: string;
   };
 
@@ -3867,12 +3877,12 @@ declare namespace BackendAPI {
     security_config: SecurityConfig;
   };
 
-  type UnbindDeviceRequest = {
-    id: string;
+  type UnbindAlyraRequest = {
+    node_id: string;
   };
 
-  type UnbindNekoproxyRequest = {
-    node_id: string;
+  type UnbindDeviceRequest = {
+    id: string;
   };
 
   type UnbindOAuthRequest = {
@@ -3906,6 +3916,11 @@ declare namespace BackendAPI {
     start_time: number;
     end_time: number;
     status: number;
+  };
+
+  type UpdateAlyraConfigRequest = {
+    api_url: string;
+    api_key?: string;
   };
 
   type UpdateAnnouncementEnableRequest = {
@@ -3973,11 +3988,6 @@ declare namespace BackendAPI {
     config: Record<string, any>;
   };
 
-  type UpdateNekoproxyConfigRequest = {
-    api_url: string;
-    api_token?: string;
-  };
-
   type UpdateNodeGroupRequest = {
     id: string;
     name: string;
@@ -3994,8 +4004,7 @@ declare namespace BackendAPI {
   };
 
   type UpdateNodeRequest = {
-    nekoproxy_binding?: NekoproxyBindingUpdate;
-    nekoproxy_sync_on_save?: boolean;
+    alyra_binding?: AlyraBindingUpdate;
     id: string;
     name: string;
     tags?: string[];

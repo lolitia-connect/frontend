@@ -1916,6 +1916,123 @@ export async function getV1AdminRedemptionRecordList(
   );
 }
 
+export async function getV1AdminServerAlyraBinding(
+  params: BackendAPI.getV1AdminServerAlyraBindingParams,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.AlyraNodeEntry;
+  }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/alyra/binding`,
+    {
+      method: "GET",
+      params: {
+        ...params,
+      },
+      ...(options || {}),
+    }
+  );
+}
+
+export async function putV1AdminServerAlyraBinding(
+  body: BackendAPI.BindAlyraRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{ code?: number; msg?: string; data?: any }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/alyra/binding`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+export async function deleteV1AdminServerAlyraBinding(
+  body: BackendAPI.UnbindAlyraRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{ code?: number; msg?: string; data?: any }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/alyra/binding`,
+    {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+export async function getV1AdminServerAlyraConfig(options?: {
+  [key: string]: any;
+}) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.AlyraConfig;
+  }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/alyra/config`,
+    {
+      method: "GET",
+      ...(options || {}),
+    }
+  );
+}
+
+export async function putV1AdminServerAlyraConfig(
+  body: BackendAPI.UpdateAlyraConfigRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{ code?: number; msg?: string; data?: any }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/alyra/config`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+export async function getV1AdminServerAlyraState(options?: {
+  [key: string]: any;
+}) {
+  return request<{ code?: number; msg?: string; data?: BackendAPI.AlyraState }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/alyra/state`,
+    {
+      method: "GET",
+      ...(options || {}),
+    }
+  );
+}
+
+export async function postV1AdminServerAlyraSync(
+  body: BackendAPI.SyncAlyraRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{
+    code?: number;
+    msg?: string;
+    data?: BackendAPI.AlyraSyncResponse;
+  }>(`${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/alyra/sync`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    data: body,
+    ...(options || {}),
+  });
+}
+
 export async function postV1AdminServerCreate(
   body: BackendAPI.CreateServerRequest,
   options?: { [key: string]: any }
@@ -1965,144 +2082,6 @@ export async function getV1AdminServerList(
     },
     ...(options || {}),
   });
-}
-
-export async function getV1AdminServerNekoproxyBinding(
-  params: BackendAPI.getV1AdminServerNekoproxyBindingParams,
-  options?: { [key: string]: any }
-) {
-  return request<{
-    code?: number;
-    msg?: string;
-    data?: BackendAPI.NekoproxyNodeEntry;
-  }>(
-    `${
-      process.env.NEXT_PUBLIC_API_PREFIX || ""
-    }/v1/admin/server/nekoproxy/binding`,
-    {
-      method: "GET",
-      params: {
-        ...params,
-      },
-      ...(options || {}),
-    }
-  );
-}
-
-export async function putV1AdminServerNekoproxyBinding(
-  body: BackendAPI.BindNekoproxyRequest,
-  options?: { [key: string]: any }
-) {
-  return request<{ code?: number; msg?: string; data?: any }>(
-    `${
-      process.env.NEXT_PUBLIC_API_PREFIX || ""
-    }/v1/admin/server/nekoproxy/binding`,
-    {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-export async function deleteV1AdminServerNekoproxyBinding(
-  body: BackendAPI.UnbindNekoproxyRequest,
-  options?: { [key: string]: any }
-) {
-  return request<{ code?: number; msg?: string; data?: any }>(
-    `${
-      process.env.NEXT_PUBLIC_API_PREFIX || ""
-    }/v1/admin/server/nekoproxy/binding`,
-    {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-export async function getV1AdminServerNekoproxyConfig(options?: {
-  [key: string]: any;
-}) {
-  return request<{
-    code?: number;
-    msg?: string;
-    data?: BackendAPI.NekoproxyConfig;
-  }>(
-    `${
-      process.env.NEXT_PUBLIC_API_PREFIX || ""
-    }/v1/admin/server/nekoproxy/config`,
-    {
-      method: "GET",
-      ...(options || {}),
-    }
-  );
-}
-
-export async function putV1AdminServerNekoproxyConfig(
-  body: BackendAPI.UpdateNekoproxyConfigRequest,
-  options?: { [key: string]: any }
-) {
-  return request<{ code?: number; msg?: string; data?: any }>(
-    `${
-      process.env.NEXT_PUBLIC_API_PREFIX || ""
-    }/v1/admin/server/nekoproxy/config`,
-    {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      data: body,
-      ...(options || {}),
-    }
-  );
-}
-
-export async function getV1AdminServerNekoproxyState(options?: {
-  [key: string]: any;
-}) {
-  return request<{
-    code?: number;
-    msg?: string;
-    data?: BackendAPI.NekoproxyState;
-  }>(
-    `${
-      process.env.NEXT_PUBLIC_API_PREFIX || ""
-    }/v1/admin/server/nekoproxy/state`,
-    {
-      method: "GET",
-      ...(options || {}),
-    }
-  );
-}
-
-export async function postV1AdminServerNekoproxySync(
-  body: BackendAPI.SyncNekoproxyRequest,
-  options?: { [key: string]: any }
-) {
-  return request<{
-    code?: number;
-    msg?: string;
-    data?: BackendAPI.NekoproxySyncResponse;
-  }>(
-    `${
-      process.env.NEXT_PUBLIC_API_PREFIX || ""
-    }/v1/admin/server/nekoproxy/sync`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      data: body,
-      ...(options || {}),
-    }
-  );
 }
 
 export async function getV1AdminServerNodeConfig(

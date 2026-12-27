@@ -12,33 +12,29 @@ import { ScrollArea } from "@workspace/ui/components/scroll-area";
 import { EnhancedInput } from "@workspace/ui/composed/enhanced-input";
 import { Icon } from "@workspace/ui/composed/icon";
 import { useQueryClient } from "@workspace/ui/hooks/query";
-import { updateNekoproxyConfig } from "@workspace/ui/services/admin/nekoproxy";
+import { updateAlyraConfig } from "@workspace/ui/services/admin/alyra";
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  nekoproxyConfigKey,
-  nekoproxyStateKey,
-  useNekoproxyConfig,
-} from "./nekoproxy-queries";
+import { alyraConfigKey, alyraStateKey, useAlyraConfig } from "./alyra-queries";
 
-export default function NekoproxyConnectionSheet() {
+export default function AlyraConnectionSheet() {
   const { t } = useTranslation("nodes");
   const [open, setOpen] = useState(false);
   const [urlDraft, setURLDraft] = useState<string>();
-  const [apiToken, setAPIToken] = useState("");
+  const [apiKey, setAPIKey] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const inputID = useId();
   const queryClient = useQueryClient();
-  const config = useNekoproxyConfig(open);
+  const config = useAlyraConfig(open);
   const apiURL = urlDraft ?? config.data?.api_url ?? "";
-  const title = t("np.title", "Nekoproxy connection");
+  const title = t("alyra.title", "Alyra connection");
 
   function close() {
     setOpen(false);
     setURLDraft(undefined);
-    setAPIToken("");
+    setAPIKey("");
     setError("");
   }
 
@@ -48,21 +44,21 @@ export default function NekoproxyConnectionSheet() {
     setBusy(true);
     setError("");
     try {
-      await updateNekoproxyConfig({
+      await updateAlyraConfig({
         api_url: apiURL.trim(),
-        ...(apiToken.trim() ? { api_token: apiToken.trim() } : {}),
+        ...(apiKey.trim() ? { api_key: apiKey.trim() } : {}),
       });
       close();
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: nekoproxyConfigKey }),
-        queryClient.invalidateQueries({ queryKey: nekoproxyStateKey }),
+        queryClient.invalidateQueries({ queryKey: alyraConfigKey }),
+        queryClient.invalidateQueries({ queryKey: alyraStateKey }),
       ]);
-      toast.success(t("np.connected", "Connected and saved"));
+      toast.success(t("alyra.connected", "Connected and saved"));
     } catch (failure) {
       setError(
         failure instanceof Error
           ? failure.message
-          : t("np.failed", "The operation failed. Please retry.")
+          : t("alyra.failed", "The operation failed. Please retry.")
       );
     } finally {
       setBusy(false);
@@ -100,8 +96,8 @@ export default function NekoproxyConnectionSheet() {
               </span>
               <span className="block text-muted text-sm" id={`${inputID}-hint`}>
                 {t(
-                  "np.cardHint",
-                  "Set the API address and token for L4 forwarding."
+                  "alyra.cardHint",
+                  "Set the Alyra API address and API key for L4 forwarding."
                 )}
               </span>
             </span>
@@ -116,7 +112,7 @@ export default function NekoproxyConnectionSheet() {
               <Sheet.Heading>{title}</Sheet.Heading>
               <Description slot="description">
                 {t(
-                  "np.description",
+                  "alyra.description",
                   "Configure the API connection here. Manage forwarding at the bottom of each node’s create or edit form."
                 )}
               </Description>
@@ -130,45 +126,48 @@ export default function NekoproxyConnectionSheet() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
                     <Label htmlFor={`${inputID}-url`}>
-                      {t("np.apiURL", "API address")}
+                      {t("alyra.apiURL", "API address")}
                     </Label>
                     <EnhancedInput
                       autoComplete="off"
                       disabled={busy || config.isLoading}
                       id={`${inputID}-url`}
                       onValueChange={(value) => setURLDraft(String(value))}
-                      placeholder="https://nekoproxy.example.com"
+                      placeholder="https://alyra.example.com"
                       required
                       type="url"
                       value={apiURL}
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor={`${inputID}-token`}>
-                      {t("np.apiToken", "API token")}
+                    <Label htmlFor={`${inputID}-key`}>
+                      {t("alyra.apiKey", "API key")}
                     </Label>
                     <EnhancedInput
                       autoComplete="new-password"
                       disabled={busy || config.isLoading}
-                      id={`${inputID}-token`}
-                      onValueChange={(value) => setAPIToken(String(value))}
+                      id={`${inputID}-key`}
+                      onValueChange={(value) => setAPIKey(String(value))}
                       placeholder={
-                        config.data?.has_api_token
+                        config.data?.has_api_key
                           ? t(
-                              "np.tokenSaved",
+                              "alyra.keySaved",
                               "Configured; leave empty to keep"
                             )
-                          : "nkp_…"
+                          : t(
+                              "alyra.keyFormat",
+                              "Enter your API key, e.g. a1b2c3…"
+                            )
                       }
                       type="password"
-                      value={apiToken}
+                      value={apiKey}
                     />
                   </div>
                 </div>
                 {(error || config.isError) && (
                   <p className="text-danger text-sm" role="alert">
                     {error ||
-                      t("np.failed", "The operation failed. Please retry.")}
+                      t("alyra.failed", "The operation failed. Please retry.")}
                   </p>
                 )}
               </form>
@@ -188,7 +187,7 @@ export default function NekoproxyConnectionSheet() {
                 loading={busy}
                 type="submit"
               >
-                {t("np.save", "Connect and save")}
+                {t("alyra.save", "Connect and save")}
               </Button>
             </Sheet.Footer>
             <Sheet.CloseTrigger

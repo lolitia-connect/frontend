@@ -1,6 +1,7 @@
 "use client";
 
 import { Autocomplete, ListBox, SearchField } from "@heroui/react";
+import { Spinner } from "@workspace/ui/components/spinner";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -19,6 +20,8 @@ type ComboboxProps<T = string, M extends boolean = false> = {
   value?: SelectionValue<T, M>;
   onChange: (value: SelectionValue<T, M>) => void;
   className?: string;
+  loading?: boolean;
+  loadingText?: string;
 };
 
 export function Combobox<T, M extends boolean = false>({
@@ -28,6 +31,8 @@ export function Combobox<T, M extends boolean = false>({
   value,
   onChange,
   className,
+  loading = false,
+  loadingText = "Loading…",
 }: ComboboxProps<T, M>) {
   const { t } = useTranslation("components");
   const selected = options.flatMap((option, index) =>
@@ -42,6 +47,7 @@ export function Combobox<T, M extends boolean = false>({
 
   return (
     <Autocomplete
+      aria-busy={loading}
       aria-label={placeholder}
       className={className}
       fullWidth
@@ -60,8 +66,9 @@ export function Combobox<T, M extends boolean = false>({
       selectionMode={multiple ? "multiple" : "single"}
       value={multiple ? selected : (selected[0] ?? null)}
     >
-      <Autocomplete.Trigger aria-label={placeholder}>
+      <Autocomplete.Trigger aria-busy={loading} aria-label={placeholder}>
         <Autocomplete.Value className="min-w-0 truncate whitespace-nowrap" />
+        {loading && <Spinner aria-hidden="true" className="shrink-0" />}
         <Autocomplete.Indicator />
       </Autocomplete.Trigger>
       <Autocomplete.Popover>
@@ -70,6 +77,16 @@ export function Combobox<T, M extends boolean = false>({
             text.toLocaleLowerCase().includes(search.toLocaleLowerCase())
           }
         >
+          {loading && (
+            <div
+              aria-live="polite"
+              className="flex items-center gap-2 px-2 py-2 text-muted text-sm"
+              role="status"
+            >
+              <Spinner aria-hidden="true" />
+              <span>{loadingText}</span>
+            </div>
+          )}
           <SearchField aria-label={t("search", "Search")}>
             <SearchField.Group>
               <SearchField.SearchIcon />
@@ -77,7 +94,11 @@ export function Combobox<T, M extends boolean = false>({
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>
-          <ListBox renderEmptyState={() => t("noResults", "No results found")}>
+          <ListBox
+            renderEmptyState={() =>
+              loading ? null : t("noResults", "No results found")
+            }
+          >
             {options.map((option, index) => (
               <ListBox.Item
                 id={String(index)}

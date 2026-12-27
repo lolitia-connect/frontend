@@ -195,7 +195,7 @@ declare namespace API {
   };
 
   type CreateNodeRequest = {
-    nekoproxy?: import("./nekoproxy").NekoproxyNodeOptions;
+    alyra?: import("./alyra").AlyraNodeOptions;
     name: string;
     tags?: string[];
     port: number;
@@ -1911,12 +1911,12 @@ declare namespace API {
   };
 
   type UpdateNodeRequest = {
-    nekoproxy_binding?: {
-      action: "bind" | "unbind" | "sync";
+    alyra_binding?: import("./alyra").AlyraForwardChanges & {
+      action: "bind" | "unbind" | "sync" | "create";
+      create?: import("./alyra").CreateAlyraForward;
       forward_id?: string;
       session_id?: string;
     };
-    nekoproxy_sync_on_save?: boolean;
     id: string;
     name: string;
     tags?: string[];

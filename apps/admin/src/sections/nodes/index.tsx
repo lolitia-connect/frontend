@@ -34,7 +34,7 @@ import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNode } from "@/stores/node";
 import { useServer } from "@/stores/server";
-import NekoproxyConnectionSheet from "./nekoproxy-connection-sheet";
+import AlyraConnectionSheet from "./alyra-connection-sheet";
 import NodeForm, { type NodeFormValues } from "./node-form";
 
 export default function Nodes() {
@@ -80,15 +80,10 @@ export default function Nodes() {
       node_type: values.node_type,
       is_hidden: values.is_hidden ?? false,
       node_group_ids: values.node_group_ids || [],
-      ...(row && values.nekoproxy_binding
-        ? { nekoproxy_binding: values.nekoproxy_binding }
+      ...(row && values.alyra_binding
+        ? { alyra_binding: values.alyra_binding }
         : {}),
-      ...(row &&
-      values.nekoproxy_binding?.action !== "unbind" &&
-      values.nekoproxy_sync_on_save !== undefined
-        ? { nekoproxy_sync_on_save: values.nekoproxy_sync_on_save }
-        : {}),
-      ...(!row && values.nekoproxy ? { nekoproxy: values.nekoproxy } : {}),
+      ...(!row && values.alyra ? { alyra: values.alyra } : {}),
     };
 
     if (isFrontNode) {
@@ -273,7 +268,7 @@ export default function Nodes() {
   }
   return (
     <div className="space-y-4">
-      <NekoproxyConnectionSheet />
+      <AlyraConnectionSheet />
       {editing && (
         <NodeForm
           initialValues={editing as Partial<NodeFormValues>}

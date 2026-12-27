@@ -37,13 +37,15 @@ Display all node configuration information in table format.
 - **Delete**: Delete node
 - **Copy**: Copy node configuration to create new node (new node disabled by default)
 
-### Nekoproxy L4 forwarding sync
+### Alyra L4 forwarding sync
 
-Select the **Nekoproxy connection** card above the node list to open the settings drawer on the right. **Connect and save** closes the drawer on success; canceling or dismissing it discards your changes. PPanel never displays the stored token. Leave the token blank to keep it when saving the same URL.
+Select the **Alyra connection** card above the node list to open the settings drawer on the right. **Connect and save** closes the drawer on success; canceling or dismissing it discards your changes. PPanel never displays the stored token. Leave the token blank to keep it when saving the same URL.
 
-- **Create a node:** Turn on **Sync forwarding when creating this node** at the bottom of the form (off by default). Create a forward or choose an existing active entry. For a new forward, choose the chain, entry group, protocol and target; use entry port `0` for automatic allocation. If local creation fails, PPanel attempts to remove only the newly created remote forward.
-- **Edit a node.** The bottom of the form shows the bound forward, session ID and saved entry. Choose a forward and entry directly to bind or replace it. You can also stage an unbind or a one-time entry sync. **Save** applies these changes along with the rest of the node form. Canceling discards the draft.
-- **Sync when saving this node** defaults to on. Changing the selected server protocol updates a forward’s automatic **target** port without changing its allocated **entry** port. A manually entered target is kept, even when it matches a protocol default. For older bindings and attached forwards, the first protocol change adopts the target only if it still matches the previous protocol’s port. Turning sync off leaves the forward untouched and allows offline edits. A failed remote update does not save the local edit. Unbinding or deleting a node preserves the remote forward.
+- **Create a node:** Turn on **Sync forwarding when creating this node** at the bottom of the form (off by default). Create a forward or choose an existing active entry. For a new forward, choose the chain, entry group, protocol and target; use entry port `0` for automatic allocation. If the selected chain has a fixed L4 entry group, Alyra's service response is authoritative and that group is used for the session. If local creation fails, PPanel attempts to remove only the newly created remote forward.
+- **Forward group:** Choose an existing group in the same team, type a new group name, or clear the field to ungroup. New forwards use personal groups. This is independent of the entry group used for port allocation.
+- **Edit an unbound node:** Once the Alyra connection is configured, **Enable Alyra L4 forwarding** is off by default. Turn it on to load options and either bind an existing forward or create a new one. Turning it off before saving discards the forwarding draft and restores the node’s own address and port.
+- **Edit a bound node:** The forwarding switch at the top right starts on. The refresh icon next to it reloads the Alyra list. Turn the switch off and save to unlink the node without deleting the remote forward. Turning it back on before saving restores the original binding. With forwarding on, saving refreshes the node entry and sends only changed group and target port values to Alyra.
+- **Advanced settings → Set target port manually:** When off, every save uses the current listener port of the selected protocol. When on, you can enter a target port next to **Forward group**. It stays independent of protocol changes, even if the ports currently match. Front nodes without a protocol use manual mode. Bindings store only the API address, identifiers and manual flag, not a copy of the group or target port. On upgrade, formerly unsynced, manually set or unclassified targets start in manual mode to avoid overwriting them.
 
 
 ## Node Form

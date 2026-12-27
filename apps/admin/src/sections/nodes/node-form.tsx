@@ -19,11 +19,11 @@ import { Combobox } from "@workspace/ui/composed/combobox";
 import { EnhancedInput } from "@workspace/ui/composed/enhanced-input";
 import TagInput from "@workspace/ui/composed/tag-input";
 import { useQuery, useQueryClient } from "@workspace/ui/hooks/query";
+import { getAlyraBinding } from "@workspace/ui/services/admin/alyra";
 import {
   getGroupConfig,
   getNodeGroupList,
 } from "@workspace/ui/services/admin/group";
-import { getNekoproxyBinding } from "@workspace/ui/services/admin/nekoproxy";
 import type { TFunction } from "i18next";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -31,13 +31,10 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { useNode } from "@/stores/node";
 import { useServer } from "@/stores/server";
-import NekoproxyFields from "./nekoproxy-fields";
-import NekoproxyNodeSettings from "./nekoproxy-node-settings";
-import { bindingKey, nekoproxyStateKey } from "./nekoproxy-queries";
-import {
-  nekoproxyBindingSchema,
-  nekoproxyOptionsSchema,
-} from "./nekoproxy-schema";
+import AlyraFields from "./alyra-fields";
+import AlyraNodeSettings from "./alyra-node-settings";
+import { alyraStateKey, bindingKey } from "./alyra-queries";
+import { alyraBindingSchema, alyraOptionsSchema } from "./alyra-schema";
 
 export type ProtocolName =
   | "shadowsocks"
@@ -67,9 +64,8 @@ export const buildSchema = (t: TFunction) =>
       protocol: z.string().default(""),
       protocol_id: z.string().default(""),
       address: z.string().trim(),
-      nekoproxy: nekoproxyOptionsSchema(t),
-      nekoproxy_binding: nekoproxyBindingSchema(t),
-      nekoproxy_sync_on_save: z.boolean().optional(),
+      alyra: alyraOptionsSchema(t),
+      alyra_binding: alyraBindingSchema(t),
       port: z
         .number({
           message: t("errors.portRange", "Port must be between 1 and 65535"),
@@ -84,9 +80,10 @@ export const buildSchema = (t: TFunction) =>
     })
     .superRefine((values, ctx) => {
       if (
-        !values.nekoproxy &&
-        values.nekoproxy_binding?.action !== "bind" &&
-        values.nekoproxy_binding?.action !== "sync"
+        !values.alyra &&
+        values.alyra_binding?.action !== "bind" &&
+        values.alyra_binding?.action !== "sync" &&
+        values.alyra_binding?.action !== "create"
       ) {
         if (!values.address)
           ctx.addIssue({
@@ -163,8 +160,9 @@ export default function NodeForm(props: {
   const client = useQueryClient();
   const nodeEntry = useQuery({
     queryKey: bindingKey(nodeID || ""),
+    dedupingInterval: 0,
     enabled: open && Boolean(nodeID),
-    queryFn: async () => (await getNekoproxyBinding(nodeID!)).data.data,
+    queryFn: async () => (await getAlyraBinding(nodeID!)).data.data,
     retry: false,
   });
 
@@ -205,13 +203,13 @@ export default function NodeForm(props: {
 
   const serverId = form.watch("server_id");
   const nodeType = form.watch("node_type");
-  const nekoproxy = form.watch("nekoproxy");
-  const bindingDraft = form.watch("nekoproxy_binding");
-  const preference = form.watch("nekoproxy_sync_on_save");
+  const alyra = form.watch("alyra");
+  const bindingDraft = form.watch("alyra_binding");
   const useForwardEntry =
-    nekoproxy ||
+    alyra ||
     bindingDraft?.action === "bind" ||
-    bindingDraft?.action === "sync";
+    bindingDraft?.action === "create" ||
+    (nodeEntry.data?.binding && bindingDraft?.action !== "unbind");
   const busy = Boolean(loading || form.formState.isSubmitting);
   const isFrontNode = nodeType === "front";
 
@@ -221,6 +219,13 @@ export default function NodeForm(props: {
   const existingTags: string[] = tags || [];
 
   const availableProtocols = getAvailableProtocols(serverId);
+  const protocolName = form.watch("protocol");
+  const protocolID = form.watch("protocol_id");
+  const protocolPort = isFrontNode
+    ? 0
+    : (availableProtocols.find(
+        (p) => p.protocol === protocolName && String(p.id) === protocolID
+      )?.port ?? 0);
 
   // Fetch node groups
   const { data: nodeGroupsData } = useQuery({
@@ -367,13 +372,9 @@ export default function NodeForm(props: {
           queryKey: bindingKey(nodeID),
           refetchType: "none",
         });
-      if (
-        values.nekoproxy ||
-        values.nekoproxy_binding ||
-        nodeEntry.data?.binding
-      )
+      if (values.alyra || values.alyra_binding || nodeEntry.data?.binding)
         await client.invalidateQueries({
-          queryKey: nekoproxyStateKey,
+          queryKey: alyraStateKey,
           refetchType: "none",
         });
       props.onClose?.();
@@ -733,10 +734,11 @@ export default function NodeForm(props: {
                   {!nodeID && (
                     <FormField
                       control={form.control}
-                      name="nekoproxy"
+                      name="alyra"
                       render={({ field }) => (
                         <FormItem className="admin-drawer-wide rounded-lg border p-4">
-                          <NekoproxyFields
+                          <AlyraFields
+                            disabled={busy}
                             onChange={field.onChange}
                             targetHost={
                               servers.find(
@@ -744,21 +746,13 @@ export default function NodeForm(props: {
                                   String(server.id) === String(serverId)
                               )?.address || form.watch("address")
                             }
-                            targetPort={
-                              availableProtocols.find(
-                                (protocol) =>
-                                  protocol.protocol ===
-                                    form.watch("protocol") &&
-                                  String(protocol.id) ===
-                                    form.watch("protocol_id")
-                              )?.port || form.watch("port")
-                            }
+                            targetPort={protocolPort}
                             value={field.value}
                           />
-                          {form.formState.errors.nekoproxy && (
+                          {form.formState.errors.alyra && (
                             <p className="text-danger text-sm" role="alert">
                               {t(
-                                "np.required",
+                                "alyra.required",
                                 "Complete the forwarding settings"
                               )}
                             </p>
@@ -768,24 +762,24 @@ export default function NodeForm(props: {
                     />
                   )}
                   {nodeID && (
-                    <NekoproxyNodeSettings
+                    <AlyraNodeSettings
                       disabled={busy}
                       entry={nodeEntry.data}
-                      invalid={Boolean(form.formState.errors.nekoproxy_binding)}
+                      invalid={Boolean(form.formState.errors.alyra_binding)}
                       isError={nodeEntry.isError}
                       nodeID={nodeID}
                       onChange={(value) => {
-                        form.setValue("nekoproxy_binding", value, {
+                        form.setValue("alyra_binding", value, {
                           shouldDirty: true,
                         });
-                        form.clearErrors("nekoproxy_binding");
+                        form.clearErrors("alyra_binding");
                       }}
-                      onPreferenceChange={(value) =>
-                        form.setValue("nekoproxy_sync_on_save", value, {
-                          shouldDirty: true,
-                        })
+                      protocolPort={protocolPort}
+                      targetHost={
+                        servers.find(
+                          (server) => String(server.id) === String(serverId)
+                        )?.address || form.watch("address")
                       }
-                      preference={preference}
                       value={bindingDraft}
                     />
                   )}
@@ -797,11 +791,12 @@ export default function NodeForm(props: {
               <Button
                 disabled={busy}
                 onClick={() => changeOpen(false)}
+                type="button"
                 variant="outline"
               >
                 {t("cancel", "Cancel")}
               </Button>
-              <Button disabled={busy} form={formId} type="submit">
+              <Button form={formId} loading={busy} type="submit">
                 {nodeID ? t("save", "Save") : t("confirm", "Confirm")}
               </Button>
             </Sheet.Footer>

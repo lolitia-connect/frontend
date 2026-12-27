@@ -11,11 +11,12 @@ import type {
   AlyraNodeOptions,
   AlyraState,
 } from "@workspace/ui/services/admin/alyra";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AlyraConnectionSheet from "./alyra-connection-sheet";
 import AlyraFields from "./alyra-fields";
 import AlyraNodeSettings from "./alyra-node-settings";
+import AlyraUnboundForwards from "./alyra-unbound-forwards";
 import type { NodeFormValues } from "./node-form";
 
 const mocks = vi.hoisted(() => ({
@@ -25,6 +26,9 @@ const mocks = vi.hoisted(() => ({
   bind: vi.fn(),
   unbind: vi.fn(),
   sync: vi.fn(),
+  deleteForward: vi.fn(),
+  fetchNodes: vi.fn(),
+  nodeStore: { nodes: [] as API.Node[], fetchNodes: vi.fn() },
 }));
 vi.mock("@workspace/ui/hooks/query", () => ({
   useQuery: mocks.useQuery,
@@ -36,7 +40,28 @@ vi.mock("@workspace/ui/services/admin/alyra", () => ({
   updateAlyraConfig: mocks.save,
   bindAlyra: mocks.bind,
   unbindAlyra: mocks.unbind,
+  deleteAlyraForward: mocks.deleteForward,
   syncAlyra: mocks.sync,
+}));
+vi.mock("@/stores/node", () => ({
+  useNodeStore: (selector: (store: typeof mocks.nodeStore) => unknown) =>
+    selector(mocks.nodeStore),
+}));
+vi.mock("@workspace/ui/composed/confirm-button", () => ({
+  ConfirmButton: ({
+    onConfirm,
+    trigger,
+  }: {
+    onConfirm: () => Promise<void>;
+    trigger: ReactNode;
+  }) => (
+    <div>
+      {trigger}
+      <button onClick={() => onConfirm()} type="button">
+        Confirm forward deletion
+      </button>
+    </div>
+  ),
 }));
 vi.mock("@workspace/ui/composed/combobox", () => ({
   Combobox: ({
@@ -126,6 +151,15 @@ beforeEach(() => {
   mocks.save.mockResolvedValue({ data: {} });
   mocks.bind.mockResolvedValue({ data: {} });
   mocks.unbind.mockResolvedValue({ data: {} });
+  mocks.deleteForward.mockResolvedValue({ data: {} });
+  mocks.fetchNodes.mockResolvedValue(undefined);
+  mocks.nodeStore.nodes = [
+    {
+      id: "node-1",
+      name: "Unbound node",
+    } as API.Node,
+  ];
+  mocks.nodeStore.fetchNodes = mocks.fetchNodes;
   mocks.invalidate.mockResolvedValue(undefined);
   vi.stubGlobal(
     "ResizeObserver",
@@ -213,6 +247,58 @@ describe("Alyra connection sheet", () => {
       ""
     );
     expect(mocks.save).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("unbound Alyra forwards", () => {
+  it("binds a forward to the selected node and active entry", async () => {
+    render(
+      <AlyraUnboundForwards
+        loading={false}
+        refresh={vi.fn().mockResolvedValue(undefined)}
+        state={state}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Bind node" }));
+    await waitFor(() =>
+      expect(mocks.bind).toHaveBeenCalledWith({
+        forward_id: "l4s-1",
+        node_id: "node-1",
+        session_id: "session-1",
+      })
+    );
+  });
+
+  it("deletes unbound forwards and hides services already bound to a node", async () => {
+    const refresh = vi.fn().mockResolvedValue(undefined);
+    render(
+      <AlyraUnboundForwards loading={false} refresh={refresh} state={state} />
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Confirm forward deletion" })
+    );
+    await waitFor(() =>
+      expect(mocks.deleteForward).toHaveBeenCalledWith({
+        forward_id: "l4s-1",
+      })
+    );
+    expect(refresh).toHaveBeenCalled();
+
+    state.bindings = [
+      {
+        api_url: state.api_url,
+        forward_id: "l4s-1",
+        node_id: "node-1",
+        session_id: "session-1",
+        target_port_manual: false,
+      },
+    ];
+    cleanup();
+    render(
+      <AlyraUnboundForwards loading={false} refresh={vi.fn()} state={state} />
+    );
+    expect(screen.queryByRole("button", { name: "Bind node" })).toBeNull();
+    expect(screen.getByText("No unbound Alyra forwards found.")).toBeTruthy();
   });
 });
 

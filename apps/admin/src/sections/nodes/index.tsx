@@ -361,10 +361,26 @@ export default function Nodes() {
                 )}
                 key="delete"
                 onConfirm={async () => {
-                  await Promise.all(
-                    rows.map((r) => deleteNode({ id: r.id } as any))
+                  const results = await Promise.allSettled(
+                    rows.map((row) => deleteNode({ id: row.id } as any))
                   );
-                  toast.success(t("deleted", "Deleted"));
+                  const failedNodes = results.flatMap((result, index) =>
+                    result.status === "rejected"
+                      ? [rows[index]?.name || String(rows[index]?.id)]
+                      : []
+                  );
+                  const successCount = rows.length - failedNodes.length;
+                  if (failedNodes.length) {
+                    toast.danger(
+                      `${t("batchDeletePartial", "Deleted {{success}} node(s); {{failed}} failed.", { success: successCount, failed: failedNodes.length })} ${t("batchDeleteFailedNodes", "Failed nodes: {{nodes}}", { nodes: failedNodes.join(", ") })}`
+                    );
+                  } else {
+                    toast.success(
+                      t("batchDeleteSuccess", "Deleted {{success}} node(s).", {
+                        success: successCount,
+                      })
+                    );
+                  }
                   ref.current?.refresh();
                   fetchNodes();
                   fetchServers();

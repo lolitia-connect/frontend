@@ -2434,6 +2434,13 @@
         "tag": "json:\"id,string\""
       }
     ],
+    "DeleteAlyraForwardRequest": [
+      {
+        "name": "ForwardID",
+        "type": "string",
+        "tag": "json:\"forward_id\" validate:\"required,max=128\""
+      }
+    ],
     "DeleteAnnouncementRequest": [
       {
         "name": "Id",
@@ -13217,6 +13224,11 @@
       "request": "UpdateAlyraConfigRequest"
     },
     {
+      "method": "DELETE",
+      "path": "/v1/admin/server/alyra/forward",
+      "request": "DeleteAlyraForwardRequest"
+    },
+    {
       "method": "GET",
       "path": "/v1/admin/server/alyra/state",
       "response": "AlyraState"
@@ -14344,5 +14356,5 @@
     }
   ],
   "backendCommit": "0e3f66229d9fbeed4b80d060e98dd4197d164fd8",
-  "backendDirty": false
+  "backendDirty": true
 }

@@ -117,6 +117,12 @@ export function unbindAlyra(data: { node_id: string }) {
     { method: "DELETE", data }
   );
 }
+export function deleteAlyraForward(data: { forward_id: string }) {
+  return request<API.Response>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/alyra/forward`,
+    { method: "DELETE", data }
+  );
+}
 export function syncAlyra(data: { node_id?: string } = {}) {
   return request<API.Response & { data?: AlyraSyncResponse }>(
     `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/alyra/sync`,

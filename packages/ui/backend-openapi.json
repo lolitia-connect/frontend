@@ -4326,6 +4326,39 @@
         }
       }
     },
+    "/v1/admin/server/alyra/forward": {
+      "delete": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAlyraForwardRequest"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/server/alyra/state": {
       "get": {
         "tags": ["backend"],
@@ -12057,6 +12090,11 @@
         "type": "object",
         "properties": { "id": { "type": "string" } },
         "required": ["id"]
+      },
+      "DeleteAlyraForwardRequest": {
+        "type": "object",
+        "properties": { "forward_id": { "type": "string" } },
+        "required": ["forward_id"]
       },
       "DeleteAnnouncementRequest": {
         "type": "object",

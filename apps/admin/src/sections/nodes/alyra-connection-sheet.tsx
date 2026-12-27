@@ -16,7 +16,12 @@ import { updateAlyraConfig } from "@workspace/ui/services/admin/alyra";
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { alyraConfigKey, alyraStateKey, useAlyraConfig } from "./alyra-queries";
+import {
+  alyraConfigKey,
+  alyraStateKey,
+  useForwardOptions,
+} from "./alyra-queries";
+import AlyraUnboundForwards from "./alyra-unbound-forwards";
 
 export default function AlyraConnectionSheet() {
   const { t } = useTranslation("nodes");
@@ -27,7 +32,7 @@ export default function AlyraConnectionSheet() {
   const [error, setError] = useState("");
   const inputID = useId();
   const queryClient = useQueryClient();
-  const config = useAlyraConfig(open);
+  const { config, state } = useForwardOptions(open);
   const apiURL = urlDraft ?? config.data?.api_url ?? "";
   const title = t("alyra.title", "Alyra connection");
 
@@ -170,6 +175,11 @@ export default function AlyraConnectionSheet() {
                       t("alyra.failed", "The operation failed. Please retry.")}
                   </p>
                 )}
+                <AlyraUnboundForwards
+                  loading={state.isFetching}
+                  refresh={state.refetch}
+                  state={state.data}
+                />
               </form>
             </ScrollArea>
             <Sheet.Footer className="flex-row justify-end gap-2 pt-3">

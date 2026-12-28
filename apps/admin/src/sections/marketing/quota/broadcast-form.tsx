@@ -39,18 +39,33 @@ export default function QuotaBroadcastForm() {
   const { t } = useTranslation("marketing");
 
   // Define schema with internationalized error messages
-  const quotaBroadcastSchema = z.object({
-    subscribers: z
-      .array(z.string())
-      .min(1, t("pleaseSelectSubscribers", "Please select packages")),
-    is_active: z.boolean(),
-    start_time: z.string().optional(),
-    end_time: z.string().optional(),
-    reset_traffic: z.boolean(),
-    days: z.number().optional(),
-    gift_type: z.union([z.literal(0), z.literal(1), z.literal(2)]),
-    gift_value: z.number().optional(),
-  });
+  const quotaBroadcastSchema = z
+    .object({
+      subscribers: z
+        .array(z.string())
+        .min(1, t("pleaseSelectSubscribers", "Please select packages")),
+      is_active: z.boolean(),
+      start_time: z.string().optional(),
+      end_time: z.string().optional(),
+      reset_traffic: z.boolean(),
+      days: z.number().int().min(0),
+      gift_type: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+      gift_value: z.number().optional(),
+    })
+    .refine((data) => data.gift_type === 0 || (data.gift_value ?? 0) > 0, {
+      message: t(
+        "giftAmountMustBePositive",
+        "Gift amount must be greater than zero"
+      ),
+      path: ["gift_value"],
+    })
+    .refine(
+      (data) => data.reset_traffic || data.days > 0 || data.gift_type !== 0,
+      {
+        message: t("selectQuotaAction", "Select at least one quota action"),
+        path: ["days"],
+      }
+    );
 
   type QuotaBroadcastFormData = z.infer<typeof quotaBroadcastSchema>;
 
@@ -64,7 +79,7 @@ export default function QuotaBroadcastForm() {
       end_time: "",
       reset_traffic: false,
       days: 0,
-      gift_type: 1,
+      gift_type: 0,
       gift_value: 0,
     },
   });
@@ -394,12 +409,12 @@ export default function QuotaBroadcastForm() {
                         </FormLabel>
                         <FormControl>
                           <EnhancedInput
-                            min={1}
+                            min={0}
                             onValueChange={(value) =>
                               field.onChange(Number.parseInt(value, 10))
                             }
                             type="number"
-                            value={field.value?.toString()}
+                            value={field.value.toString()}
                           />
                         </FormControl>
                         <FormDescription>
@@ -425,12 +440,20 @@ export default function QuotaBroadcastForm() {
                         <FormControl>
                           <RadioGroup
                             className="flex gap-4"
-                            defaultValue={String(field.value)}
                             onValueChange={(value) => {
                               field.onChange(Number(value));
                               form.setValue("gift_value", 0);
                             }}
+                            value={String(field.value)}
                           >
+                            <FormItem className="flex items-center space-x-3 space-y-0">
+                              <FormControl>
+                                <RadioGroupItem value="0" />
+                              </FormControl>
+                              <FormLabel className="font-normal">
+                                {t("noGift", "No Gift")}
+                              </FormLabel>
+                            </FormItem>
                             <FormItem className="flex items-center space-x-3 space-y-0">
                               <FormControl>
                                 <RadioGroupItem value="1" />

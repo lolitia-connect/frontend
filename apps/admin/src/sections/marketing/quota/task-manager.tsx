@@ -156,6 +156,14 @@ export default function QuotaTaskManager() {
                           const task = row.original as API.QuotaTask;
                           const giftType = task.gift_type;
 
+                          if (giftType === 0 || giftValue === 0) {
+                            return (
+                              <span className="text-muted text-sm">
+                                {t("noGift", "No Gift")}
+                              </span>
+                            );
+                          }
+
                           return (
                             <div className="font-medium text-sm">
                               {giftType === 1 ? (
@@ -173,7 +181,11 @@ export default function QuotaTaskManager() {
                         size: 100,
                         cell: ({ row }) => {
                           const days = row.getValue("days") as number;
-                          return (
+                          return days === 0 ? (
+                            <span className="text-muted text-sm">
+                              {t("noExpirationExtension", "No Extension")}
+                            </span>
+                          ) : (
                             <span className="font-medium">
                               {days} {t("days", "Days")}
                             </span>

@@ -2003,6 +2003,23 @@ export async function putV1AdminServerAlyraConfig(
   );
 }
 
+export async function deleteV1AdminServerAlyraForward(
+  body: BackendAPI.DeleteAlyraForwardRequest,
+  options?: { [key: string]: any }
+) {
+  return request<{ code?: number; msg?: string; data?: any }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/alyra/forward`,
+    {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
 export async function getV1AdminServerAlyraState(options?: {
   [key: string]: any;
 }) {

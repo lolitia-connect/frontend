@@ -24,6 +24,7 @@ export interface AlyraForward {
   sessions: AlyraSession[];
   target_host: string;
   target_port: number;
+  target_type?: string;
   team_id?: string;
 }
 export interface AlyraBinding {

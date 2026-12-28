@@ -69,10 +69,12 @@ declare namespace BackendAPI {
   type AlyraForward = {
     id: string;
     name: string;
+    target_type?: string;
     group_name?: string;
     team_id?: string;
     chain_id: string;
     chain_name: string;
+    entry_group_id?: string;
     protocol: string;
     target_host: string;
     target_port: number;
@@ -698,6 +700,10 @@ declare namespace BackendAPI {
 
   type DeleteAdsRequest = {
     id: string;
+  };
+
+  type DeleteAlyraForwardRequest = {
+    forward_id: string;
   };
 
   type DeleteAnnouncementRequest = {

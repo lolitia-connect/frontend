@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Lolitia local backend",
-    "version": "0e3f66229d9fbeed4b80d060e98dd4197d164fd8"
+    "version": "5e6caefaab4d38aacba388b68db2a6aa061c53d2"
   },
   "paths": {
     "/v1/admin/ads/": {
@@ -10955,6 +10955,7 @@
         "properties": {
           "id": { "type": "string" },
           "name": { "type": "string" },
+          "target_type": { "type": "string" },
           "group_name": { "type": "string" },
           "team_id": { "type": "string" },
           "chain_id": { "type": "string" },

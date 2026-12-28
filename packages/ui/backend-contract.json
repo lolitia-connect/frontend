@@ -248,6 +248,11 @@
         "tag": "json:\"name\""
       },
       {
+        "name": "TargetType",
+        "type": "string",
+        "tag": "json:\"target_type,omitempty\""
+      },
+      {
         "name": "GroupName",
         "type": "string",
         "tag": "json:\"group_name,omitempty\""
@@ -14355,6 +14360,6 @@
       "path": "/v2/server/:server_id"
     }
   ],
-  "backendCommit": "0e3f66229d9fbeed4b80d060e98dd4197d164fd8",
+  "backendCommit": "5e6caefaab4d38aacba388b68db2a6aa061c53d2",
   "backendDirty": true
 }

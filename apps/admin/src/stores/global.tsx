@@ -124,12 +124,8 @@ export const useGlobalStore = create<GlobalStore>((set, get) => ({
     })),
   setUser: (user) => set({ user }),
   getUserInfo: async (options) => {
-    try {
-      const { data } = await currentUser(options);
-      set({ user: data.data });
-    } catch (error) {
-      console.error("Failed to refresh user:", error);
-    }
+    const { data } = await currentUser(options);
+    set({ user: data.data });
   },
   getUserSubscribe: (short: string, token: string, type?: string) => {
     const { pan_domain, subscribe_domain, subscribe_path } =

@@ -56,6 +56,14 @@ export async function filterServerList(
   );
 }
 
+/** Get server details GET /v1/admin/server/detail */
+export async function getServerDetail(id: string) {
+  return request<API.ResponseSuccessBean & { data: API.Server }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/detail`,
+    { method: "GET", params: { id }, skipErrorHandler: true }
+  );
+}
+
 /** Create Node POST /v1/admin/server/node/create */
 export async function createNode(
   body: API.CreateNodeRequest,

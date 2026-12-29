@@ -200,11 +200,11 @@ export default function Nodes() {
         id: "tags",
         header: t("tags", "Tags"),
         cell: ({ row }: { row: any }) => (
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-nowrap gap-1">
             {(row.original.tags || []).length === 0
               ? "—"
               : row.original.tags.map((tg: string) => (
-                  <Badge key={tg} variant="outline">
+                  <Badge key={tg} variant="secondary">
                     {tg}
                   </Badge>
                 ))}

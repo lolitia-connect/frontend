@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 export interface NavItem {
   activeUrls?: string[];
   defaultOpen?: boolean;
+  detailTitle?: string;
   exact?: boolean;
   icon?: string;
   items?: NavItem[];
@@ -37,6 +38,7 @@ export function useNavs() {
         items: [
           {
             title: t("Server Management", "Server Management"),
+            detailTitle: t("Server Details", "Server Details"),
             url: "/dashboard/servers",
             icon: "uil:server",
           },
@@ -272,6 +274,13 @@ export function findNavByUrl(navs: NavItem[], url: string) {
     for (const item of items) {
       if (item.url === url || (item.url && matchDynamicRoute(item.url, url))) {
         return [...path, item];
+      }
+      if (
+        item.detailTitle &&
+        item.url &&
+        matchDynamicRoute(`${item.url}/:id`, url)
+      ) {
+        return [...path, item, { title: item.detailTitle, url }];
       }
       if (item.items) {
         const result = findNav(item.items, url, [...path, item]);

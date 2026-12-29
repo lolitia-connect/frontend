@@ -1,10 +1,12 @@
-// @ts-nocheck
 "use client";
 
 import { Input } from "@workspace/ui/components/input";
 import { Combobox } from "@workspace/ui/composed/combobox";
-import type { Table } from "@workspace/ui/lib/table";
+import type { ColumnFiltersState, Table } from "@workspace/ui/lib/table";
 import { cn } from "@workspace/ui/lib/utils";
+
+const fieldClass =
+  "w-48 min-w-0 max-w-full flex-auto text-ellipsis @max-xl/toolbar:w-40";
 
 export interface IParams {
   key: string;
@@ -15,8 +17,7 @@ export interface IParams {
 }
 interface ColumnFilterProps<TData> {
   className?: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  filters?: any;
+  filters?: Record<string, unknown>;
   params: IParams[];
   table: Table<TData>;
 }
@@ -25,11 +26,10 @@ export function ColumnFilter<TData>({
   className,
   table,
   params,
-  filters,
+  filters = {},
 }: ColumnFilterProps<TData>) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const updateFilter = (key: string, value: any) => {
-    table.setColumnFilters((prev) => {
+  const updateFilter = (key: string, value: string) => {
+    table.setColumnFilters((prev: ColumnFiltersState) => {
       const newFilters = prev.filter((filter) => filter.id !== key);
       if (value) {
         newFilters.push({ id: key, value });
@@ -47,53 +47,44 @@ export function ColumnFilter<TData>({
   };
 
   return (
-    <div className={cn("flex flex-wrap gap-2", className)}>
+    <div
+      className={cn(
+        "flex @max-xl/toolbar:w-full min-w-0 max-w-full flex-wrap items-center gap-2",
+        className
+      )}
+      data-slot="list-filters"
+    >
       {params.map((param) => {
+        const raw = filters[param.key];
+        const value = String(raw ?? "");
         if (param.options || param.type === "select") {
           return (
             <Combobox
-              className="min-w-48 max-w-64 flex-1"
+              className={fieldClass}
               key={param.key}
-              onChange={(value) => {
-                updateFilter(param.key, value);
-              }}
+              onChange={(next) => updateFilter(param.key, next)}
               options={param.options}
-              placeholder={param.placeholder || "Choose..."}
-              value={filters[param.key] || ""}
+              placeholder={param.placeholder || param.label || "Choose..."}
+              value={value}
             />
           );
         }
-        if (param.type === "date") {
-          const raw = filters[param.key];
-          const inputValue =
-            typeof raw === "number"
-              ? toDateInput(new Date(raw))
-              : typeof raw === "string"
-                ? raw
-                : "";
-          return (
-            <Input
-              aria-label={param.label || param.placeholder || param.key}
-              className="min-w-32 flex-1"
-              key={param.key}
-              onChange={(event) => {
-                const v = event.target.value;
-                updateFilter(param.key, v || "");
-              }}
-              placeholder={param.placeholder}
-              type="date"
-              value={inputValue}
-            />
-          );
-        }
+        const date = param.type === "date";
         return (
           <Input
             aria-label={param.label || param.placeholder || param.key}
-            className="min-w-32 flex-1"
+            className={fieldClass}
             key={param.key}
             onChange={(event) => updateFilter(param.key, event.target.value)}
-            placeholder={param.placeholder || "Search..."}
-            value={filters[param.key] || ""}
+            placeholder={
+              date ? param.placeholder : param.placeholder || "Search..."
+            }
+            type={date ? "date" : "text"}
+            value={
+              date && typeof raw === "number"
+                ? toDateInput(new Date(raw))
+                : value
+            }
           />
         );
       })}

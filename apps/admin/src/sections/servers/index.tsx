@@ -1,4 +1,3 @@
-// @ts-nocheck
 "use client";
 
 import { toast } from "@heroui/react";
@@ -16,61 +15,28 @@ import {
   sortSortableItems,
 } from "@workspace/ui/composed/pro-table/sort-utils";
 import { TruncatedCell } from "@workspace/ui/composed/pro-table/truncated-cell";
-import { cn } from "@workspace/ui/lib/utils";
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile";
+import { Link } from "@workspace/ui/lib/router-compat";
 import {
   createServer,
   deleteServer,
   filterServerList,
-  requestServerUpdate,
   resetSortWithServer,
   sortServerByName,
-  updateServer,
 } from "@workspace/ui/services/admin/server";
 import { ArrowDownAZ } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ListSummary } from "@/components/list-summary";
 import { useNode } from "@/stores/node";
-import { useServer } from "@/stores/server";
+import { useServerStore } from "@/stores/server";
+import BatchUpdate from "./batch-update";
 import DynamicMultiplier from "./dynamic-multiplier";
 import OnlineUsersCell from "./online-users-cell";
+import { ServerActions, serverDetailPath } from "./server-actions";
 import ServerConfig from "./server-config";
 import ServerForm from "./server-form";
-import ServerInstall from "./server-install";
-import ServerNodeConfig from "./server-node-config";
-
-function PctBar({ value }: { value: number }) {
-  const v = value.toFixed(2);
-  const widthClass =
-    value >= 90
-      ? "w-[90%]"
-      : value >= 80
-        ? "w-4/5"
-        : value >= 70
-          ? "w-[70%]"
-          : value >= 60
-            ? "w-3/5"
-            : value >= 50
-              ? "w-1/2"
-              : value >= 40
-                ? "w-2/5"
-                : value >= 30
-                  ? "w-[30%]"
-                  : value >= 20
-                    ? "w-1/5"
-                    : value >= 10
-                      ? "w-[10%]"
-                      : "w-0";
-  return (
-    <div className="min-w-24">
-      <div className="text-right font-medium text-foreground text-xs leading-none">
-        {v}%
-      </div>
-      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-primary-100">
-        <div className={cn("h-1.5 rounded-full bg-accent", widthClass)} />
-      </div>
-    </div>
-  );
-}
+import { ServerLoad, ServerState, ServerUpdateState } from "./server-status";
 
 function RegionIpCell({
   country,
@@ -97,16 +63,102 @@ function RegionIpCell({
   );
 }
 
-export default function Servers() {
-  const { t } = useTranslation("servers");
-  const { isServerReferencedByNodes } = useNode();
-  const { fetchServers } = useServer();
+function ProtocolFields({
+  protocol,
+  truncate = false,
+}: {
+  protocol: API.Protocol;
+  truncate?: boolean;
+}) {
+  const { type, name, id, ratio, port } = protocol;
+  const instance = `${name ?? ""}${id ? `#${id}` : ""}` || "—";
+  return (
+    <>
+      <span className={truncate ? "max-w-28 truncate sm:max-w-48" : undefined}>
+        {type}-{instance}
+      </span>
+      <Badge variant="secondary">{(Number(ratio) || 1).toFixed(2)}x</Badge>
+      <Badge variant="secondary">{port}</Badge>
+    </>
+  );
+}
 
-  const [loading, setLoading] = useState(false);
-  const ref = useRef<ProTableActions>(null);
+function ProtocolCell({
+  server,
+  compact,
+}: {
+  server: API.Server;
+  compact: boolean;
+}) {
+  const { t } = useTranslation("servers");
+  const protocols = (server.protocols ?? []).filter((p) => p.enable);
+  const [first] = protocols;
+  if (!first) return "—";
+
+  const preview = (
+    <span className="inline-flex w-max items-center gap-2 font-medium text-foreground text-xs">
+      <ProtocolFields protocol={first} truncate={protocols.length > 1} />
+    </span>
+  );
+  if (protocols.length === 1) return preview;
 
   return (
-    <div className="space-y-4">
+    <ListSummary
+      compact={compact}
+      label={t(
+        "enabledProtocolsForServer",
+        "Enabled protocols for {{server}} ({{total}})",
+        {
+          server: server.name,
+          total: protocols.length,
+        }
+      )}
+      listClassName="grid grid-cols-[minmax(0,1fr)_auto_auto] list-none gap-x-2 ps-0 font-medium"
+      preview={preview}
+    >
+      {protocols.map((protocol) => (
+        <li
+          className="col-span-full grid grid-cols-subgrid items-center"
+          key={`${protocol.type}:${protocol.id || protocol.port}`}
+        >
+          <ProtocolFields protocol={protocol} />
+        </li>
+      ))}
+    </ListSummary>
+  );
+}
+
+export default function Servers() {
+  const { t } = useTranslation("servers");
+  const isMobile = useIsMobile();
+  const {
+    isServerReferencedByNodes,
+    loaded,
+    loadFailed,
+    loading: loadingNodes,
+  } = useNode();
+  const fetchServers = useServerStore((state) => state.fetchServers);
+  const canDelete = (server: API.Server) =>
+    loaded &&
+    !loadFailed &&
+    !loadingNodes &&
+    !server.update_pending &&
+    !isServerReferencedByNodes(server.id);
+  const [loading, setLoading] = useState(false);
+  const [pending, setPending] = useState(false);
+  const ref = useRef<ProTableActions>(null);
+  const refresh = () => ref.current?.refresh();
+
+  useEffect(() => {
+    if (!pending) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) ref.current?.refresh();
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [pending]);
+
+  return (
+    <div className="space-y-4 [&_td]:px-2 [&_th]:px-2">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <DynamicMultiplier />
         <ServerConfig />
@@ -115,112 +167,17 @@ export default function Servers() {
         action={ref}
         actions={{
           render: (row) => [
-            <ServerForm
-              initialValues={row}
-              key="edit"
-              loading={loading}
-              onSubmit={async (values) => {
-                setLoading(true);
-                try {
-                  await updateServer({
-                    id: row.id,
-                    ...(values as unknown as Omit<
-                      API.UpdateServerRequest,
-                      "id"
-                    >),
-                  });
-                  toast.success(t("updated", "Updated"));
-                  ref.current?.refresh();
-                  fetchServers();
-                  setLoading(false);
-                  return true;
-                } catch {
-                  setLoading(false);
-                  return false;
-                }
-              }}
-              title={t("drawerEditTitle", "Edit Server")}
-              trigger={t("edit", "Edit")}
+            <ServerActions
+              canDelete={canDelete(row)}
+              compact
+              key={row.id}
+              refresh={refresh}
+              server={row}
             />,
-            <ServerInstall key="install" server={row} />,
-            <ServerNodeConfig key="node-config" server={row} />,
-            <ConfirmButton
-              cancelText={t("cancel", "Cancel")}
-              confirmText={t("confirm", "Confirm")}
-              description={t(
-                "updateConfirmDesc",
-                "The server will download and install the latest release; the current version is retained if installation fails."
-              )}
-              key="upgrade"
-              onConfirm={async () => {
-                await requestServerUpdate({ id: row.id });
-                toast.success(t("updateQueued", "Update command dispatched"));
-                await ref.current?.refresh();
-              }}
-              title={t("updateConfirmTitle", "Dispatch node update?")}
-              trigger={
-                <Button disabled={row.update_pending} variant="outline">
-                  {t("updateServer", "Update server")}
-                </Button>
-              }
-            />,
-            <ConfirmButton
-              cancelText={t("cancel", "Cancel")}
-              confirmText={t("confirm", "Confirm")}
-              description={t(
-                "confirmDeleteDesc",
-                "This action cannot be undone."
-              )}
-              key="delete"
-              onConfirm={async () => {
-                await deleteServer({ id: row.id } as API.DeleteServerRequest);
-                toast.success(t("deleted", "Deleted"));
-                ref.current?.refresh();
-                fetchServers();
-              }}
-              title={t("confirmDeleteTitle", "Delete this server?")}
-              trigger={
-                <Button
-                  disabled={isServerReferencedByNodes(row.id)}
-                  variant="destructive"
-                >
-                  {t("delete", "Delete")}
-                </Button>
-              }
-            />,
-            <AsyncButton
-              key="copy"
-              onAction={async () => {
-                const {
-                  id: _id,
-                  created_at: _created_at,
-                  updated_at: _updated_at,
-                  last_reported_at: _last_reported_at,
-                  status: _status,
-                  ...others
-                } = row as Record<string, unknown>;
-                const body: API.CreateServerRequest = {
-                  name: others.name as string,
-                  country: others.country as string,
-                  city: others.city as string,
-                  address: others.address as string,
-                  protocols: (others.protocols as API.Protocol[]) || [],
-                };
-                await createServer(body);
-                toast.success(t("copied", "Copied"));
-                ref.current?.refresh();
-                fetchServers();
-              }}
-              variant="outline"
-            >
-              {t("copy", "Copy")}
-            </AsyncButton>,
           ],
           batchRender(rows) {
-            const hasReferencedServers = rows.some((row) =>
-              isServerReferencedByNodes(row.id)
-            );
             return [
+              <BatchUpdate key="update" refresh={refresh} rows={rows} />,
               <ConfirmButton
                 cancelText={t("cancel", "Cancel")}
                 confirmText={t("confirm", "Confirm")}
@@ -239,7 +196,11 @@ export default function Servers() {
                 }}
                 title={t("confirmDeleteTitle", "Delete this server?")}
                 trigger={
-                  <Button disabled={hasReferencedServers} variant="destructive">
+                  <Button
+                    disabled={!rows.every(canDelete)}
+                    size="sm"
+                    variant="destructive"
+                  >
                     {t("delete", "Delete")}
                   </Button>
                 }
@@ -271,16 +232,35 @@ export default function Servers() {
             header: t("id", "ID"),
             cell: ({ row }) => <Badge>{row.getValue("id")}</Badge>,
           },
-          { accessorKey: "name", header: t("name", "Name") },
+          {
+            accessorKey: "name",
+            header: t("name", "Name"),
+            cell: ({ row }) => (
+              <div className="flex max-w-48 flex-col gap-1">
+                <Link
+                  className="truncate font-semibold text-foreground underline-offset-4 hover:underline"
+                  title={row.original.name}
+                  to={serverDetailPath(row.original.id)}
+                >
+                  {row.original.name}
+                </Link>
+                {row.original.status?.version && (
+                  <span className="truncate font-mono text-muted text-xs">
+                    {row.original.status.version}
+                  </span>
+                )}
+              </div>
+            ),
+          },
           {
             id: "region_ip",
             header: t("address", "Address"),
             meta: { proTable: { truncate: false } },
             cell: ({ row }) => (
               <RegionIpCell
-                city={row.original.city as unknown as string}
-                country={row.original.country as unknown as string}
-                ip={row.original.address as unknown as string}
+                city={row.original.city}
+                country={row.original.country}
+                ip={row.original.address}
                 notAvailableText={t("notAvailable", "Not Available")}
               />
             ),
@@ -288,120 +268,32 @@ export default function Servers() {
           {
             accessorKey: "protocols",
             header: t("protocols", "Protocols"),
-            cell: ({ row }) => {
-              const list = row.original.protocols.filter(
-                (p) => p.enable
-              ) as API.Protocol[];
-              if (!list.length) return "—";
-              return (
-                <div className="flex flex-col gap-1">
-                  {list.map((p, idx) => {
-                    const ratio = Number(p.ratio ?? 1) || 1;
-                    // The instance identity is `name#id` when the admin named
-                    // the instance, `#id` for an unnamed one, and "—" only when
-                    // the backend reported neither.
-                    const instance = p.name
-                      ? `${p.name}#${p.id}`
-                      : p.id
-                        ? `#${p.id}`
-                        : "—";
-                    return (
-                      <div className="flex items-center gap-2" key={idx}>
-                        <Badge variant="outline">{ratio.toFixed(2)}x</Badge>
-                        <Badge variant="secondary">
-                          {p.type}-{instance}
-                        </Badge>
-                        <Badge variant="secondary">{p.port}</Badge>
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            },
+            cell: ({ row }) => (
+              <ProtocolCell compact={isMobile} server={row.original} />
+            ),
           },
-
           {
             id: "status",
             header: t("status", "Status"),
-            cell: ({ row }) => {
-              const offline = row.original.status.status === "offline";
-              return (
-                <div className="flex items-center gap-2">
-                  <span
-                    className={cn(
-                      "inline-block h-2.5 w-2.5 rounded-full",
-                      offline ? "bg-default-500" : "bg-success-soft-foreground"
-                    )}
-                  />
-                  <span className="text-sm">
-                    {offline ? t("offline", "Offline") : t("online", "Online")}
-                  </span>
-                </div>
-              );
-            },
+            cell: ({ row }) => (
+              <ServerState status={row.original.status?.status} />
+            ),
+          },
+          {
+            id: "online_users",
+            header: t("onlineUsers", "Online Users"),
+            cell: ({ row }) => <OnlineUsersCell status={row.original.status} />,
           },
           {
             id: "server_update",
             header: t("serverUpdate", "Server update"),
-            cell: ({ row }) => {
-              const status = row.original.update_pending
-                ? "PENDING"
-                : row.original.last_update_status;
-              if (!status) return "—";
-              const labels: Record<string, string> = {
-                PENDING: t("updatePending", "Waiting for server"),
-                SUCCESS: t("updateSuccess", "Updated"),
-                FAILED: t("updateFailed", "Update failed"),
-                NOOP: t("updateNoop", "Already up to date"),
-              };
-              return (
-                <Badge
-                  title={row.original.last_update_error || undefined}
-                  variant={status === "FAILED" ? "destructive" : "outline"}
-                >
-                  {labels[status] || status}
-                  {row.original.last_update_version
-                    ? ` · ${row.original.last_update_version}`
-                    : ""}
-                </Badge>
-              );
-            },
+            cell: ({ row }) => <ServerUpdateState server={row.original} />,
           },
           {
-            id: "cpu",
-            header: t("cpu", "CPU"),
+            id: "load",
+            header: t("load", "System load"),
             cell: ({ row }) => (
-              <PctBar
-                value={(row.original.status?.cpu as unknown as number) ?? 0}
-              />
-            ),
-          },
-          {
-            id: "mem",
-            header: t("memory", "Memory"),
-            cell: ({ row }) => (
-              <PctBar
-                value={(row.original.status?.mem as unknown as number) ?? 0}
-              />
-            ),
-          },
-          {
-            id: "disk",
-            header: t("disk", "Disk"),
-            cell: ({ row }) => (
-              <PctBar
-                value={(row.original.status?.disk as unknown as number) ?? 0}
-              />
-            ),
-          },
-
-          {
-            id: "online_users",
-            header: t("onlineUsers", "Online Users"),
-            cell: ({ row }) => (
-              <OnlineUsersCell
-                status={row.original.status as API.ServerStatus}
-              />
+              <ServerLoad compact status={row.original.status} />
             ),
           },
         ]}
@@ -468,8 +360,12 @@ export default function Servers() {
             (data?.data?.list || []) as API.Server[]
           );
 
-          const total = (data?.data?.total ?? list.length) as number;
-          return { list, total };
+          setPending(list.some((server) => server.update_pending));
+          return { list, total: data?.data?.total ?? list.length };
+        }}
+        texts={{
+          selectedRowsText: (count) =>
+            t("selectedServers", "{{count}} selected", { count }),
         }}
       />
     </div>

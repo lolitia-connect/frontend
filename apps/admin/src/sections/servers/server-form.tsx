@@ -452,7 +452,8 @@ function renderGroupCard(
 }
 
 export default function ServerForm(props: {
-  trigger: string;
+  trigger?: string;
+  onClose?: () => void;
   title: string;
   loading?: boolean;
   initialValues?: Partial<API.Server>;
@@ -460,8 +461,13 @@ export default function ServerForm(props: {
 }) {
   const { trigger, title, loading, initialValues, onSubmit } = props;
   const { t } = useTranslation("servers");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!trigger);
   const [accordionValue, setAccordionValue] = useState<string>();
+
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    if (!next) props.onClose?.();
+  }
 
   const { isProtocolUsedInNodes } = useNode();
   const PROTOCOL_FIELDS = useProtocolFields();
@@ -515,7 +521,7 @@ export default function ServerForm(props: {
         country: "",
         city: "",
         ...initialValues,
-        protocols: getProtocolFormValues(initialValues.protocols),
+        protocols: getProtocolFormValues(initialValues.protocols ?? []),
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -643,31 +649,33 @@ export default function ServerForm(props: {
     const ok = await onSubmit(result);
     if (ok) {
       form.reset();
-      setOpen(false);
+      handleOpenChange(false);
     }
   }
 
   return (
-    <Sheet isOpen={open} onOpenChange={setOpen} placement="right">
-      <Sheet.Trigger>
-        <Button
-          onClick={() => {
-            if (!initialValues) {
-              form.reset({
-                name: "",
-                sort: 0,
-                address: "",
-                country: "",
-                city: "",
-                protocols: [],
-              });
-            }
-            setOpen(true);
-          }}
-        >
-          {trigger}
-        </Button>
-      </Sheet.Trigger>
+    <Sheet isOpen={open} onOpenChange={handleOpenChange} placement="right">
+      {trigger && (
+        <Sheet.Trigger>
+          <Button
+            onClick={() => {
+              if (!initialValues) {
+                form.reset({
+                  name: "",
+                  sort: 0,
+                  address: "",
+                  country: "",
+                  city: "",
+                  protocols: [],
+                });
+              }
+              setOpen(true);
+            }}
+          >
+            {trigger}
+          </Button>
+        </Sheet.Trigger>
+      )}
       <Sheet.Backdrop>
         <Sheet.Content>
           <Sheet.Dialog className="w-[700px] max-w-full gap-0 md:max-w-3xl">
@@ -1067,7 +1075,7 @@ export default function ServerForm(props: {
             <Sheet.Footer className="flex-row justify-end gap-2 pt-3">
               <Button
                 disabled={loading}
-                onClick={() => setOpen(false)}
+                onClick={() => handleOpenChange(false)}
                 variant="outline"
               >
                 {t("cancel", "Cancel")}

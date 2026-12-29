@@ -3,6 +3,7 @@ import {
   expectFullWidthSidebarLink,
   expectNoPageOverflow,
   expectSingleRowTabs,
+  expectStackedFilters,
   mockLayoutApi,
   servers,
   signInFixture,
@@ -76,25 +77,46 @@ test("server table and editor stay within mobile viewport", async ({
   );
   expect(shortcutBackgrounds[0]).not.toBe("rgba(0, 0, 0, 0)");
   expect(shortcutBackgrounds[1]).toBe(shortcutBackgrounds[0]);
-  const toolbar = page
-    .getByRole("button", { name: "Sort by Name", exact: true })
-    .locator("xpath=../..");
-  for (const width of [320, 375, 407, 768]) {
+  const search = page.getByRole("textbox", { name: "search", exact: true });
+  const sort = page.getByRole("button", { name: "Sort by Name", exact: true });
+  const create = page.getByRole("button", { name: "Create", exact: true });
+  const toolbar = page.locator('[data-slot="list-actions"]');
+  // At 768px the desktop sidebar leaves less room for the table than at 640px.
+  for (const [width, stacked] of [
+    [320, true],
+    [375, true],
+    [407, true],
+    [640, false],
+    [768, true],
+    [1440, false],
+  ] as const) {
     await page.setViewportSize({ width, height: 900 });
     await expectNoPageOverflow(page);
     const toolbarBounds = await toolbar.boundingBox();
-    expect(toolbarBounds).not.toBeNull();
+    const searchBounds = await search.boundingBox();
+    if (stacked) {
+      expect(searchBounds!.y + searchBounds!.height).toBeLessThanOrEqual(
+        toolbarBounds!.y
+      );
+      expect(searchBounds!.width).toBeCloseTo(toolbarBounds!.width, 0);
+    } else {
+      expect(searchBounds!.x + searchBounds!.width).toBeLessThanOrEqual(
+        toolbarBounds!.x
+      );
+      expect(searchBounds!.y + searchBounds!.height / 2).toBeCloseTo(
+        toolbarBounds!.y + toolbarBounds!.height / 2,
+        0
+      );
+    }
     expect(toolbarBounds!.x + toolbarBounds!.width).toBeLessThanOrEqual(
       width + 1
     );
-    for (const button of [
-      page.getByRole("button", { name: "Sort by Name", exact: true }),
-      page.getByRole("button", { name: "Create", exact: true }),
-    ]) {
-      const bounds = await button.boundingBox();
-      expect(bounds).not.toBeNull();
-      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width + 1);
-    }
+    const sortBounds = await sort.boundingBox();
+    const createBounds = await create.boundingBox();
+    expect(sortBounds!.y).toBeCloseTo(createBounds!.y, 0);
+    expect(createBounds!.x + createBounds!.width).toBeLessThanOrEqual(
+      width + 1
+    );
   }
   const columnToggle = page.getByRole("button", { name: "Choose columns" });
   for (const width of [320, 375, 768, 1440]) {
@@ -119,12 +141,18 @@ test("server table and editor stay within mobile viewport", async ({
     await scroller.evaluate((node) => {
       node.scrollLeft = node.scrollWidth;
     });
-    await expect(
-      grid
-        .getByRole("row")
-        .filter({ hasText: servers[0]!.name })
-        .getByRole("button", { name: /Copy|复制/ })
-    ).toBeInViewport();
+    const row = grid.getByRole("row").filter({ hasText: servers[0]!.name });
+    const more = row.getByRole("button", { name: "More actions" });
+    const height = await create.evaluate((el) => getComputedStyle(el).height);
+    for (const action of [
+      row.getByRole("link", { name: "Details" }),
+      row.getByRole("button", { name: "Edit", exact: true }),
+      more,
+    ]) {
+      await expect(action).toBeInViewport();
+      await expect(action).toHaveCSS("height", height);
+    }
+    await expect(more).toHaveCSS("width", height);
   }
   await page.setViewportSize({ width: 320, height: 600 });
   await page.getByRole("button", { name: "Create", exact: true }).click();
@@ -144,6 +172,69 @@ test("server table and editor stay within mobile viewport", async ({
     .all())
     await expect(button).toBeInViewport();
   await expectNoPageOverflow(page);
+});
+
+test("mixed filters wrap before actions without losing selected values or dates", async ({
+  page,
+  baseURL,
+}) => {
+  await mockLayoutApi(page);
+  await signInFixture(page, baseURL!);
+  const longName = "Subscription".repeat(12);
+  await page.route("**/v1/admin/subscribe/list?*", (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: { list: [{ id: "18", name: longName }], total: 1 },
+      },
+    })
+  );
+  const toolbar = page.locator('[data-slot="list-toolbar"]');
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto("/dashboard/order?status=2");
+  await expect(toolbar.getByRole("group", { name: "Status" })).toContainText(
+    "Paid"
+  );
+  const subscription = toolbar.getByRole("group", { name: "Subscribe" });
+  await subscription.click();
+  await page.getByRole("option", { name: longName }).click();
+  await expect(subscription).toContainText(longName);
+  const search = toolbar.getByRole("textbox", { name: "search", exact: true });
+  const filtered = page.waitForRequest((request) => {
+    const { pathname, searchParams } = new URL(request.url());
+    return (
+      pathname === "/v1/admin/order/list" &&
+      searchParams.get("search") === "Tokyo"
+    );
+  });
+  await search.fill("Tokyo");
+  const query = new URL((await filtered).url()).searchParams;
+  expect(query.get("status")).toBe("2");
+  expect(query.get("subscribe_id")).toBe("18");
+  for (const width of [320, 375, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectStackedFilters(toolbar, 4);
+    await expectNoPageOverflow(page);
+  }
+  await toolbar.getByRole("button", { name: "Reset table" }).click();
+  await expect(search).toHaveValue("");
+  await expect(subscription).not.toContainText(longName);
+
+  await page.goto(
+    "/dashboard/log/traffic-details?start_date=2026-04-10&end_date=2026-04-12"
+  );
+  await expect(toolbar.getByLabel("Start date")).toHaveValue("2026-04-10");
+  await expect(toolbar.getByLabel("End date")).toHaveValue("2026-04-12");
+  for (const width of [375, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectStackedFilters(toolbar, 5);
+  }
+  await toolbar.getByLabel("Start date").fill("2026-04-09");
+  await expect(page).toHaveURL(/start_date=2026-04-09/);
+  await expect(toolbar.getByLabel("End date")).toHaveValue("2026-04-12");
+
+  await page.goto("/dashboard/ticket");
+  await expectStackedFilters(toolbar, 1);
 });
 
 test("server addresses sit below location and reveal ellipsized text on hover or focus", async ({
@@ -596,8 +687,41 @@ test("server columns and actions stay separate, with local scrolling and keyboar
   const tokyo = grid.getByRole("row").filter({ hasText: servers[0]!.name });
   await expect(tokyo).toBeVisible();
   const cells = tokyo.locator("td, th");
+  const protocol = cells
+    .filter({ hasText: "vless-Long protocol instance name#10" })
+    .locator('[data-slot="chip"]');
+  await expect(protocol).toHaveText(["1.20x", "443"]);
+  const badges = await protocol.evaluateAll((items) =>
+    items.map((item) => ({
+      top: item.getBoundingClientRect().top,
+      overflow: item.scrollWidth - item.clientWidth,
+    }))
+  );
+  for (const badge of badges) {
+    expect(badge.top).toBeCloseTo(badges[0]!.top, 0);
+    expect(badge.overflow).toBeLessThanOrEqual(1);
+  }
+  const headers = await grid.getByRole("columnheader").allTextContents();
+  const onlineIndex = headers.indexOf("在线用户");
+  expect(headers[onlineIndex - 1]).toBe("状态");
+  const onlineUsers = cells
+    .nth(onlineIndex)
+    .getByRole("button", { name: "在线用户 (0)" });
+  const icon = (await onlineUsers.locator("svg").boundingBox())!;
+  const count = (await onlineUsers
+    .getByText("0", { exact: true })
+    .boundingBox())!;
+  const gap = count.x - (icon.x + icon.width);
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThan(icon.width);
   const actions = cells.last();
-  await expect(actions.getByRole("button")).toHaveCount(5);
+  await expect(actions.getByRole("link", { name: "详情" })).toHaveAttribute(
+    "href",
+    `/dashboard/servers/${servers[0]!.id}`
+  );
+  await expect(actions.getByRole("button", { name: "编辑" })).toBeVisible();
+  await expect(actions.getByRole("button", { name: "更多操作" })).toBeVisible();
+  await expect(actions.getByRole("button", { name: "删除" })).toHaveCount(0);
   const bounds = await cells.evaluateAll((nodes) =>
     nodes.map((node) => ({
       left: node.getBoundingClientRect().left,
@@ -643,12 +767,11 @@ test("server columns and actions stay separate, with local scrolling and keyboar
   const reorderedTokyo = grid
     .getByRole("row")
     .filter({ hasText: servers[0]!.name });
-  await reorderedTokyo.getByRole("button", { name: /连接|Connect/ }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Close", exact: true })
-    .click();
+  await reorderedTokyo.getByRole("button", { name: "更多操作" }).click();
+  await page.getByRole("menuitem", { name: "安装", exact: true }).click();
+  const install = page.getByRole("dialog", { name: "一键安装" });
+  await expect(install).toBeVisible();
+  await install.getByRole("button", { name: "Close", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.setViewportSize({ width: 375, height: 812 });
@@ -662,10 +785,53 @@ test("server columns and actions stay separate, with local scrolling and keyboar
   await scroller.evaluate((node) => {
     node.scrollLeft = node.scrollWidth;
   });
-  await expect(
-    reorderedTokyo.getByRole("button", { name: /复制|Copy/ })
-  ).toBeInViewport();
+  const more = reorderedTokyo.getByRole("button", { name: "更多操作" });
+  await expect(more).toBeInViewport();
+  await more.click();
+  await expect(page.getByRole("menuitem", { name: "复制" })).toBeInViewport();
+  await page.keyboard.press("Escape");
   expect(errors).toEqual([]);
+});
+
+test("node tags stay on one line within the scrollable table", async ({
+  page,
+  baseURL,
+}) => {
+  await mockLayoutApi(page);
+  await signInFixture(page, baseURL!);
+  const tags = ["Hong Kong", "低延迟", "1", "2", "Premium Network"];
+  const node = {
+    id: "1",
+    name: "Tagged node",
+    server_id: servers[0]!.id,
+    protocol: "vless",
+    protocol_id: "10",
+    tags,
+  };
+  await page.route("**/v1/admin/server/node/list?*", (route) =>
+    route.fulfill({ json: { code: 200, data: { list: [node], total: 1 } } })
+  );
+  await page.goto("/dashboard/nodes");
+  const grid = page.getByRole("grid");
+  const badges = grid
+    .getByRole("gridcell")
+    .filter({ hasText: tags[0]! })
+    .locator('[data-slot="chip"]');
+  await expect(badges).toHaveText(tags);
+  const backgrounds = await badges.evaluateAll((items) =>
+    items.map((item) => getComputedStyle(item).backgroundColor)
+  );
+  expect(backgrounds).not.toContain("rgba(0, 0, 0, 0)");
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoPageOverflow(page);
+    const tops = await badges.evaluateAll((items) =>
+      items.map((item) => item.getBoundingClientRect().top)
+    );
+    expect(new Set(tops).size).toBe(1);
+    await badges.last().scrollIntoViewIfNeeded();
+    await expect(badges.last()).toBeInViewport();
+  }
 });
 
 test("order table preserves its status update payload and narrow-screen controls", async ({

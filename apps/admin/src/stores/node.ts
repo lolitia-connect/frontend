@@ -27,6 +27,7 @@ interface NodeState {
   isServerReferencedByNodes: (serverId: string | number) => boolean;
   loaded: boolean;
   loadedTags: boolean;
+  loadFailed: boolean;
 
   // Loading states
   loading: boolean;
@@ -43,6 +44,7 @@ export const useNodeStore = create<NodeState>((set, get) => ({
   loading: false,
   loadingTags: false,
   loaded: false,
+  loadFailed: false,
   loadedTags: false,
 
   // Actions
@@ -55,10 +57,10 @@ export const useNodeStore = create<NodeState>((set, get) => ({
       set({
         nodes,
         loaded: true,
+        loadFailed: false,
       });
     } catch {
-      // Handle error silently
-      set({ loaded: true });
+      set({ loaded: true, loadFailed: true });
     } finally {
       set({ loading: false });
     }
@@ -148,6 +150,7 @@ export const useNode = () => {
     loading: store.loading,
     loadingTags: store.loadingTags,
     loaded: store.loaded,
+    loadFailed: store.loadFailed,
     loadedTags: store.loadedTags,
     fetchNodes: store.fetchNodes,
     fetchTags: store.fetchTags,

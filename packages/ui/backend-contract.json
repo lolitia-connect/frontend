@@ -4208,6 +4208,13 @@
         "tag": "json:\"config\""
       }
     ],
+    "GetServerDetailRequest": [
+      {
+        "name": "Id",
+        "type": "int64",
+        "tag": "form:\"id\" validate:\"required,gt=0\""
+      }
+    ],
     "GetServerNodeConfigRequest": [
       {
         "name": "ServerID",
@@ -7870,6 +7877,13 @@
         "tag": "json:\"order_no\""
       }
     ],
+    "RequestServerUpdateRequest": [
+      {
+        "name": "Id",
+        "type": "int64",
+        "tag": "json:\"id,string\" validate:\"required,gt=0\""
+      }
+    ],
     "ResetAllSubscribeTokenResponse": [
       {
         "name": "Success",
@@ -8192,6 +8206,31 @@
         "name": "LastReportedAt",
         "type": "int64",
         "tag": "json:\"last_reported_at\""
+      },
+      {
+        "name": "UpdatePending",
+        "type": "bool",
+        "tag": "json:\"update_pending\""
+      },
+      {
+        "name": "LastUpdateAt",
+        "type": "int64",
+        "tag": "json:\"last_update_at\""
+      },
+      {
+        "name": "LastUpdateStatus",
+        "type": "string",
+        "tag": "json:\"last_update_status\""
+      },
+      {
+        "name": "LastUpdateVersion",
+        "type": "string",
+        "tag": "json:\"last_update_version\""
+      },
+      {
+        "name": "LastUpdateError",
+        "type": "string",
+        "tag": "json:\"last_update_error\""
       },
       {
         "name": "Status",
@@ -8560,6 +8599,21 @@
         "tag": "json:\"disk\""
       },
       {
+        "name": "Version",
+        "type": "string",
+        "tag": "json:\"version\""
+      },
+      {
+        "name": "Uptime",
+        "type": "uint64",
+        "tag": "json:\"uptime\""
+      },
+      {
+        "name": "UpdatedAt",
+        "type": "int64",
+        "tag": "json:\"updated_at\""
+      },
+      {
         "name": "Protocol",
         "type": "string",
         "tag": "json:\"protocol\""
@@ -8689,6 +8743,28 @@
         "name": "Details",
         "type": "bool",
         "tag": "json:\"details\""
+      }
+    ],
+    "ServerUpdateReportRequest": [
+      {
+        "name": "Nonce",
+        "type": "string",
+        "tag": "json:\"nonce\" validate:\"required,max=128\""
+      },
+      {
+        "name": "Status",
+        "type": "string",
+        "tag": "json:\"status\" validate:\"required,oneof=SUCCESS FAILED NOOP\""
+      },
+      {
+        "name": "Version",
+        "type": "string",
+        "tag": "json:\"version,omitempty\" validate:\"omitempty,max=128\""
+      },
+      {
+        "name": "Error",
+        "type": "string",
+        "tag": "json:\"error,omitempty\" validate:\"omitempty,max=2048\""
       }
     ],
     "ServerUser": [
@@ -13256,6 +13332,12 @@
     },
     {
       "method": "GET",
+      "path": "/v1/admin/server/detail",
+      "request": "GetServerDetailRequest",
+      "response": "Server"
+    },
+    {
+      "method": "GET",
       "path": "/v1/admin/server/list",
       "request": "FilterServerListRequest",
       "response": "FilterServerListResponse"
@@ -13330,6 +13412,11 @@
       "method": "POST",
       "path": "/v1/admin/server/update",
       "request": "UpdateServerRequest"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/admin/server/upgrade",
+      "request": "RequestServerUpdateRequest"
     },
     {
       "method": "DELETE",
@@ -14300,6 +14387,10 @@
       "path": "/v1/server/device"
     },
     {
+      "method": "GET",
+      "path": "/v1/server/downlink/events"
+    },
+    {
       "method": "POST",
       "path": "/v1/server/online"
     },
@@ -14310,6 +14401,19 @@
     {
       "method": "POST",
       "path": "/v1/server/status"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/server/update/command"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/server/update/events"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/server/update/report",
+      "request": "ServerUpdateReportRequest"
     },
     {
       "method": "GET",
@@ -14360,6 +14464,6 @@
       "path": "/v2/server/:server_id"
     }
   ],
-  "backendCommit": "5e6caefaab4d38aacba388b68db2a6aa061c53d2",
-  "backendDirty": true
+  "backendCommit": "dece7c4a8f26312937a5d36297f6e20b6847b2c1",
+  "backendDirty": false
 }

@@ -4,10 +4,47 @@ import {
   expectFullWidthSidebarLink,
   expectNoPageOverflow,
   expectSingleRowTabs,
+  expectStackedFilters,
   mockDashboardApi,
   mockLayoutApi,
   signInFixture,
 } from "../../../../tests/e2e/layout.fixtures";
+
+test("ticket filters stay above the controls and keep working after wrapping", async ({
+  page,
+  baseURL,
+}) => {
+  await mockLayoutApi(page);
+  await signInFixture(page, baseURL!);
+  await page.goto("/ticket");
+  const toolbar = page.locator('[data-slot="list-toolbar"]');
+  for (const width of [320, 375, 410]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectStackedFilters(toolbar, 2);
+    await expectNoPageOverflow(page);
+    await expect(
+      toolbar.getByRole("button", { name: "Create Ticket" })
+    ).toBeInViewport();
+  }
+  const status = toolbar.getByRole("group", { name: "Status" });
+  await status.click();
+  await page.getByRole("searchbox").press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(status).toContainText("Close");
+  const search = toolbar.getByRole("textbox", { name: "search", exact: true });
+  const filtered = page.waitForRequest((request) => {
+    const { pathname, searchParams } = new URL(request.url());
+    return (
+      pathname === "/v1/public/ticket/list" &&
+      searchParams.get("search") === "help"
+    );
+  });
+  await search.fill("help");
+  expect(new URL((await filtered).url()).searchParams.get("status")).toBe("4");
+  await toolbar.getByRole("button", { name: "Reset table" }).click();
+  await expect(search).toHaveValue("");
+  await expect(status).not.toContainText("Close");
+});
 
 test("payment bill and completed-order actions fit mobile widths", async ({
   page,
@@ -249,12 +286,14 @@ for (const language of ["en-US", "zh-CN"]) {
         ).toContainText(description);
         const panel =
           path === "/servers" ? empty.locator("../..") : empty.locator("..");
-        const bounds = await panel.boundingBox();
-        expect(bounds).not.toBeNull();
-        expect(
-          Math.abs(bounds!.height - reference!.height),
-          `${path} at ${width}px`
-        ).toBeLessThanOrEqual(2);
+        await expect(async () => {
+          const bounds = await panel.boundingBox();
+          expect(bounds).not.toBeNull();
+          expect(
+            Math.abs(bounds!.height - reference!.height),
+            `${path} at ${width}px`
+          ).toBeLessThanOrEqual(2);
+        }).toPass({ timeout: 5000 });
         const centerOffset = await empty.evaluate((node, isServer) => {
           const container = isServer
             ? node.parentElement!.parentElement!

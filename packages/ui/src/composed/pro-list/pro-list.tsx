@@ -11,10 +11,8 @@ import { Checkbox } from "@workspace/ui/components/checkbox";
 import { LoadingBar } from "@workspace/ui/components/progress";
 import { BlockLoading } from "@workspace/ui/composed/block-loading";
 import Empty from "@workspace/ui/composed/empty";
-import {
-  ColumnFilter,
-  type IParams,
-} from "@workspace/ui/composed/pro-list/column-filter";
+import { ListToolbar } from "@workspace/ui/composed/list-toolbar";
+import type { IParams } from "@workspace/ui/composed/pro-list/column-filter";
 import { Pagination } from "@workspace/ui/composed/pro-list/pagination";
 import { RefreshButton } from "@workspace/ui/composed/refresh-button";
 import {
@@ -154,46 +152,35 @@ export function ProList<TData, TValue extends Record<string, unknown>>({
   const selectedCount = selectedRows.length;
 
   return (
-    <div className="flex max-w-full flex-col gap-4 overflow-hidden">
+    <div className="flex min-w-0 max-w-full flex-col gap-4">
       {(params || header) && (
-        <div className="flex flex-wrap-reverse items-center justify-between gap-4">
-          <div>
-            {params ? (
-              <ColumnFilter
-                filters={Object.fromEntries(
-                  columnFilters.map((item) => [item.id, item.value])
-                )}
-                params={params}
-                table={table}
-              />
-            ) : (
-              header?.title
-            )}
-          </div>
-          <div className="flex flex-1 items-center justify-end gap-2">
-            {params && params?.length > 0 && (
-              <>
-                <RefreshButton
-                  className="h-8 w-8 p-2"
-                  onClick={fetchData}
-                  variant="outline"
-                >
-                  <RefreshCcw className="h-4 w-4" />
-                </RefreshButton>
-                <Button
-                  aria-label={t("table.reset", "Reset table")}
-                  className="h-8 w-8 p-2"
-                  onClick={reset}
-                  type="button"
-                  variant="outline"
-                >
-                  <ListRestart className="h-4 w-4" />
-                </Button>
-              </>
-            )}
-            {header?.toolbar}
-          </div>
-        </div>
+        <ListToolbar
+          columnFilters={columnFilters}
+          header={header}
+          params={params}
+          table={table}
+        >
+          {params && params.length > 0 && (
+            <>
+              <RefreshButton
+                className="h-8 w-8 p-2"
+                onClick={fetchData}
+                variant="outline"
+              >
+                <RefreshCcw className="h-4 w-4" />
+              </RefreshButton>
+              <Button
+                aria-label={t("table.reset", "Reset table")}
+                className="h-8 w-8 p-2"
+                onClick={reset}
+                type="button"
+                variant="outline"
+              >
+                <ListRestart className="h-4 w-4" />
+              </Button>
+            </>
+          )}
+        </ListToolbar>
       )}
 
       {selectedCount > 0 && batchRender && (
@@ -202,7 +189,7 @@ export function ProList<TData, TValue extends Record<string, unknown>>({
             {texts?.selectedRowsText?.(selectedCount) ||
               `Selected ${selectedCount} rows`}
           </AlertTitle>
-          <AlertDescription className="flex gap-2">
+          <AlertDescription className="flex flex-wrap gap-2">
             {batchRender(selectedRows)}
           </AlertDescription>
         </Alert>

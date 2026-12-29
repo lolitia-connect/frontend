@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Lolitia local backend",
-    "version": "5e6caefaab4d38aacba388b68db2a6aa061c53d2"
+    "version": "dece7c4a8f26312937a5d36297f6e20b6847b2c1"
   },
   "paths": {
     "/v1/admin/ads/": {
@@ -4475,6 +4475,36 @@
         }
       }
     },
+    "/v1/admin/server/detail": {
+      "get": {
+        "tags": ["backend"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": { "$ref": "#/components/schemas/Server" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/server/list": {
       "get": {
         "tags": ["backend"],
@@ -4951,6 +4981,39 @@
           "content": {
             "application/json": {
               "schema": { "$ref": "#/components/schemas/UpdateServerRequest" }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/server/upgrade": {
+      "post": {
+        "tags": ["backend"],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Local backend result envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": { "type": "integer" },
+                    "msg": { "type": "string" },
+                    "data": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestServerUpdateRequest"
+              }
             }
           }
         }
@@ -13324,6 +13387,11 @@
         },
         "required": ["basic", "protocol", "config"]
       },
+      "GetServerDetailRequest": {
+        "type": "object",
+        "properties": { "id": { "type": "integer", "format": "int64" } },
+        "required": ["id"]
+      },
       "GetServerNodeConfigRequest": {
         "type": "object",
         "properties": { "server_id": { "type": "integer", "format": "int64" } },
@@ -15373,6 +15441,11 @@
         "properties": { "order_no": { "type": "string" } },
         "required": ["order_no"]
       },
+      "RequestServerUpdateRequest": {
+        "type": "object",
+        "properties": { "id": { "type": "string" } },
+        "required": ["id"]
+      },
       "ResetAllSubscribeTokenResponse": {
         "type": "object",
         "properties": { "success": { "type": "boolean" } },
@@ -15541,6 +15614,11 @@
             "items": { "$ref": "#/components/schemas/Protocol" }
           },
           "last_reported_at": { "type": "integer", "format": "int64" },
+          "update_pending": { "type": "boolean" },
+          "last_update_at": { "type": "integer", "format": "int64" },
+          "last_update_status": { "type": "string" },
+          "last_update_version": { "type": "string" },
+          "last_update_error": { "type": "string" },
           "status": { "$ref": "#/components/schemas/ServerStatus" },
           "created_at": { "type": "integer", "format": "int64" },
           "updated_at": { "type": "integer", "format": "int64" }
@@ -15554,6 +15632,11 @@
           "sort",
           "protocols",
           "last_reported_at",
+          "update_pending",
+          "last_update_at",
+          "last_update_status",
+          "last_update_version",
+          "last_update_error",
           "status",
           "created_at",
           "updated_at"
@@ -15779,6 +15862,9 @@
           "cpu": { "type": "number" },
           "mem": { "type": "number" },
           "disk": { "type": "number" },
+          "version": { "type": "string" },
+          "uptime": { "type": "integer", "format": "int64" },
+          "updated_at": { "type": "integer", "format": "int64" },
           "protocol": { "type": "string" },
           "online": {
             "type": "array",
@@ -15786,7 +15872,17 @@
           },
           "status": { "type": "string" }
         },
-        "required": ["cpu", "mem", "disk", "protocol", "online", "status"]
+        "required": [
+          "cpu",
+          "mem",
+          "disk",
+          "version",
+          "uptime",
+          "updated_at",
+          "protocol",
+          "online",
+          "status"
+        ]
       },
       "ServerTotalDataResponse": {
         "type": "object",
@@ -15859,6 +15955,16 @@
           "date",
           "details"
         ]
+      },
+      "ServerUpdateReportRequest": {
+        "type": "object",
+        "properties": {
+          "nonce": { "type": "string" },
+          "status": { "type": "string" },
+          "version": { "type": "string" },
+          "error": { "type": "string" }
+        },
+        "required": ["nonce", "status"]
       },
       "ServerUser": {
         "type": "object",

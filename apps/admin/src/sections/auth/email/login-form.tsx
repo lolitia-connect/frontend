@@ -112,6 +112,7 @@ export default function LoginForm({
                     )}
                     type="email"
                     {...field}
+                    value={field.value ?? ""}
                   />
                 </FormControl>
                 <FormMessage />
@@ -135,6 +136,7 @@ export default function LoginForm({
                     )}
                     type="password"
                     {...field}
+                    value={field.value ?? ""}
                   />
                 </FormControl>
                 <FormMessage />

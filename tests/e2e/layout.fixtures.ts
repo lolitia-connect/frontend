@@ -300,6 +300,48 @@ export async function expectNoPageOverflow(page: Page) {
   }).toPass({ timeout: 5000 });
 }
 
+export async function expectStackedFilters(toolbar: Locator, count: number) {
+  await expect(async () => {
+    const layout = await toolbar.evaluate((element) => {
+      const filters = element.querySelector('[data-slot="list-filters"]')!;
+      const actions = element.querySelector('[data-slot="list-actions"]')!;
+      const bounds = element.getBoundingClientRect();
+      const inputs = Array.from(
+        filters.querySelectorAll(
+          'input:not([type="hidden"]), [data-slot="autocomplete-trigger"]'
+        ),
+        (field) => {
+          const { left, right, width } = field.getBoundingClientRect();
+          return { left, right, width };
+        }
+      );
+      return {
+        left: bounds.left,
+        right: bounds.right,
+        fields: inputs,
+        gap:
+          actions.getBoundingClientRect().top -
+          filters.getBoundingClientRect().bottom,
+        overflow: Math.max(
+          ...[element, filters, actions].map(
+            (item) => item.scrollWidth - item.clientWidth
+          )
+        ),
+      };
+    });
+    expect(layout.fields).toHaveLength(count);
+    expect(layout.gap).toBeGreaterThan(0);
+    expect(layout.overflow).toBeLessThanOrEqual(1);
+    expect(layout.fields[0]!.left).toBeCloseTo(layout.left, 0);
+    expect(layout.fields.at(-1)!.right).toBeCloseTo(layout.right, 0);
+    for (const field of layout.fields) {
+      expect(field.width).toBeGreaterThanOrEqual(
+        Math.min(160, layout.right - layout.left) - 1
+      );
+    }
+  }).toPass({ timeout: 5000 });
+}
+
 export async function expectFullWidthSidebarLink(link: Locator) {
   await expect(link).toBeVisible();
   const widths = await link.evaluate((node) => ({

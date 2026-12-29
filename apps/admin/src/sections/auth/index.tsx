@@ -6,6 +6,7 @@ import { ThemeSwitch } from "@workspace/ui/composed/theme-switch";
 import { Link, useNavigate } from "@workspace/ui/lib/router-compat";
 import { useEffect } from "react";
 import { useGlobalStore } from "@/stores/global";
+import { getRedirectUrl } from "@/utils/common";
 import EmailAuthForm from "./email/auth-form";
 
 export default function Auth() {
@@ -15,7 +16,7 @@ export default function Auth() {
   const navigate = useNavigate();
   useEffect(() => {
     if (user) {
-      navigate({ to: "/dashboard" });
+      navigate({ to: getRedirectUrl() });
     }
   }, [navigate, user]);
 

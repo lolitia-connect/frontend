@@ -9,7 +9,6 @@ import { useQuery } from "@workspace/ui/hooks/query";
 import { getSystemNodeConfig as getNodeConfig } from "@workspace/ui/services/admin/admin";
 import {
   type ChangeEvent,
-  type ReactNode,
   useCallback,
   useEffect,
   useMemo,
@@ -19,12 +18,11 @@ import { useTranslation } from "react-i18next";
 
 type Props = {
   server: API.Server;
-  trigger?: ReactNode;
+  onClose: () => void;
 };
 
-export default function ServerInstall({ server, trigger }: Props) {
+export default function ServerInstall({ server, onClose }: Props) {
   const { t } = useTranslation("servers");
-  const [open, setOpen] = useState(false);
   const [domain, setDomain] = useState("");
 
   const { data: cfgResp, isLoading } = useQuery({
@@ -33,15 +31,15 @@ export default function ServerInstall({ server, trigger }: Props) {
       const { data } = await getNodeConfig();
       return data.data as API.NodeConfig | undefined;
     },
-    enabled: open,
   });
 
   useEffect(() => {
-    if (open) {
-      const host = localStorage.getItem("API_HOST") ?? window.location.origin;
-      setDomain(host);
-    }
-  }, [open]);
+    setDomain(
+      localStorage.getItem("API_HOST") ||
+        process.env.NEXT_PUBLIC_API_BASE_URL ||
+        window.location.origin
+    );
+  }, []);
 
   const installCommand = useMemo(() => {
     const secret = cfgResp?.node_secret ?? "";
@@ -62,7 +60,7 @@ export default function ServerInstall({ server, trigger }: Props) {
         document.body.removeChild(el);
       }
       toast.success(t("copied", "Copied"));
-      setOpen(false);
+      onClose();
     } catch {
       toast.danger(t("copyFailed", "Copy failed"));
     }
@@ -73,62 +71,53 @@ export default function ServerInstall({ server, trigger }: Props) {
     localStorage.setItem("API_HOST", e.target.value);
   }, []);
   return (
-    <Modal isOpen={open} onOpenChange={setOpen}>
-      {trigger || (
-        <Button variant="secondary">{t("connect", "Connect")}</Button>
-      )}
+    <Modal.Backdrop isOpen onOpenChange={(open) => !open && onClose()}>
+      <Modal.Container>
+        <Modal.Dialog className="w-[720px] max-w-full md:max-w-3xl">
+          <Modal.Header>
+            <Modal.Heading>
+              {t("oneClickInstall", "One-click Install")}
+            </Modal.Heading>
+          </Modal.Header>
 
-      <Modal.Backdrop>
-        <Modal.Container>
-          <Modal.Dialog className="w-[720px] max-w-full md:max-w-3xl">
-            <Modal.Header>
-              <Modal.Heading>
-                {t("oneClickInstall", "One-click Install")}
-              </Modal.Heading>
-            </Modal.Header>
-
-            <div className="space-y-4">
-              <div>
-                <Label>{t("apiHost", "API Host")}</Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    onChange={onDomainChange}
-                    placeholder={t(
-                      "apiHostPlaceholder",
-                      "http(s)://example.com"
-                    )}
-                    value={domain}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label>{t("installCommand", "Install command")}</Label>
-                {isLoading ? (
-                  <BlockLoading minHeight="5.5rem" surface={false} />
-                ) : (
-                  <textarea
-                    aria-label={t("installCommand", "Install command")}
-                    className="min-h-[88px] w-full rounded border p-2 font-mono text-sm"
-                    readOnly
-                    value={installCommand}
-                  />
-                )}
+          <div className="space-y-4">
+            <div>
+              <Label>{t("apiHost", "API Host")}</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  onChange={onDomainChange}
+                  placeholder={t("apiHostPlaceholder", "http(s)://example.com")}
+                  value={domain}
+                />
               </div>
             </div>
 
-            <Modal.Footer className="flex-row justify-end gap-2 pt-3">
-              <Button onClick={() => setOpen(false)} variant="outline">
-                {t("close", "Close")}
-              </Button>
-              <Button disabled={isLoading || !cfgResp} onClick={handleCopy}>
-                {t("copyAndClose", "Copy and Close")}
-              </Button>
-            </Modal.Footer>
-            <Modal.CloseTrigger aria-label="Close" />
-          </Modal.Dialog>
-        </Modal.Container>
-      </Modal.Backdrop>
-    </Modal>
+            <div>
+              <Label>{t("installCommand", "Install command")}</Label>
+              {isLoading ? (
+                <BlockLoading minHeight="5.5rem" surface={false} />
+              ) : (
+                <textarea
+                  aria-label={t("installCommand", "Install command")}
+                  className="min-h-[88px] w-full rounded border p-2 font-mono text-sm"
+                  readOnly
+                  value={installCommand}
+                />
+              )}
+            </div>
+          </div>
+
+          <Modal.Footer className="flex-row justify-end gap-2 pt-3">
+            <Button onClick={onClose} variant="outline">
+              {t("close", "Close")}
+            </Button>
+            <Button disabled={isLoading || !cfgResp} onClick={handleCopy}>
+              {t("copyAndClose", "Copy and Close")}
+            </Button>
+          </Modal.Footer>
+          <Modal.CloseTrigger aria-label="Close" />
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

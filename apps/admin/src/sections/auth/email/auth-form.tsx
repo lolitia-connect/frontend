@@ -1,7 +1,6 @@
 "use client";
 
 import { toast } from "@heroui/react";
-import { useNavigate } from "@workspace/ui/lib/router-compat";
 import {
   adminLogin,
   adminResetPassword,
@@ -12,14 +11,13 @@ import { useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
 import { USER_EMAIL, USER_PASSWORD } from "@/config";
 import { useGlobalStore } from "@/stores/global";
-import { getRedirectUrl, setAuthorization } from "@/utils/common";
+import { setAuthorization } from "@/utils/common";
 import LoginForm from "./login-form";
 import RegisterForm from "./register-form";
 import ResetForm from "./reset-form";
 
 export default function EmailAuthForm() {
   const { t } = useTranslation("auth");
-  const navigate = useNavigate();
   const { getUserInfo } = useGlobalStore();
   const [type, setType] = useState<"login" | "register" | "reset">("login");
   const [loading, startTransition] = useTransition();
@@ -31,34 +29,29 @@ export default function EmailAuthForm() {
     password: USER_PASSWORD,
   });
 
-  const handleFormSubmit = async (params: any) => {
-    const onLogin = async (token?: string) => {
-      if (!token) return;
-      setAuthorization(token);
-      await getUserInfo();
-      navigate({ to: getRedirectUrl() });
-    };
+  const handleFormSubmit = (params: any) => {
     startTransition(async () => {
       try {
-        switch (type) {
-          case "login": {
-            const login = await adminLogin(params);
-            toast.success(t("login.success", "Login successful!"));
-            onLogin(login.data.data?.token);
-            break;
-          }
-          case "register": {
-            const create = await userRegister(params);
-            toast.success(t("register.success", "Registration successful!"));
-            onLogin(create.data.data?.token);
-            break;
-          }
-          case "reset":
-            await adminResetPassword(params);
-            toast.success(t("reset.success", "Password reset successful!"));
-            setType("login");
-            break;
+        if (type === "reset") {
+          await adminResetPassword(params);
+          toast.success(t("reset.success", "Password reset successful!"));
+          setType("login");
+          return;
         }
+
+        const response =
+          type === "login"
+            ? await adminLogin(params)
+            : await userRegister(params);
+        const token = response.data.data?.token;
+        if (!token) return;
+        setAuthorization(token);
+        await getUserInfo();
+        toast.success(
+          type === "login"
+            ? t("login.success", "Login successful!")
+            : t("register.success", "Registration successful!")
+        );
       } catch {
         // Error is already handled by the global request interceptor
       }

@@ -12,10 +12,8 @@ import { Checkbox } from "@workspace/ui/components/checkbox";
 import { LoadingBar } from "@workspace/ui/components/progress";
 import { BlockLoading } from "@workspace/ui/composed/block-loading";
 import Empty from "@workspace/ui/composed/empty";
-import {
-  ColumnFilter,
-  type IParams,
-} from "@workspace/ui/composed/pro-table/column-filter";
+import { ListToolbar } from "@workspace/ui/composed/list-toolbar";
+import type { IParams } from "@workspace/ui/composed/pro-table/column-filter";
 import { ColumnHeader } from "@workspace/ui/composed/pro-table/column-header";
 import { resolveColumnMaxWidth } from "@workspace/ui/composed/pro-table/column-meta";
 import { ColumnToggle } from "@workspace/ui/composed/pro-table/column-toggle";
@@ -281,42 +279,24 @@ export function ProTable<
   return (
     <div className="flex w-full min-w-0 max-w-full flex-col gap-4" ref={ref}>
       {!header?.hidden && (
-        <div
-          className={cn(
-            "flex flex-wrap-reverse items-center justify-between gap-4",
-            header?.className
-          )}
+        <ListToolbar
+          columnFilters={columnFilters}
+          header={header}
+          inert={!toolbarReady}
+          params={params}
+          table={table}
         >
-          <div className="min-w-0 max-w-full">
-            {params ? (
-              <ColumnFilter
-                filters={Object.fromEntries(
-                  columnFilters.map((item) => [item.id, item.value])
-                )}
-                params={params}
-                table={table}
-              />
-            ) : (
-              header?.title
-            )}
-          </div>
-          <div
-            className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2"
-            inert={!toolbarReady}
+          <RefreshButton onClick={fetchData} size="icon" variant="outline" />
+          <ColumnToggle table={table} />
+          <Button
+            aria-label={t("table.reset", "Reset table")}
+            onClick={reset}
+            size="icon"
+            variant="outline"
           >
-            <RefreshButton onClick={fetchData} size="icon" variant="outline" />
-            <ColumnToggle table={table} />
-            <Button
-              aria-label={t("table.reset", "Reset table")}
-              onClick={reset}
-              size="icon"
-              variant="outline"
-            >
-              <ListRestart />
-            </Button>
-            {header?.toolbar}
-          </div>
-        </div>
+            <ListRestart />
+          </Button>
+        </ListToolbar>
       )}
 
       {selectedCount > 0 && actions?.batchRender && (
@@ -325,7 +305,7 @@ export function ProTable<
             {texts?.selectedRowsText?.(selectedCount) ||
               `Selected ${selectedCount} rows`}
           </AlertTitle>
-          <AlertDescription className="flex gap-2">
+          <AlertDescription className="flex flex-wrap gap-2">
             {actions.batchRender(selectedRows)}
           </AlertDescription>
         </Alert>

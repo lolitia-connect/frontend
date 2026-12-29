@@ -182,9 +182,15 @@ function getFormValues(
   };
 }
 
-export default function ServerNodeConfig({ server }: { server: API.Server }) {
+export default function ServerNodeConfig({
+  server,
+  onClose,
+}: {
+  server: API.Server;
+  onClose?: () => void;
+}) {
   const { t } = useTranslation("servers");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(onClose));
   const [saving, setSaving] = useState(false);
 
   const {
@@ -234,6 +240,7 @@ export default function ServerNodeConfig({ server }: { server: API.Server }) {
       form.reset(getFormValues(cfgResp));
     }
     setOpen(nextOpen);
+    if (!nextOpen) onClose?.();
   }
 
   function getIPStrategyLabel(value?: string) {
@@ -258,7 +265,7 @@ export default function ServerNodeConfig({ server }: { server: API.Server }) {
       });
       toast.success(t("server_node_config.saveSuccess", "Saved successfully"));
       await refetch();
-      setOpen(false);
+      handleOpenChange(false);
     } finally {
       setSaving(false);
     }
@@ -266,12 +273,14 @@ export default function ServerNodeConfig({ server }: { server: API.Server }) {
 
   return (
     <Sheet isOpen={open} onOpenChange={handleOpenChange} placement="right">
-      <Sheet.Trigger>
-        <Button variant="outline">
-          <Icon className="mr-2 h-4 w-4" icon="mdi:tune-variant" />
-          {t("server_node_config.trigger", "Node Config")}
-        </Button>
-      </Sheet.Trigger>
+      {!onClose && (
+        <Sheet.Trigger>
+          <Button variant="outline">
+            <Icon className="mr-2 h-4 w-4" icon="mdi:tune-variant" />
+            {t("server_node_config.trigger", "Node Config")}
+          </Button>
+        </Sheet.Trigger>
+      )}
       <Sheet.Backdrop>
         <Sheet.Content>
           <Sheet.Dialog className="w-full max-w-full gap-0 sm:max-w-4xl">

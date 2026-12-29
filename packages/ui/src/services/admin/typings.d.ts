@@ -1596,6 +1596,9 @@ declare namespace API {
     cpu: number;
     mem: number;
     disk: number;
+    version?: string;
+    uptime?: number;
+    updated_at?: number;
     protocol: string;
     online: ServerOnlineUser[];
     status: string;

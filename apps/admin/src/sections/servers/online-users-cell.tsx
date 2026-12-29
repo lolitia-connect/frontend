@@ -99,16 +99,19 @@ export default function OnlineUsersCell({
 }) {
   const { t } = useTranslation("servers");
   const [open, setOpen] = useState(false);
+  const count = status?.online?.length ?? 0;
 
   return (
     <Sheet isOpen={open} onOpenChange={setOpen} placement="right">
       <Sheet.Trigger>
         <SheetButton
-          className="flex h-auto w-full min-w-0 items-center justify-between gap-2 whitespace-normal bg-transparent p-0 text-start text-muted text-sm hover:text-foreground"
+          aria-label={`${t("onlineUsers", "Online Users")} (${count})`}
+          className="inline-flex h-auto w-fit min-w-0 items-center gap-2 whitespace-nowrap bg-transparent p-0 text-muted text-sm tabular-nums hover:text-foreground"
           type="button"
           variant="ghost"
         >
-          <Users className="h-4 w-4" /> {status?.online.length}
+          <Users aria-hidden="true" className="size-4 shrink-0" />
+          <span>{count}</span>
         </SheetButton>
       </Sheet.Trigger>
       <Sheet.Backdrop>
@@ -212,7 +215,7 @@ export default function OnlineUsersCell({
                 header={{ hidden: true }}
                 request={async () => ({
                   list: status?.online || [],
-                  total: status?.online?.length || 0,
+                  total: count,
                 })}
               />
             </div>

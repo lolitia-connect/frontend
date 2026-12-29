@@ -16,6 +16,14 @@ test("loads only login translations initially and loads dashboard translations a
     if (match?.[1]) namespaces.add(match[1]);
   });
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (
+      message.type() === "error" &&
+      /uncontrolled input/i.test(message.text())
+    ) {
+      errors.push(message.text());
+    }
+  });
   await mockLayoutApi(page);
   await page.addInitScript(() => localStorage.setItem("language", "zh-CN"));
   await page.route("**/v1/auth/admin/login", (route) =>
@@ -41,6 +49,43 @@ test("loads only login translations initially and loads dashboard translations a
   await expect.poll(() => namespaces.has("dashboard")).toBe(true);
   expect(namespaces.has("menu")).toBe(true);
   expect(namespaces.has("marketing")).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test("an expired session returns to login without a console error or a premature redirect", async ({
+  page,
+  baseURL,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await mockLayoutApi(page);
+  await signInFixture(page, baseURL!);
+  await page.route("**/v1/admin/user/current", (route) =>
+    route.fulfill({ json: { code: 40_004, msg: "User token is expired" } })
+  );
+  await page.route("**/v1/auth/admin/login", (route) =>
+    route.fulfill({ json: { code: 200, data: { token: "test-session" } } })
+  );
+
+  const hasSession = async () =>
+    (await page.context().cookies()).some(
+      (cookie) => cookie.name === "Authorization"
+    );
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect.poll(hasSession).toBe(false);
+  await page.locator('input[name="email"]').fill("admin@example.test");
+  await page.locator('input[name="password"]').fill("test-password");
+  const login = page.getByRole("button", { name: "Login", exact: true });
+  const profile = page.waitForResponse("**/v1/admin/user/current");
+  await login.click();
+  await profile;
+  await expect.poll(hasSession).toBe(false);
+  await expect(login).toBeEnabled();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByText("Login successful!")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

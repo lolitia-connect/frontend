@@ -273,6 +273,24 @@ export async function sortServerByName(options?: { [key: string]: any }) {
   );
 }
 
+/** Request a node binary update POST /v1/admin/server/upgrade */
+export async function requestServerUpdate(
+  body: API.RequestServerUpdateRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.Response & { data?: any }>(
+    `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/upgrade`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
 /** Update Server POST /v1/admin/server/update */
 export async function updateServer(
   body: API.UpdateServerRequest,

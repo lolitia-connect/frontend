@@ -1550,6 +1550,11 @@ declare namespace API {
     sort: number;
     protocols: Protocol[];
     last_reported_at: number;
+    update_pending: boolean;
+    last_update_at: number;
+    last_update_status: string;
+    last_update_version: string;
+    last_update_error: string;
     status: ServerStatus;
     created_at: number;
     updated_at: number;
@@ -1966,6 +1971,10 @@ declare namespace API {
     block: string[];
     inherit_outbound: boolean;
     outbound: NodeOutbound[];
+  };
+
+  type RequestServerUpdateRequest = {
+    id: string;
   };
 
   type UpdateServerRequest = {

@@ -21,6 +21,7 @@ import {
   createServer,
   deleteServer,
   filterServerList,
+  requestServerUpdate,
   resetSortWithServer,
   sortServerByName,
   updateServer,
@@ -143,6 +144,26 @@ export default function Servers() {
             />,
             <ServerInstall key="install" server={row} />,
             <ServerNodeConfig key="node-config" server={row} />,
+            <ConfirmButton
+              cancelText={t("cancel", "Cancel")}
+              confirmText={t("confirm", "Confirm")}
+              description={t(
+                "updateConfirmDesc",
+                "The server will download and install the latest release; the current version is retained if installation fails."
+              )}
+              key="upgrade"
+              onConfirm={async () => {
+                await requestServerUpdate({ id: row.id });
+                toast.success(t("updateQueued", "Update command dispatched"));
+                await ref.current?.refresh();
+              }}
+              title={t("updateConfirmTitle", "Dispatch node update?")}
+              trigger={
+                <Button disabled={row.update_pending} variant="outline">
+                  {t("updateServer", "Update server")}
+                </Button>
+              }
+            />,
             <ConfirmButton
               cancelText={t("cancel", "Cancel")}
               confirmText={t("confirm", "Confirm")}
@@ -316,6 +337,33 @@ export default function Servers() {
                     {offline ? t("offline", "Offline") : t("online", "Online")}
                   </span>
                 </div>
+              );
+            },
+          },
+          {
+            id: "server_update",
+            header: t("serverUpdate", "Server update"),
+            cell: ({ row }) => {
+              const status = row.original.update_pending
+                ? "PENDING"
+                : row.original.last_update_status;
+              if (!status) return "—";
+              const labels: Record<string, string> = {
+                PENDING: t("updatePending", "Waiting for server"),
+                SUCCESS: t("updateSuccess", "Updated"),
+                FAILED: t("updateFailed", "Update failed"),
+                NOOP: t("updateNoop", "Already up to date"),
+              };
+              return (
+                <Badge
+                  title={row.original.last_update_error || undefined}
+                  variant={status === "FAILED" ? "destructive" : "outline"}
+                >
+                  {labels[status] || status}
+                  {row.original.last_update_version
+                    ? ` · ${row.original.last_update_version}`
+                    : ""}
+                </Badge>
               );
             },
           },

@@ -1135,6 +1135,7 @@ declare namespace API {
     node_secret: string;
     node_pull_interval: number;
     node_push_interval: number;
+    sse_heartbeat_interval?: number;
     traffic_report_threshold: number;
     ip_strategy: string;
     dns: NodeDNS[];
@@ -1561,6 +1562,7 @@ declare namespace API {
   };
 
   type ServerNodeConfigOverride = {
+    sse_heartbeat_interval?: number | null;
     inherit_ip_strategy: boolean;
     ip_strategy: string;
     inherit_dns: boolean;
@@ -1572,6 +1574,7 @@ declare namespace API {
   };
 
   type ServerNodeConfigValues = {
+    sse_heartbeat_interval?: number;
     ip_strategy: string;
     dns: NodeDNS[];
     block: string[];
@@ -1966,6 +1969,7 @@ declare namespace API {
 
   type UpdateServerNodeConfigRequest = {
     server_id: number;
+    sse_heartbeat_interval?: number | null;
     inherit_ip_strategy: boolean;
     ip_strategy: string;
     inherit_dns: boolean;

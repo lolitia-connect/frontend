@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Lolitia local backend",
-    "version": "dece7c4a8f26312937a5d36297f6e20b6847b2c1"
+    "version": "9ef81c080b9d45b45431e8afef97bde6e887b8af"
   },
   "paths": {
     "/v1/admin/ads/": {
@@ -14209,6 +14209,11 @@
           "node_secret": { "type": "string" },
           "node_pull_interval": { "type": "integer", "format": "int64" },
           "node_push_interval": { "type": "integer", "format": "int64" },
+          "sse_heartbeat_interval": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "traffic_report_threshold": { "type": "integer", "format": "int64" },
           "ip_strategy": { "type": "string" },
           "dns": {
@@ -15704,6 +15709,11 @@
       "ServerNodeConfigOverride": {
         "type": "object",
         "properties": {
+          "sse_heartbeat_interval": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "inherit_ip_strategy": { "type": "boolean" },
           "ip_strategy": { "type": "string" },
           "inherit_dns": { "type": "boolean" },
@@ -15733,6 +15743,7 @@
       "ServerNodeConfigValues": {
         "type": "object",
         "properties": {
+          "sse_heartbeat_interval": { "type": "integer", "format": "int64" },
           "ip_strategy": { "type": "string" },
           "dns": {
             "type": "array",
@@ -15744,7 +15755,13 @@
             "items": { "$ref": "#/components/schemas/NodeOutbound" }
           }
         },
-        "required": ["ip_strategy", "dns", "block", "outbound"]
+        "required": [
+          "sse_heartbeat_interval",
+          "ip_strategy",
+          "dns",
+          "block",
+          "outbound"
+        ]
       },
       "ServerNodeProtocol": {
         "type": "object",
@@ -17060,6 +17077,11 @@
         "type": "object",
         "properties": {
           "server_id": { "type": "integer", "format": "int64" },
+          "sse_heartbeat_interval": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "inherit_ip_strategy": { "type": "boolean" },
           "ip_strategy": { "type": "string" },
           "inherit_dns": { "type": "boolean" },

@@ -5447,6 +5447,11 @@
         "tag": "json:\"node_push_interval\""
       },
       {
+        "name": "SSEHeartbeatInterval",
+        "type": "*int64",
+        "tag": "json:\"sse_heartbeat_interval,omitempty\" validate:\"omitempty,min=1,max=30\" label:\"SSE heartbeat interval\""
+      },
+      {
         "name": "TrafficReportThreshold",
         "type": "int64",
         "tag": "json:\"traffic_report_threshold\""
@@ -8363,6 +8368,11 @@
     ],
     "ServerNodeConfigOverride": [
       {
+        "name": "SSEHeartbeatInterval",
+        "type": "*int64",
+        "tag": "json:\"sse_heartbeat_interval\" validate:\"omitempty,min=1,max=30\" label:\"SSE heartbeat interval\""
+      },
+      {
         "name": "InheritIPStrategy",
         "type": "bool",
         "tag": "json:\"inherit_ip_strategy\""
@@ -8404,6 +8414,11 @@
       }
     ],
     "ServerNodeConfigValues": [
+      {
+        "name": "SSEHeartbeatInterval",
+        "type": "int64",
+        "tag": "json:\"sse_heartbeat_interval\""
+      },
       {
         "name": "IPStrategy",
         "type": "string",
@@ -14464,6 +14479,6 @@
       "path": "/v2/server/:server_id"
     }
   ],
-  "backendCommit": "dece7c4a8f26312937a5d36297f6e20b6847b2c1",
+  "backendCommit": "9ef81c080b9d45b45431e8afef97bde6e887b8af",
   "backendDirty": false
 }

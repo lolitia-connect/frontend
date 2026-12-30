@@ -29,6 +29,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@workspace/ui/components/form";
+import { Input } from "@workspace/ui/components/input";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { ArrayInput } from "@workspace/ui/composed/dynamic-inputs";
 import { EnhancedInput } from "@workspace/ui/composed/enhanced-input";
@@ -59,10 +60,13 @@ const dnsConfigSchema = z.object({
   domains: z.array(z.string()),
 });
 
+const DEFAULT_SSE_HEARTBEAT_INTERVAL = 10;
+
 const nodeConfigSchema = z.object({
   node_secret: z.string().optional(),
   node_pull_interval: z.number().optional(),
   node_push_interval: z.number().optional(),
+  sse_heartbeat_interval: z.number().int().min(1).max(30),
   traffic_report_threshold: z.number().optional(),
   ip_strategy: z.enum(["prefer_ipv4", "prefer_ipv6"]).optional(),
   dns: z.array(dnsConfigSchema).optional(),
@@ -75,6 +79,7 @@ export default function ServerConfig() {
   const { t } = useTranslation("servers");
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [selectedTab, setSelectedTab] = useState("basic");
 
   const {
     data: cfgResp,
@@ -89,12 +94,22 @@ export default function ServerConfig() {
     enabled: open,
   });
 
+  const heartbeatIntervalError = t(
+    "server_config.fields.sse_heartbeat_interval_error",
+    "Enter a whole number from 1 to 30 seconds."
+  );
   const form = useForm<NodeConfigFormData>({
-    resolver: zodResolver(nodeConfigSchema),
+    resolver: zodResolver(nodeConfigSchema, {
+      error: (issue) =>
+        issue.path?.[0] === "sse_heartbeat_interval"
+          ? heartbeatIntervalError
+          : undefined,
+    }),
     defaultValues: {
       node_secret: "",
       node_pull_interval: undefined,
       node_push_interval: undefined,
+      sse_heartbeat_interval: DEFAULT_SSE_HEARTBEAT_INTERVAL,
       traffic_report_threshold: undefined,
       ip_strategy: "prefer_ipv4",
       dns: [],
@@ -109,6 +124,8 @@ export default function ServerConfig() {
         node_secret: cfgResp.node_secret ?? "",
         node_pull_interval: cfgResp.node_pull_interval as number | undefined,
         node_push_interval: cfgResp.node_push_interval as number | undefined,
+        sse_heartbeat_interval:
+          cfgResp.sse_heartbeat_interval ?? DEFAULT_SSE_HEARTBEAT_INTERVAL,
         traffic_report_threshold: cfgResp.traffic_report_threshold as
           | number
           | undefined,
@@ -140,7 +157,14 @@ export default function ServerConfig() {
   }
 
   return (
-    <Sheet isOpen={open} onOpenChange={setOpen} placement="right">
+    <Sheet
+      isOpen={open}
+      onOpenChange={(nextOpen) => {
+        if (nextOpen) setSelectedTab("basic");
+        setOpen(nextOpen);
+      }}
+      placement="right"
+    >
       <Sheet.Trigger>
         <SheetButton
           className="settings-option justify-between"
@@ -184,7 +208,8 @@ export default function ServerConfig() {
             >
               <Tabs
                 className="min-w-0 max-w-full pt-4"
-                defaultSelectedKey="basic"
+                onSelectionChange={(key) => setSelectedTab(String(key))}
+                selectedKey={selectedTab}
               >
                 <TabsListContainer className="min-w-0 max-w-full">
                   <TabsList aria-label={t("sections", "Sections")}>
@@ -223,7 +248,10 @@ export default function ServerConfig() {
                   <form
                     className="mt-4"
                     id="server-config-form"
-                    onSubmit={form.handleSubmit(onSubmit)}
+                    onSubmit={form.handleSubmit(onSubmit, (errors) => {
+                      if (errors.sse_heartbeat_interval)
+                        setSelectedTab("basic");
+                    })}
                   >
                     <TabsContent className="space-y-4" id="basic">
                       <FormField
@@ -334,6 +362,43 @@ export default function ServerConfig() {
                               {t(
                                 "server_config.fields.node_push_interval_desc",
                                 "How often the node pushes stats (seconds)."
+                              )}
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="sse_heartbeat_interval"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>
+                              {t(
+                                "server_config.fields.sse_heartbeat_interval",
+                                "SSE heartbeat interval (seconds)"
+                              )}
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                onChange={(event) => {
+                                  field.onChange(
+                                    event.target.value === ""
+                                      ? null
+                                      : event.target.valueAsNumber
+                                  );
+                                }}
+                                step="any"
+                                type="number"
+                                value={field.value ?? ""}
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              {t(
+                                "server_config.fields.sse_heartbeat_interval_desc",
+                                "Time between SSE heartbeats (1–30 seconds). A long interval may cause a CDN or proxy to close the connection."
                               )}
                             </FormDescription>
                             <FormMessage />

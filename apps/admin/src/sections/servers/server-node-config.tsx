@@ -29,11 +29,13 @@ import { Button } from "@workspace/ui/components/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@workspace/ui/components/form";
+import { Input } from "@workspace/ui/components/input";
 import { ScrollArea } from "@workspace/ui/components/scroll-area";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Switch } from "@workspace/ui/components/switch";
@@ -63,16 +65,29 @@ const dnsConfigSchema = z.object({
   domains: z.array(z.string()),
 });
 
-const serverNodeConfigSchema = z.object({
-  inherit_ip_strategy: z.boolean(),
-  ip_strategy: z.enum(["prefer_ipv4", "prefer_ipv6"]),
-  inherit_dns: z.boolean(),
-  dns: z.array(dnsConfigSchema),
-  inherit_block: z.boolean(),
-  block: z.array(z.string()),
-  inherit_outbound: z.boolean(),
-  outbound: z.array(outboundConfigSchema),
-});
+const DEFAULT_SSE_HEARTBEAT_INTERVAL = 10;
+const sseHeartbeatIntervalSchema = z.number().int().min(1).max(30);
+
+const serverNodeConfigSchema = z
+  .object({
+    inherit_sse_heartbeat_interval: z.boolean(),
+    sse_heartbeat_interval: z.number().nullable(),
+    inherit_ip_strategy: z.boolean(),
+    ip_strategy: z.enum(["prefer_ipv4", "prefer_ipv6"]),
+    inherit_dns: z.boolean(),
+    dns: z.array(dnsConfigSchema),
+    inherit_block: z.boolean(),
+    block: z.array(z.string()),
+    inherit_outbound: z.boolean(),
+    outbound: z.array(outboundConfigSchema),
+  })
+  .refine(
+    (values) =>
+      values.inherit_sse_heartbeat_interval ||
+      sseHeartbeatIntervalSchema.safeParse(values.sse_heartbeat_interval)
+        .success,
+    { path: ["sse_heartbeat_interval"] }
+  );
 
 type ServerNodeConfigFormData = z.infer<typeof serverNodeConfigSchema>;
 type IPStrategy = ServerNodeConfigFormData["ip_strategy"];
@@ -98,6 +113,7 @@ function ToggleField({
 }: {
   control: Control<ServerNodeConfigFormData>;
   name:
+    | "inherit_sse_heartbeat_interval"
     | "inherit_ip_strategy"
     | "inherit_dns"
     | "inherit_block"
@@ -161,8 +177,14 @@ function InheritedPreview({
 function getFormValues(
   config: API.GetServerNodeConfigResponse
 ): ServerNodeConfigFormData {
-  const { effective, override } = config;
+  const { effective, global, override } = config;
   return {
+    inherit_sse_heartbeat_interval: override.sse_heartbeat_interval == null,
+    sse_heartbeat_interval:
+      override.sse_heartbeat_interval ??
+      effective.sse_heartbeat_interval ??
+      global.sse_heartbeat_interval ??
+      DEFAULT_SSE_HEARTBEAT_INTERVAL,
     inherit_ip_strategy: override.inherit_ip_strategy,
     ip_strategy: normalizeIPStrategy(
       override.inherit_ip_strategy
@@ -210,9 +232,20 @@ export default function ServerNodeConfig({
     retry: false,
   });
 
+  const heartbeatIntervalError = t(
+    "server_config.fields.sse_heartbeat_interval_error",
+    "Enter a whole number from 1 to 30 seconds."
+  );
   const form = useForm<ServerNodeConfigFormData>({
-    resolver: zodResolver(serverNodeConfigSchema),
+    resolver: zodResolver(serverNodeConfigSchema, {
+      error: (issue) =>
+        issue.path?.[0] === "sse_heartbeat_interval"
+          ? heartbeatIntervalError
+          : undefined,
+    }),
     defaultValues: {
+      inherit_sse_heartbeat_interval: true,
+      sse_heartbeat_interval: DEFAULT_SSE_HEARTBEAT_INTERVAL,
       inherit_ip_strategy: true,
       ip_strategy: "prefer_ipv4",
       inherit_dns: true,
@@ -229,11 +262,20 @@ export default function ServerNodeConfig({
     form.reset(getFormValues(cfgResp));
   }, [cfgResp, form]);
 
+  const inheritSSEHeartbeatInterval = form.watch(
+    "inherit_sse_heartbeat_interval"
+  );
   const inheritIPStrategy = form.watch("inherit_ip_strategy");
   const inheritDNS = form.watch("inherit_dns");
   const inheritOutbound = form.watch("inherit_outbound");
   const inheritBlock = form.watch("inherit_block");
   const { isDirty } = form.formState;
+  const globalSSEHeartbeatInterval =
+    cfgResp?.global.sse_heartbeat_interval ?? DEFAULT_SSE_HEARTBEAT_INTERVAL;
+  const effectiveSSEHeartbeatInterval =
+    cfgResp?.effective.sse_heartbeat_interval ??
+    cfgResp?.override.sse_heartbeat_interval ??
+    globalSSEHeartbeatInterval;
 
   function handleOpenChange(nextOpen: boolean) {
     if (nextOpen && cfgResp) {
@@ -254,6 +296,9 @@ export default function ServerNodeConfig({
     try {
       await updateServerNodeConfig({
         server_id: Number(server.id),
+        sse_heartbeat_interval: values.inherit_sse_heartbeat_interval
+          ? null
+          : values.sse_heartbeat_interval,
         inherit_ip_strategy: values.inherit_ip_strategy,
         ip_strategy: values.ip_strategy,
         inherit_dns: values.inherit_dns,
@@ -343,86 +388,168 @@ export default function ServerNodeConfig({
                   </Alert>
                 ) : null}
                 {cfgResp ? (
-                  <Tabs
-                    className="mt-4 min-w-0 max-w-full"
-                    defaultSelectedKey="dns"
-                  >
-                    <TabsListContainer className="min-w-0 max-w-full">
-                      <TabsList aria-label={t("sections", "Sections")}>
-                        <TabsTrigger
-                          className="w-auto flex-1 gap-2 whitespace-nowrap"
-                          id="dns"
-                        >
-                          <span>
-                            {t("server_config.tabs.dns", "DNS Configuration")}
-                          </span>
-                          <Badge
-                            className="px-1.5 py-0"
-                            variant={
-                              inheritIPStrategy && inheritDNS
-                                ? "secondary"
-                                : "outline"
+                  <Form {...form}>
+                    <form
+                      className="pt-4"
+                      id="server-node-config-form"
+                      onSubmit={form.handleSubmit(onSubmit)}
+                    >
+                      <section className="space-y-3">
+                        <ToggleField
+                          control={form.control}
+                          customText={t(
+                            "server_node_config.modeCustom",
+                            "Custom"
+                          )}
+                          description={t(
+                            "server_node_config.sse_heartbeat_interval_summary",
+                            "Global interval: {{global}} s. Currently effective: {{effective}} s.",
+                            {
+                              global: globalSSEHeartbeatInterval,
+                              effective: effectiveSSEHeartbeatInterval,
                             }
-                          >
-                            {inheritIPStrategy && inheritDNS
-                              ? t(
-                                  "server_node_config.modeInherited",
-                                  "Inherited"
-                                )
-                              : t("server_node_config.modeCustom", "Custom")}
-                          </Badge>
-                          <TabIndicator />
-                        </TabsTrigger>
-                        <TabsTrigger
-                          className="w-auto flex-1 gap-2 whitespace-nowrap"
-                          id="outbound"
-                        >
-                          <span>
-                            {t("server_config.tabs.outbound", "Outbound Rules")}
-                          </span>
-                          <Badge
-                            className="px-1.5 py-0"
-                            variant={inheritOutbound ? "secondary" : "outline"}
-                          >
-                            {inheritOutbound
-                              ? t(
-                                  "server_node_config.modeInherited",
-                                  "Inherited"
-                                )
-                              : t("server_node_config.modeCustom", "Custom")}
-                          </Badge>
-                          <TabIndicator />
-                        </TabsTrigger>
-                        <TabsTrigger
-                          className="w-auto flex-1 gap-2 whitespace-nowrap"
-                          id="block"
-                        >
-                          <span>
-                            {t("server_config.tabs.block", "Block Rules")}
-                          </span>
-                          <Badge
-                            className="px-1.5 py-0"
-                            variant={inheritBlock ? "secondary" : "outline"}
-                          >
-                            {inheritBlock
-                              ? t(
-                                  "server_node_config.modeInherited",
-                                  "Inherited"
-                                )
-                              : t("server_node_config.modeCustom", "Custom")}
-                          </Badge>
-                          <TabIndicator />
-                        </TabsTrigger>
-                      </TabsList>
-                    </TabsListContainer>
+                          )}
+                          inheritedText={t(
+                            "server_node_config.modeInherited",
+                            "Inherited"
+                          )}
+                          label={t(
+                            "server_node_config.inherit_sse_heartbeat_interval",
+                            "Use global SSE heartbeat interval"
+                          )}
+                          name="inherit_sse_heartbeat_interval"
+                        />
+                        {!inheritSSEHeartbeatInterval && (
+                          <FormField
+                            control={form.control}
+                            name="sse_heartbeat_interval"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>
+                                  {t(
+                                    "server_config.fields.sse_heartbeat_interval",
+                                    "SSE heartbeat interval (seconds)"
+                                  )}
+                                </FormLabel>
+                                <FormControl>
+                                  <Input
+                                    {...field}
+                                    onChange={(event) => {
+                                      field.onChange(
+                                        event.target.value === ""
+                                          ? null
+                                          : event.target.valueAsNumber
+                                      );
+                                    }}
+                                    step="any"
+                                    type="number"
+                                    value={field.value ?? ""}
+                                  />
+                                </FormControl>
+                                <FormDescription>
+                                  {t(
+                                    "server_config.fields.sse_heartbeat_interval_desc",
+                                    "Time between SSE heartbeats (1–30 seconds). A long interval may cause a CDN or proxy to close the connection."
+                                  )}
+                                </FormDescription>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        )}
+                      </section>
 
-                    <Form {...form}>
-                      <form
-                        className="space-y-4 pt-4"
-                        id="server-node-config-form"
-                        onSubmit={form.handleSubmit(onSubmit)}
+                      <Tabs
+                        className="mt-4 min-w-0 max-w-full"
+                        defaultSelectedKey="dns"
                       >
-                        <TabsContent className="space-y-4" id="dns">
+                        <TabsListContainer className="min-w-0 max-w-full">
+                          <TabsList aria-label={t("sections", "Sections")}>
+                            <TabsTrigger
+                              className="w-auto flex-1 gap-2 whitespace-nowrap"
+                              id="dns"
+                            >
+                              <span>
+                                {t(
+                                  "server_config.tabs.dns",
+                                  "DNS Configuration"
+                                )}
+                              </span>
+                              <Badge
+                                className="px-1.5 py-0"
+                                variant={
+                                  inheritIPStrategy && inheritDNS
+                                    ? "secondary"
+                                    : "outline"
+                                }
+                              >
+                                {inheritIPStrategy && inheritDNS
+                                  ? t(
+                                      "server_node_config.modeInherited",
+                                      "Inherited"
+                                    )
+                                  : t(
+                                      "server_node_config.modeCustom",
+                                      "Custom"
+                                    )}
+                              </Badge>
+                              <TabIndicator />
+                            </TabsTrigger>
+                            <TabsTrigger
+                              className="w-auto flex-1 gap-2 whitespace-nowrap"
+                              id="outbound"
+                            >
+                              <span>
+                                {t(
+                                  "server_config.tabs.outbound",
+                                  "Outbound Rules"
+                                )}
+                              </span>
+                              <Badge
+                                className="px-1.5 py-0"
+                                variant={
+                                  inheritOutbound ? "secondary" : "outline"
+                                }
+                              >
+                                {inheritOutbound
+                                  ? t(
+                                      "server_node_config.modeInherited",
+                                      "Inherited"
+                                    )
+                                  : t(
+                                      "server_node_config.modeCustom",
+                                      "Custom"
+                                    )}
+                              </Badge>
+                              <TabIndicator />
+                            </TabsTrigger>
+                            <TabsTrigger
+                              className="w-auto flex-1 gap-2 whitespace-nowrap"
+                              id="block"
+                            >
+                              <span>
+                                {t("server_config.tabs.block", "Block Rules")}
+                              </span>
+                              <Badge
+                                className="px-1.5 py-0"
+                                variant={inheritBlock ? "secondary" : "outline"}
+                              >
+                                {inheritBlock
+                                  ? t(
+                                      "server_node_config.modeInherited",
+                                      "Inherited"
+                                    )
+                                  : t(
+                                      "server_node_config.modeCustom",
+                                      "Custom"
+                                    )}
+                              </Badge>
+                              <TabIndicator />
+                            </TabsTrigger>
+                          </TabsList>
+                        </TabsListContainer>
+
+                        <TabsContent className="space-y-4 pt-4" id="dns">
                           <section className="space-y-3">
                             <ToggleField
                               control={form.control}
@@ -644,7 +771,7 @@ export default function ServerNodeConfig({
                           </section>
                         </TabsContent>
 
-                        <TabsContent className="space-y-4" id="outbound">
+                        <TabsContent className="space-y-4 pt-4" id="outbound">
                           <section className="space-y-3">
                             <ToggleField
                               control={form.control}
@@ -706,7 +833,7 @@ export default function ServerNodeConfig({
                           </section>
                         </TabsContent>
 
-                        <TabsContent className="space-y-4" id="block">
+                        <TabsContent className="space-y-4 pt-4" id="block">
                           <section className="space-y-3">
                             <ToggleField
                               control={form.control}
@@ -768,9 +895,9 @@ export default function ServerNodeConfig({
                             )}
                           </section>
                         </TabsContent>
-                      </form>
-                    </Form>
-                  </Tabs>
+                      </Tabs>
+                    </form>
+                  </Form>
                 ) : null}
               </div>
             </ScrollArea>

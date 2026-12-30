@@ -314,6 +314,25 @@ function CreateForward({ port }: { port: number }) {
   );
 }
 
+it("suggests existing team groups when creating a forward with a team API key", async () => {
+  const forward = { ...state.forwards[0]!, team_id: "team-1" };
+  state.forwards = [
+    forward,
+    { ...forward, id: "l4s-2", group_name: " 上海电信 " },
+    { ...forward, id: "l4s-3", group_name: "上海电信" },
+  ];
+  render(<CreateForward port={443} />);
+  fireEvent.click(screen.getByRole("switch"));
+  const group = screen.getByRole<HTMLInputElement>("combobox", {
+    name: "Forward group",
+  });
+  fireEvent.change(group, { target: { value: "上海" } });
+  fireEvent.keyDown(group, { key: "ArrowDown" });
+  await screen.findByRole("option", { name: "上海电信" });
+  fireEvent.keyDown(group, { key: "Enter" });
+  expect(group.value).toBe("上海电信");
+});
+
 it("tracks protocol ports until a manual override, and resets the override for a new forward", () => {
   const { rerender } = render(<CreateForward port={443} />);
   const toggle = screen.getByRole("switch");

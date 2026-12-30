@@ -31,15 +31,20 @@ export default function AlyraForwardFields({
 }) {
   const { t } = useTranslation("nodes");
   const id = useId();
-  const team = selected?.team_id || "";
   const groups = useMemo(() => {
+    // Alyra already scopes team keys. Only mixed lists default to personal on create.
+    const filterByTeam =
+      Boolean(selected) ||
+      forwards.some((forward) => forward.team_id !== forwards[0]?.team_id);
+    const team = selected?.team_id || "";
     const names = new Set<string>();
     for (const forward of forwards) {
+      if (filterByTeam && (forward.team_id || "") !== team) continue;
       const name = forward.group_name?.trim();
-      if (name && (forward.team_id || "") === team) names.add(name);
+      if (name) names.add(name);
     }
     return [...names].sort((a, b) => a.localeCompare(b, "zh-Hans-CN"));
-  }, [forwards, team]);
+  }, [forwards, selected]);
   const original = selected?.group_name?.trim() || "";
   const group = value.group_name ?? original;
   const manual =

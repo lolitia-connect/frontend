@@ -52,7 +52,6 @@ export function ServerActions({
   const [editor, setEditor] = useState<API.Server>();
   const fetchServers = useServerStore((state) => state.fetchServers);
   const close = () => setAction(null);
-  const deletionBlocked = !canDelete || server.update_pending;
 
   async function prepare(mode: "copy" | "edit") {
     if (preparing) return;
@@ -121,7 +120,7 @@ export function ServerActions({
       label: t("delete", "Delete"),
       icon: Trash2,
       run: () => setAction("delete"),
-      disabled: deletionBlocked,
+      disabled: !canDelete,
     },
   ];
   const more = t("moreActions", "More actions");
@@ -220,7 +219,7 @@ export function ServerActions({
         <ConfirmButton
           cancelText={t("cancel", "Cancel")}
           confirmText={t("confirm", "Confirm")}
-          description={`${server.name} · #${server.id} — ${t("updateConfirmDesc", "The server will download and install the latest release; the current version is retained if installation fails.")}`}
+          description={`${server.name} · #${server.id} — ${t("updateConfirmDesc", "The server will install the latest release and keep the current version if installation fails. The panel waits up to 15 minutes for a result.")}`}
           isOpen
           onConfirm={async () => {
             await requestServerUpdate({ id: server.id });
@@ -232,7 +231,7 @@ export function ServerActions({
           trigger={null}
         />
       )}
-      {action === "delete" && !deletionBlocked && (
+      {action === "delete" && canDelete && (
         <ConfirmButton
           cancelText={t("cancel", "Cancel")}
           confirmText={t("confirm", "Confirm")}

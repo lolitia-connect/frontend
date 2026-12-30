@@ -142,7 +142,6 @@ export default function Servers() {
     loaded &&
     !loadFailed &&
     !loadingNodes &&
-    !server.update_pending &&
     !isServerReferencedByNodes(server.id);
   const [loading, setLoading] = useState(false);
   const [pending, setPending] = useState(false);

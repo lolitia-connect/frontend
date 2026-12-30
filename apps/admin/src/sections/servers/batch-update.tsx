@@ -83,7 +83,7 @@ export default function BatchUpdate({
                     )
                   : t(
                       "batchUpdateConfirm",
-                      "Send an update to {{total}} servers? {{skipped}} already pending will be skipped. Offline servers will update when they reconnect.",
+                      "Send an update to {{total}} servers? {{skipped}} already pending will be skipped. The panel waits up to 15 minutes for results; offline servers must reconnect before their commands expire.",
                       { total: eligible.length, skipped }
                     )}
               </Description>

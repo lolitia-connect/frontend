@@ -55,6 +55,10 @@ export function ServerUpdateState({ server }: { server: API.Server }) {
     },
     SUCCESS: { dot: "bg-success", label: t("updateSuccess", "Updated") },
     FAILED: { dot: "bg-danger", label: t("updateFailed", "Update failed") },
+    TIMEOUT: {
+      dot: "bg-warning",
+      label: t("updateTimedOut", "Update timed out"),
+    },
     NOOP: { dot: "bg-success", label: t("updateNoop", "Already up to date") },
   };
   return (

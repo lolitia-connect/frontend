@@ -296,6 +296,41 @@ test("server details show all protocol instances and only this server's nodes in
   }
 });
 
+test("server details allow deleting during an update and show timeout before retry", async ({
+  page,
+  baseURL,
+}) => {
+  await mockLayoutApi(page);
+  await signInFixture(page, baseURL!, "zh-CN");
+  const server = servers[0]!;
+  let waiting = true;
+  await page.route("**/v1/admin/server/detail?*", (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: {
+          ...server,
+          update_pending: waiting,
+          last_update_status: waiting ? "PENDING" : "TIMEOUT",
+        },
+      },
+    })
+  );
+  await page.goto(`/dashboard/servers/${server.id}`);
+  const update = page.getByRole("button", { name: "更新服务器", exact: true });
+  const remove = page.getByRole("button", { name: "删除", exact: true });
+  await expect(update).toBeDisabled();
+  await expect(remove).toBeEnabled();
+  await remove.click();
+  const confirmation = page.getByRole("alertdialog");
+  await expect(confirmation.getByText("删除此服务器？")).toBeVisible();
+  await confirmation.getByRole("button", { name: "取消", exact: true }).click();
+
+  waiting = false;
+  await expect(page.getByText("更新超时", { exact: true })).toBeVisible();
+  await expect(update).toBeEnabled();
+});
+
 test("batch update confirms once, skips pending servers and preserves partial dispatch results", async ({
   page,
   baseURL,
@@ -328,10 +363,14 @@ test("batch update confirms once, skips pending servers and preserves partial di
   await expect(
     page.getByRole("menuitem", { name: "更新服务器" })
   ).toBeDisabled();
+  await expect(page.getByRole("menuitem", { name: "删除" })).toBeEnabled();
   await page.keyboard.press("Escape");
   const batch = page.getByRole("button", { name: "批量更新服务器" });
   await pending.locator('[data-slot="checkbox-control"]').click();
   await expect(batch).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "删除", exact: true })
+  ).toBeEnabled();
   await page.getByRole("checkbox", { name: "全选" }).press("Space");
   await page.setViewportSize({ width: 375, height: 812 });
   await expectNoPageOverflow(page);

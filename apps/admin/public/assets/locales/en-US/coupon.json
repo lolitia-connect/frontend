@@ -18,6 +18,7 @@
   "form": {
     "amountDiscount": "Amount Discount",
     "cancel": "Cancel",
+    "clearRegistrationCutoff": "Clear",
     "confirm": "Confirm",
     "count": "Max Usage Count",
     "countPlaceholder": "Max Usage Count (leave blank for no limit)",
@@ -28,6 +29,8 @@
     "expireTime": "Expire Time",
     "name": "Name",
     "percentageDiscount": "Percentage Discount",
+    "registrationCutoff": "Registration Cutoff",
+    "registrationCutoffDescription": "Only signed-in users registered at or before this time can use the coupon. Uses your browser’s time zone. Leave blank for no registration restriction.",
     "selectServer": "Select Subscription",
     "specifiedServer": "Specified Subscription",
     "startTime": "Start Time",

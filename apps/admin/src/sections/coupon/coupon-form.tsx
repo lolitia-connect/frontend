@@ -6,11 +6,13 @@ import { Button } from "@workspace/ui/components/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@workspace/ui/components/form";
+import { Input } from "@workspace/ui/components/input";
 import {
   RadioGroup,
   RadioGroupItem,
@@ -21,6 +23,7 @@ import { Combobox } from "@workspace/ui/composed/combobox";
 import { DatePicker } from "@workspace/ui/composed/date-picker";
 import { EnhancedInput } from "@workspace/ui/composed/enhanced-input";
 import { unitConversion } from "@workspace/ui/utils/unit-conversions";
+import { format } from "date-fns";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -35,6 +38,12 @@ const formSchema = z.object({
   discount: z.number().optional(),
   start_time: z.number().optional(),
   expire_time: z.number().optional(),
+  registration_cutoff: z
+    .number()
+    .int()
+    .nonnegative()
+    .max(253_402_300_799_999)
+    .optional(),
   subscribe: z.array(z.string()).nullish(),
   user_limit: z.number().optional(),
 });
@@ -273,6 +282,56 @@ export default function CouponForm<T extends Record<string, any>>({
                             value={field.value}
                           />
                         </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="registration_cutoff"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          {t("form.registrationCutoff", "Registration Cutoff")}
+                        </FormLabel>
+                        <div className="flex items-center gap-2">
+                          <FormControl>
+                            <Input
+                              {...field}
+                              onChange={(event) => {
+                                const value = event.target.value;
+                                field.onChange(
+                                  value ? new Date(value).getTime() : 0
+                                );
+                              }}
+                              step="0.001"
+                              type="datetime-local"
+                              value={
+                                field.value
+                                  ? format(
+                                      field.value,
+                                      "yyyy-MM-dd'T'HH:mm:ss.SSS"
+                                    )
+                                  : ""
+                              }
+                            />
+                          </FormControl>
+                          {!!field.value && (
+                            <Button
+                              onClick={() => field.onChange(0)}
+                              type="button"
+                              variant="outline"
+                            >
+                              {t("form.clearRegistrationCutoff", "Clear")}
+                            </Button>
+                          )}
+                        </div>
+                        <FormDescription>
+                          {t(
+                            "form.registrationCutoffDescription",
+                            "Only signed-in users registered at or before this time can use the coupon. Uses your browser’s time zone. Leave blank for no registration restriction."
+                          )}
+                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}

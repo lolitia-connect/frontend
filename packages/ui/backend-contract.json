@@ -1291,6 +1291,11 @@
         "tag": "json:\"expire_time\""
       },
       {
+        "name": "RegistrationCutoff",
+        "type": "int64",
+        "tag": "json:\"registration_cutoff\""
+      },
+      {
         "name": "UserLimit",
         "type": "int64",
         "tag": "json:\"user_limit\""
@@ -1504,6 +1509,11 @@
         "name": "ExpireTime",
         "type": "int64",
         "tag": "json:\"expire_time\" validate:\"required\""
+      },
+      {
+        "name": "RegistrationCutoff",
+        "type": "*int64",
+        "tag": "json:\"registration_cutoff,omitempty\" validate:\"omitempty,gte=0,lte=253402300799999\""
       },
       {
         "name": "UserLimit",
@@ -10498,6 +10508,11 @@
         "name": "ExpireTime",
         "type": "int64",
         "tag": "json:\"expire_time\" validate:\"required\""
+      },
+      {
+        "name": "RegistrationCutoff",
+        "type": "*int64",
+        "tag": "json:\"registration_cutoff,omitempty\" validate:\"omitempty,gte=0,lte=253402300799999\""
       },
       {
         "name": "UserLimit",

@@ -137,6 +137,7 @@ declare namespace API {
     discount: number;
     start_time: number;
     expire_time: number;
+    registration_cutoff: number;
     user_limit: number;
     subscribe: string[];
     used_count: number;
@@ -181,6 +182,7 @@ declare namespace API {
     discount: number;
     start_time: number;
     expire_time: number;
+    registration_cutoff?: number;
     user_limit?: number;
     subscribe?: string[];
     used_count?: number;
@@ -1907,6 +1909,7 @@ declare namespace API {
     discount: number;
     start_time: number;
     expire_time: number;
+    registration_cutoff?: number;
     user_limit?: number;
     subscribe?: string[];
     used_count?: number;

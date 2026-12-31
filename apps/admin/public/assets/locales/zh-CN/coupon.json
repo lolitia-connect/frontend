@@ -18,6 +18,7 @@
   "form": {
     "amountDiscount": "金额折扣",
     "cancel": "取消",
+    "clearRegistrationCutoff": "清除",
     "confirm": "确认",
     "count": "最大使用次数",
     "countPlaceholder": "最大使用次数（留空不限制）",
@@ -28,6 +29,8 @@
     "expireTime": "过期时间",
     "name": "名称",
     "percentageDiscount": "百分比折扣",
+    "registrationCutoff": "最晚注册时间",
+    "registrationCutoffDescription": "仅在此时间或之前注册的登录用户可使用。时间以浏览器时区为准，留空不限制。",
     "selectServer": "选择订阅",
     "specifiedServer": "指定订阅",
     "startTime": "开始时间",

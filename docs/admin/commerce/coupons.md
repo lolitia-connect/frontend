@@ -46,7 +46,7 @@ Create new coupon:
 
 - **Minimum Spend**: Order threshold
 - **Applicable Products**: Specified products
-- **Applicable Users**: New/Existing/All
+- **Registration Cutoff**: Only signed-in users registered at or before this time can use the coupon. Leave blank for no registration restriction.
 - **Usage Limit**: Times per person
 - **Stacking Rules**: Combine with other offers
 

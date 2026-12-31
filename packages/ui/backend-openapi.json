@@ -11613,6 +11613,7 @@
           "discount": { "type": "integer", "format": "int64" },
           "start_time": { "type": "integer", "format": "int64" },
           "expire_time": { "type": "integer", "format": "int64" },
+          "registration_cutoff": { "type": "integer", "format": "int64" },
           "user_limit": { "type": "integer", "format": "int64" },
           "subscribe": { "type": "array", "items": { "type": "string" } },
           "used_count": { "type": "integer", "format": "int64" },
@@ -11629,6 +11630,7 @@
           "discount",
           "start_time",
           "expire_time",
+          "registration_cutoff",
           "user_limit",
           "subscribe",
           "used_count",
@@ -11715,6 +11717,11 @@
           "discount": { "type": "integer", "format": "int64" },
           "start_time": { "type": "integer", "format": "int64" },
           "expire_time": { "type": "integer", "format": "int64" },
+          "registration_cutoff": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "user_limit": { "type": "integer", "format": "int64" },
           "subscribe": { "type": "array", "items": { "type": "string" } },
           "used_count": { "type": "integer", "format": "int64" },
@@ -16938,6 +16945,11 @@
           "discount": { "type": "integer", "format": "int64" },
           "start_time": { "type": "integer", "format": "int64" },
           "expire_time": { "type": "integer", "format": "int64" },
+          "registration_cutoff": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "user_limit": { "type": "integer", "format": "int64" },
           "subscribe": { "type": "array", "items": { "type": "string" } },
           "used_count": { "type": "integer", "format": "int64" },

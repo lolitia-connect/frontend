@@ -82,6 +82,9 @@ Coupon expiration time:
 - Use date picker
 - Leave blank for never expires
 
+### Registration Cutoff (Optional)
+Use this field to create a coupon for existing members. Only signed-in users who registered at or before the cutoff qualify; guests cannot use it. The field uses your browser's time zone. Leave it blank or clear it to remove the restriction.
+
 ### Max Usage Count (Optional)
 Total times the coupon can be used:
 - 0 or blank for unlimited

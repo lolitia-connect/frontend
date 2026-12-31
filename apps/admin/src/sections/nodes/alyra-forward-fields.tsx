@@ -15,6 +15,7 @@ export default function AlyraForwardFields({
   disabled,
   forwards,
   manualDefault,
+  pending = false,
   loading = false,
   onChange,
   protocolPort,
@@ -25,6 +26,7 @@ export default function AlyraForwardFields({
   disabled?: boolean;
   forwards: AlyraForward[];
   manualDefault?: boolean;
+  pending?: boolean;
   loading?: boolean;
   onChange: (changes: AlyraForwardChanges) => void;
   protocolPort: number;
@@ -55,6 +57,8 @@ export default function AlyraForwardFields({
   const port = manual
     ? (value.target_port ?? selected?.target_port)
     : protocolPort;
+  const verify = value.verify_svc_id ?? verifyDefault;
+  const showPortHint = verify && !pending && protocolPort > 0;
   const setGroup = (name: string) => {
     onChange({ group_name: name === original ? undefined : name });
   };
@@ -142,6 +146,27 @@ export default function AlyraForwardFields({
           type="number"
           value={port || ""}
         />
+        {showPortHint && manual && port !== protocolPort && (
+          <p className="text-sm text-warning" role="alert">
+            {t(
+              "alyra.verificationPortMismatch",
+              "Service ID verification requires listener port {{port}}. Enter that port or turn off manual target port selection.",
+              { port: protocolPort }
+            )}
+          </p>
+        )}
+        {showPortHint &&
+          !manual &&
+          selected &&
+          selected.target_port !== port && (
+            <p className="text-muted text-xs" role="status">
+              {t(
+                "alyra.verificationPortChange",
+                "Saving changes this forward’s target port from {{from}} to {{to}}. The entry port stays the same.",
+                { from: selected.target_port, to: protocolPort }
+              )}
+            </p>
+          )}
       </div>
       <fieldset className="col-span-full min-w-0 space-y-3 border-border border-t pt-3">
         <legend className="pr-2 font-medium text-muted text-xs">
@@ -181,7 +206,7 @@ export default function AlyraForwardFields({
         </div>
         <AlyraVerification
           changed={value.verify_svc_id !== undefined}
-          checked={value.verify_svc_id ?? verifyDefault}
+          checked={verify}
           disabled={disabled || loading}
           forward={selected}
           hasListener={protocolPort > 0}

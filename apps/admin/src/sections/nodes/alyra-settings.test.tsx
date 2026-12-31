@@ -521,6 +521,26 @@ describe("per-node forwarding settings", () => {
     });
   });
 
+  it("distinguishes a manual port mismatch from a verified listener move", () => {
+    state.forwards[0]!.proxy_protocol_supported = true;
+    const { rerender } = render(
+      <Settings bound port={443} saved={{ verify_svc_id: true }} />
+    );
+    expect(screen.queryByText(/requires listener port/)).toBeNull();
+    rerender(<Settings bound port={8443} saved={{ verify_svc_id: true }} />);
+    expect(screen.getByText(/requires listener port 8443/)).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Set target port manually" })
+    );
+    expect(screen.queryByText(/requires listener port/)).toBeNull();
+    expect(screen.getByText(/target port from 443 to 8443/)).toBeTruthy();
+    expect(screen.getByLabelText<HTMLInputElement>("Target port").value).toBe(
+      "8443"
+    );
+    expect(verificationSwitch().checked).toBe(true);
+    expect(mocks.sync).not.toHaveBeenCalled();
+  });
+
   it("prevents enabling verification without a listener or confirmed support but permits ordinary binding", () => {
     const { rerender } = render(<Settings bound />);
     expect(verificationSwitch().disabled).toBe(true);

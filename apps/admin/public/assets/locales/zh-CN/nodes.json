@@ -37,6 +37,8 @@
     "verificationChange": "两端应用配置期间，此线路可能暂停。若一分钟后仍未生效，请重新打开此节点并重试同步。",
     "verificationHint": "切换时同步开关此转发的 PROXY v2 和服务 ID 发送。共享监听时，不带 ID 的流量只能使用已关闭校验的节点。",
     "verificationListener": "校验需要有可用协议监听的落地节点。前置节点仍可普通绑定。",
+    "verificationPortMismatch": "校验服务 ID 时，目标端口必须与所选监听端口 {{port}} 一致。请填写该端口，或关闭「手动指定目标端口」。",
+    "verificationPortChange": "保存后，此转发的目标端口将从 {{from}} 改为 {{to}}，入口端口不变。",
     "verificationUnsupported": "当前链路不支持 PROXY v2 或尚未确认支持。请升级 Alyra 并检查整条链路后再开启校验。",
     "verificationPending": "校验设置等待生效。请在 ppnode 和 Alyra 确认配置后重试同步此节点。",
     "verificationDrift": "Alyra 的发送设置与此节点不一致。同步会根据已保存的校验设置，一并开启或关闭 PROXY v2 和服务 ID 发送。",

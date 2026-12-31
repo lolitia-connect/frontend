@@ -37,6 +37,8 @@
     "verificationChange": "This route may pause while both ends apply the change. If still pending after one minute, reopen the node and retry sync.",
     "verificationHint": "Changing this switch sets both PROXY v2 and service ID sending on this forward. On a shared listener, traffic without an ID can only use nodes with verification off.",
     "verificationListener": "Verification requires a landing node with an active protocol listener. Front nodes can still bind without verification.",
+    "verificationPortMismatch": "Service ID verification requires listener port {{port}}. Enter that port or turn off manual target port selection.",
+    "verificationPortChange": "Saving changes this forward’s target port from {{from}} to {{to}}. The entry port stays the same.",
     "verificationUnsupported": "PROXY v2 support is missing or unknown. Upgrade Alyra and check the full route before enabling verification.",
     "verificationPending": "Verification change pending. Once ppnode and Alyra confirm the configuration, retry sync for this node.",
     "verificationDrift": "Alyra’s sender settings differ from this node. Sync to set both PROXY v2 and service ID sending to the saved verification setting.",

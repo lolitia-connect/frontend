@@ -101,6 +101,9 @@ export default function ForwardPicker({
             binding?.forward_id === selected.id && binding.target_port_manual
           }
           onChange={(changes) => onChange({ ...value, ...changes })}
+          pending={
+            binding?.forward_id === selected.id && binding.svc_id_pending
+          }
           protocolPort={protocolPort}
           selected={selected}
           value={value}

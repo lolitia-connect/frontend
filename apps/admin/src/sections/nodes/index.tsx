@@ -16,6 +16,7 @@ import {
   sortSortableItems,
 } from "@workspace/ui/composed/pro-table/sort-utils";
 import { useQuery } from "@workspace/ui/hooks/query";
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile";
 import {
   getGroupConfig,
   getNodeGroupList,
@@ -32,6 +33,7 @@ import {
 import { ArrowDownAZ } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ListSummary } from "@/components/list-summary";
 import { useNode } from "@/stores/node";
 import { useServer } from "@/stores/server";
 import AlyraConnectionSheet from "./alyra-connection-sheet";
@@ -39,6 +41,7 @@ import NodeForm, { type NodeFormValues } from "./node-form";
 
 export default function Nodes() {
   const { t } = useTranslation("nodes");
+  const isMobile = useIsMobile();
   const ref = useRef<ProTableActions>(null);
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState<API.Node | null>(null);
@@ -218,11 +221,15 @@ export default function Nodes() {
       baseColumns.push({
         id: "node_group_ids",
         header: t("nodeGroups", "Node Groups"),
-        cell: ({ row }: { row: any }) => {
-          const groupIds = (row.original.node_group_ids as string[]) || [];
-
-          // Public node indicator (when node_group_ids is empty)
-          if (groupIds.length === 0) {
+        cell: ({ row }: { row: { original: API.Node } }) => {
+          const groups = (row.original.node_group_ids ?? []).map((id) => ({
+            id,
+            name:
+              nodeGroupsData?.find((group) => String(group.id) === String(id))
+                ?.name || String(id),
+          }));
+          const [first] = groups;
+          if (!first) {
             return (
               <div className="flex items-center gap-2">
                 <Badge className="text-xs" variant="secondary">
@@ -231,20 +238,33 @@ export default function Nodes() {
               </div>
             );
           }
+          if (groups.length === 1) {
+            return <Badge variant="secondary">{first.name}</Badge>;
+          }
 
           return (
-            <div className="flex flex-wrap gap-1">
-              {groupIds.map((groupId) => {
-                const group = nodeGroupsData?.find(
-                  (g) => String(g.id) === String(groupId)
-                );
-                return (
-                  <Badge key={groupId} variant="secondary">
-                    {group?.name || String(groupId)}
-                  </Badge>
-                );
-              })}
-            </div>
+            <ListSummary
+              compact={isMobile}
+              label={t(
+                "nodeGroupsForNode",
+                "Node groups for {{node}} ({{total}})",
+                {
+                  node: row.original.name,
+                  total: groups.length,
+                }
+              )}
+              preview={
+                <Badge variant="secondary">
+                  <span className="max-w-28 truncate sm:max-w-48">
+                    {first.name}
+                  </span>
+                </Badge>
+              }
+            >
+              {groups.map(({ id, name }) => (
+                <li key={id}>{name}</li>
+              ))}
+            </ListSummary>
           );
         },
       });
@@ -253,6 +273,7 @@ export default function Nodes() {
     return baseColumns;
   }, [
     isGroupEnabled,
+    isMobile,
     nodeGroupsData,
     t,
     getServerName,

@@ -111,6 +111,7 @@
   "name": "名称",
   "nodeGroup": "节点分组",
   "nodeGroups": "节点分组",
+  "nodeGroupsForNode": "{{node}} 的节点分组（共 {{total}} 个）",
   "nodeGroup_description": "将此节点分配到多个分组以控制用户访问。",
   "node_type": "节点类型",
   "node_type_front": "前置节点",

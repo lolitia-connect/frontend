@@ -834,6 +834,59 @@ test("node tags stay on one line within the scrollable table", async ({
   }
 });
 
+test("node groups show one badge and reveal the full list on hover or tap", async ({
+  page,
+  baseURL,
+}) => {
+  await mockLayoutApi(page);
+  await signInFixture(page, baseURL!);
+  const groups = [
+    { id: "21", name: "Overflow group" },
+    { id: "22", name: "Primary group" },
+  ];
+  const nodes = [
+    { id: "1", name: "Grouped node", node_group_ids: ["22", "21", "99"] },
+    { id: "2", name: "Single-group node", node_group_ids: ["22"] },
+    { id: "3", name: "Ungrouped node", node_group_ids: [] },
+  ];
+  await page.route("**/v1/admin/group/node/list?*", (route) =>
+    route.fulfill({ json: { code: 200, data: { list: groups, total: 2 } } })
+  );
+  await page.route("**/v1/admin/server/node/list?*", (route) =>
+    route.fulfill({ json: { code: 200, data: { list: nodes, total: 3 } } })
+  );
+  await page.goto("/dashboard/nodes");
+  const grid = page.getByRole("grid");
+  const label = "Node groups for Grouped node (3)";
+  const summary = grid.getByRole("button", { name: label });
+  const chips = '[data-slot="chip"]';
+  await expect(summary.locator(chips)).toHaveText(["Primary group", "+2"]);
+  await expect(grid).not.toContainText("Overflow group");
+  await expect(
+    grid
+      .getByRole("row")
+      .filter({ hasText: "Single-group node" })
+      .getByRole("gridcell", { name: "Primary group", exact: true })
+  ).toBeVisible();
+  await expect(
+    grid.getByRole("gridcell", { name: "Public", exact: true })
+  ).toBeVisible();
+
+  const names = ["Primary group", "Overflow group", "99"];
+  const more = summary.getByText("+2", { exact: true });
+  await grid.getByRole("columnheader", { name: "Node Groups" }).hover();
+  await more.hover();
+  await expect(page.getByRole("tooltip").getByRole("listitem")).toHaveText(
+    names
+  );
+  await page.setViewportSize({ width: 375, height: 812 });
+  await more.click();
+  const dialog = page.getByRole("dialog", { name: label });
+  await expect(dialog.getByRole("listitem")).toHaveText(names);
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await expectNoPageOverflow(page);
+});
+
 test("order table preserves its status update payload and narrow-screen controls", async ({
   page,
   baseURL,

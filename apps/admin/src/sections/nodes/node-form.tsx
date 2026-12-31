@@ -114,7 +114,7 @@ export const buildSchema = (t: TFunction, savedVerification = false) =>
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: t(
-              "alyra.verificationListener",
+              "nodes:alyra.verificationListener",
               "Verification requires a landing node with an active protocol listener. Front nodes can still bind without verification."
             ),
             path: ["node_type"],

@@ -305,7 +305,7 @@ export function initializeI18n(i18nConfig?: InitOptions) {
 }
 
 /** Keep server renders isolated while retaining one browser instance for navigation. */
-export function createI18nInstance(config: InitOptions) {
+export function createI18nInstance(config: InitOptions): typeof i18n {
   if (typeof window !== "undefined") return initializeI18n(config);
 
   const instance = i18n.createInstance();

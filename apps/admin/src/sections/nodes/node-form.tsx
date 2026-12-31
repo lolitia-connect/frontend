@@ -52,7 +52,7 @@ export type ProtocolName =
   | "socks"
   | "mieru";
 
-export const buildSchema = (t: TFunction) =>
+export const buildSchema = (t: TFunction, savedVerification = false) =>
   z
     .object({
       name: z
@@ -102,6 +102,24 @@ export const buildSchema = (t: TFunction) =>
           });
       }
       if (values.node_type === "front") {
+        const change = values.alyra_binding;
+        const needsListener = values.alyra
+          ? ("create" in values.alyra ? values.alyra.create : values.alyra)
+              .verify_svc_id
+          : change?.action === "create"
+            ? change.create.verify_svc_id
+            : change?.action !== "unbind" &&
+              (change?.verify_svc_id ?? savedVerification);
+        if (needsListener) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t(
+              "alyra.verificationListener",
+              "Verification requires a landing node with an active protocol listener. Front nodes can still bind without verification."
+            ),
+            path: ["node_type"],
+          });
+        }
         return;
       }
 
@@ -154,7 +172,6 @@ export default function NodeForm(props: {
 }) {
   const { trigger, title, loading, initialValues, nodeID, onSubmit } = props;
   const { t } = useTranslation("nodes");
-  const Scheme = useMemo(() => buildSchema(t), [t]);
   const [open, setOpen] = useState(Boolean(nodeID));
   const formId = useId();
   const client = useQueryClient();
@@ -165,6 +182,11 @@ export default function NodeForm(props: {
     queryFn: async () => (await getAlyraBinding(nodeID!)).data.data,
     retry: false,
   });
+  const savedVerification = nodeEntry.data?.binding?.verify_svc_id;
+  const Scheme = useMemo(
+    () => buildSchema(t, savedVerification),
+    [t, savedVerification]
+  );
 
   const [autoFilledFields, setAutoFilledFields] = useState<Set<string>>(
     new Set()
@@ -366,17 +388,12 @@ export default function NodeForm(props: {
         : values;
 
     const result = await onSubmit(normalizedValues);
+    // An interrupted rebind or unlink can leave a pending policy on the server.
+    if (nodeID && (result || values.alyra_binding))
+      await client.invalidateQueries({ queryKey: bindingKey(nodeID) });
+    if (values.alyra || values.alyra_binding || nodeEntry.data?.binding)
+      await client.invalidateQueries({ queryKey: alyraStateKey });
     if (result) {
-      if (nodeID)
-        await client.invalidateQueries({
-          queryKey: bindingKey(nodeID),
-          refetchType: "none",
-        });
-      if (values.alyra || values.alyra_binding || nodeEntry.data?.binding)
-        await client.invalidateQueries({
-          queryKey: alyraStateKey,
-          refetchType: "none",
-        });
       props.onClose?.();
       setOpen(false);
       setAutoFilledFields(new Set());

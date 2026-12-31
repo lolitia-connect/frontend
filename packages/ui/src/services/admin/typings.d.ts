@@ -1922,12 +1922,7 @@ declare namespace API {
   };
 
   type UpdateNodeRequest = {
-    alyra_binding?: import("./alyra").AlyraForwardChanges & {
-      action: "bind" | "unbind" | "sync" | "create";
-      create?: import("./alyra").CreateAlyraForward;
-      forward_id?: string;
-      session_id?: string;
-    };
+    alyra_binding?: import("./alyra").AlyraBindingUpdate;
     id: string;
     name: string;
     tags?: string[];

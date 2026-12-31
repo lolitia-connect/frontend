@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import AlyraForwardFields from "./alyra-forward-fields";
 
 export default function AlyraCreateFields({
+  disabled,
   value,
   state,
   loading = false,
@@ -17,6 +18,7 @@ export default function AlyraCreateFields({
   targetPort,
   onChange,
 }: {
+  disabled?: boolean;
   value: CreateAlyraForward;
   state?: AlyraState;
   loading?: boolean;
@@ -29,7 +31,8 @@ export default function AlyraCreateFields({
 
   useEffect(() => {
     const host = value.target_host || targetHost;
-    const port = value.target_port_manual ? value.target_port : targetPort;
+    const port =
+      value.target_port_manual || !targetPort ? value.target_port : targetPort;
     if (host !== value.target_host || port !== value.target_port) {
       onChange({ target_host: host, target_port: port });
     }
@@ -104,6 +107,7 @@ export default function AlyraCreateFields({
         />
       </div>
       <AlyraForwardFields
+        disabled={disabled}
         forwards={state?.forwards ?? []}
         loading={loading}
         onChange={onChange}

@@ -18,9 +18,13 @@ export interface AlyraForward {
   entry_group_id?: string;
   group_name?: string;
   id: string;
+  include_svc_id?: boolean;
   name: string;
   paused: boolean;
   protocol: string;
+  proxy_protocol_ready?: boolean;
+  proxy_protocol_supported?: boolean;
+  proxy_protocol_v2?: boolean;
   sessions: AlyraSession[];
   target_host: string;
   target_port: number;
@@ -32,7 +36,9 @@ export interface AlyraBinding {
   forward_id: string;
   node_id: string;
   session_id: string;
+  svc_id_pending?: boolean;
   target_port_manual: boolean;
+  verify_svc_id?: boolean;
 }
 export interface AlyraNodeEntry {
   address: string;
@@ -62,17 +68,32 @@ export interface CreateAlyraForward {
   target_host: string;
   target_port: number;
   target_port_manual?: boolean;
+  verify_svc_id?: boolean;
 }
 export interface AlyraForwardChanges {
   group_name?: string;
   target_port?: number;
   target_port_manual?: boolean;
+  verify_svc_id?: boolean;
 }
 export interface AlyraNodeOptions extends AlyraForwardChanges {
   create?: CreateAlyraForward;
   forward_id?: string;
   session_id?: string;
 }
+export type AlyraBindingUpdate =
+  | (AlyraForwardChanges & {
+      action: "bind";
+      forward_id: string;
+      session_id: string;
+    })
+  | (AlyraForwardChanges & {
+      action: "sync";
+      forward_id?: string;
+      session_id?: string;
+    })
+  | { action: "create"; create: CreateAlyraForward }
+  | { action: "unbind" };
 export interface AlyraSyncResponse {
   errors: { node_id: string; message: string }[];
   updated: number;
@@ -106,10 +127,11 @@ export function bindAlyra(data: {
   node_id: string;
   forward_id: string;
   session_id: string;
+  verify_svc_id?: boolean;
 }) {
   return request<API.Response>(
     `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/alyra/binding`,
-    { method: "PUT", data }
+    { method: "PUT", data, showValidationMessage: true, skipErrorHandler: true }
   );
 }
 export function unbindAlyra(data: { node_id: string }) {
@@ -124,9 +146,18 @@ export function deleteAlyraForward(data: { forward_id: string }) {
     { method: "DELETE", data }
   );
 }
-export function syncAlyra(data: { node_id?: string } = {}) {
+export function syncAlyra(
+  data:
+    | { node_id?: string; verify_svc_id?: never }
+    | { node_id: string; verify_svc_id?: boolean } = {}
+) {
   return request<API.Response & { data?: AlyraSyncResponse }>(
     `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/alyra/sync`,
-    { method: "POST", data }
+    {
+      method: "POST",
+      data,
+      showValidationMessage: true,
+      skipErrorHandler: true,
+    }
   );
 }

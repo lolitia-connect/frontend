@@ -4,9 +4,14 @@ import { getCookie } from "@workspace/ui/lib/cookies";
 import { isBrowser } from "@workspace/ui/utils/index";
 import axios, { type InternalAxiosRequestConfig } from "axios";
 
+type ErrorConfig = Pick<
+  InternalAxiosRequestConfig,
+  "skipErrorHandler" | "showValidationMessage"
+>;
+
 function handleError(response: {
   data?: { code?: number; msg?: string; message?: string };
-  config?: { skipErrorHandler?: boolean };
+  config?: ErrorConfig;
   message?: string;
 }): string | undefined {
   const code = response.data?.code;
@@ -347,6 +352,7 @@ function handleError(response: {
   };
 
   const message =
+    (code === 400 && response.config?.showValidationMessage && serverMessage) ||
     (code ? ERROR_MESSAGES[code] : undefined) ||
     serverMessage ||
     t(
@@ -384,10 +390,7 @@ request.interceptors.response.use(
     if (code !== 200 && code !== 0) {
       const message = handleError({
         data: response.data,
-        config: {
-          skipErrorHandler: (response.config as { skipErrorHandler?: boolean })
-            .skipErrorHandler,
-        },
+        config: response.config,
         message: response.statusText,
       });
       throw Object.assign(new Error(message ?? "Request failed"), {
@@ -399,8 +402,8 @@ request.interceptors.response.use(
     return response;
   },
   (error: {
-    config?: { skipErrorHandler?: boolean };
-    response?: { data?: unknown; config?: { skipErrorHandler?: boolean } };
+    config?: ErrorConfig;
+    response?: { data?: unknown; config?: ErrorConfig };
     message?: string;
   }) => {
     handleError({

@@ -8,6 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import type {
+  AlyraBinding,
   AlyraNodeOptions,
   AlyraState,
 } from "@workspace/ui/services/admin/alyra";
@@ -250,7 +251,50 @@ describe("Alyra connection sheet", () => {
   });
 });
 
+function verificationSwitch() {
+  return screen.getByRole<HTMLInputElement>("switch", {
+    name: "Verify Alyra service ID",
+  });
+}
+
 describe("unbound Alyra forwards", () => {
+  it("scopes direct verification to the selected landing node and preserves explicit off", async () => {
+    state.forwards[0]!.proxy_protocol_supported = true;
+    mocks.nodeStore.nodes = [
+      {
+        id: "1",
+        name: "Landing",
+        server_id: "1",
+        protocol: "vless",
+        protocol_id: "10",
+      } as API.Node,
+      { id: "2", name: "Front", node_type: "front" } as API.Node,
+    ];
+    render(
+      <AlyraUnboundForwards loading={false} refresh={vi.fn()} state={state} />
+    );
+    const select = screen.getByRole("combobox", {
+      name: "Choose a node to bind",
+    });
+    const toggle = verificationSwitch();
+    fireEvent.click(toggle);
+    expect(toggle.checked).toBe(true);
+    fireEvent.change(select, { target: { value: "2" } });
+    expect(toggle.checked).toBe(false);
+    expect(toggle.disabled).toBe(true);
+    fireEvent.change(select, { target: { value: "1" } });
+    fireEvent.click(toggle);
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: "Bind node" }));
+    await waitFor(() =>
+      expect(mocks.bind).toHaveBeenCalledWith({
+        node_id: "1",
+        forward_id: "l4s-1",
+        session_id: "session-1",
+        verify_svc_id: false,
+      })
+    );
+  });
   it("binds a forward to the selected node and active entry", async () => {
     render(
       <AlyraUnboundForwards
@@ -302,11 +346,20 @@ describe("unbound Alyra forwards", () => {
   });
 });
 
-function CreateForward({ port }: { port: number }) {
+function CreateForward({
+  port,
+  capture,
+}: {
+  port: number;
+  capture?: (value?: AlyraNodeOptions) => void;
+}) {
   const [value, setValue] = useState<AlyraNodeOptions>();
   return (
     <AlyraFields
-      onChange={setValue}
+      onChange={(next) => {
+        setValue(next);
+        capture?.(next);
+      }}
       targetHost="target.example.test"
       targetPort={port}
       value={value}
@@ -331,6 +384,32 @@ it("suggests existing team groups when creating a forward with a team API key", 
   await screen.findByRole("option", { name: "上海电信" });
   fireEvent.keyDown(group, { key: "Enter" });
   expect(group.value).toBe("上海电信");
+});
+
+it("nests verification for a new forward and resets it when choosing an existing one", () => {
+  const capture = vi.fn();
+  state.forwards[0]!.proxy_protocol_supported = true;
+  render(<CreateForward capture={capture} port={443} />);
+  fireEvent.click(screen.getByRole("switch"));
+  expect(verificationSwitch().checked).toBe(false);
+  fireEvent.click(verificationSwitch());
+  expect(capture).toHaveBeenLastCalledWith({
+    create: expect.objectContaining({ verify_svc_id: true }),
+  });
+  fireEvent.change(screen.getByRole("combobox", { name: "Alyra forwarding" }), {
+    target: { value: "existing" },
+  });
+  fireEvent.change(
+    screen.getByRole("combobox", { name: "Choose an available forward" }),
+    { target: { value: "l4s-1" } }
+  );
+  expect(verificationSwitch().checked).toBe(false);
+  fireEvent.click(verificationSwitch());
+  expect(capture).toHaveBeenLastCalledWith({
+    forward_id: "l4s-1",
+    session_id: "session-1",
+    verify_svc_id: true,
+  });
 });
 
 it("tracks protocol ports until a manual override, and resets the override for a new forward", () => {
@@ -363,7 +442,17 @@ const binding = {
   session_id: "session-1",
   target_port_manual: true,
 };
-function Settings({ bound }: { bound: boolean }) {
+function Settings({
+  bound,
+  saved,
+  port = 8443,
+  capture,
+}: {
+  bound: boolean;
+  saved?: Partial<AlyraBinding>;
+  port?: number;
+  capture?: (draft: NodeFormValues["alyra_binding"]) => void;
+}) {
   const [value, setValue] = useState<NodeFormValues["alyra_binding"]>();
   return (
     <AlyraNodeSettings
@@ -371,13 +460,16 @@ function Settings({ bound }: { bound: boolean }) {
       entry={{
         address: "old.example.com",
         port: 443,
-        binding: bound ? binding : undefined,
+        binding: bound ? { ...binding, ...saved } : undefined,
       }}
       invalid={false}
       isError={false}
       nodeID="2"
-      onChange={setValue}
-      protocolPort={8443}
+      onChange={(draft) => {
+        setValue(draft);
+        capture?.(draft);
+      }}
+      protocolPort={port}
       value={value}
     />
   );
@@ -390,6 +482,114 @@ function forwardingSwitch() {
 }
 
 describe("per-node forwarding settings", () => {
+  it("stages bind, sync and create actions without sending local sender flags", () => {
+    const capture = vi.fn();
+    state.forwards[0]!.proxy_protocol_supported = true;
+    render(<Settings bound={false} capture={capture} />);
+    fireEvent.click(forwardingSwitch());
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Choose an available forward" }),
+      { target: { value: "l4s-1" } }
+    );
+    fireEvent.click(verificationSwitch());
+    expect(capture).toHaveBeenLastCalledWith({
+      action: "bind",
+      forward_id: "l4s-1",
+      session_id: "session-1",
+      verify_svc_id: true,
+    });
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Alyra forwarding" }),
+      { target: { value: "create" } }
+    );
+    fireEvent.click(verificationSwitch());
+    expect(capture).toHaveBeenLastCalledWith({
+      action: "create",
+      create: expect.objectContaining({ verify_svc_id: true }),
+    });
+    cleanup();
+    render(
+      <Settings bound capture={capture} saved={{ verify_svc_id: true }} />
+    );
+    expect(verificationSwitch().checked).toBe(true);
+    fireEvent.click(verificationSwitch());
+    expect(capture).toHaveBeenLastCalledWith({
+      action: "sync",
+      forward_id: "l4s-1",
+      session_id: "session-1",
+      verify_svc_id: false,
+    });
+  });
+
+  it("prevents enabling verification without a listener or confirmed support but permits ordinary binding", () => {
+    const { rerender } = render(<Settings bound />);
+    expect(verificationSwitch().disabled).toBe(true);
+    expect(screen.getByText(/support is missing or unknown/)).toBeTruthy();
+    state.forwards[0]!.proxy_protocol_supported = true;
+    rerender(<Settings bound port={0} />);
+    expect(verificationSwitch().disabled).toBe(true);
+    expect(screen.getByText(/requires a landing node/)).toBeTruthy();
+    expect(forwardingSwitch().checked).toBe(true);
+    expect(
+      screen.getByLabelText<HTMLInputElement>("Target port").disabled
+    ).toBe(false);
+  });
+
+  it("reports sender drift without inferring verification or writing on unrelated edits", async () => {
+    const capture = vi.fn();
+    Object.assign(state.forwards[0]!, {
+      proxy_protocol_supported: true,
+      proxy_protocol_v2: true,
+      include_svc_id: false,
+      proxy_protocol_ready: false,
+    });
+    const { unmount } = render(<Settings bound capture={capture} />);
+    expect(verificationSwitch().checked).toBe(false);
+    expect(screen.getByText(/PROXY v2 without service ID/)).toBeTruthy();
+    expect(screen.getByText(/has not confirmed/)).toBeTruthy();
+    expect(screen.getByText(/sender settings differ/)).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Set target port manually" })
+    );
+    expect(capture.mock.lastCall?.[0]).not.toHaveProperty("verify_svc_id");
+    expect(mocks.sync).not.toHaveBeenCalled();
+    unmount();
+    mocks.sync.mockResolvedValueOnce({
+      data: { data: { updated: 1, errors: [] } },
+    });
+    render(<Settings bound />);
+    fireEvent.click(screen.getByRole("button", { name: "Sync this node" }));
+    await waitFor(() =>
+      expect(mocks.sync).toHaveBeenCalledWith({
+        node_id: "2",
+        verify_svc_id: false,
+      })
+    );
+  });
+
+  it("retries only the pending node and surfaces per-node sync errors", async () => {
+    mocks.sync.mockResolvedValueOnce({
+      data: {
+        data: {
+          updated: 0,
+          errors: [{ node_id: "2", message: "Waiting for ppnode" }],
+        },
+      },
+    });
+    render(
+      <Settings bound saved={{ verify_svc_id: true, svc_id_pending: true }} />
+    );
+    expect(screen.getByText(/Verification change pending/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Sync this node" }));
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Waiting for ppnode"
+    );
+    expect(mocks.sync).toHaveBeenCalledWith({ node_id: "2" });
+    expect(mocks.invalidate).toHaveBeenCalledWith({
+      queryKey: ["alyra", "binding", "2"],
+    });
+    expect(verificationSwitch().checked).toBe(true);
+  });
   it("hides the Alyra section until the connection is configured", () => {
     mocks.useQuery.mockImplementation(({ queryKey }) => ({
       data:

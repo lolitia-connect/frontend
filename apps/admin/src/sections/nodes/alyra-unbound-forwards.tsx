@@ -13,9 +13,10 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNodeStore } from "@/stores/node";
-import { activeSessions, alyraStateKey } from "./alyra-queries";
+import { activeSessions, alyraStateKey, bindingKey } from "./alyra-queries";
+import AlyraVerification from "./alyra-verification";
 
-type Draft = { nodeID: string; sessionID: string };
+type Draft = { nodeID: string; sessionID: string; verify_svc_id?: boolean };
 
 function sessionsFor(forward: AlyraForward) {
   return activeSessions(forward).filter(
@@ -84,6 +85,12 @@ export default function AlyraUnboundForwards({
         forward_id: forward.id,
         node_id: draft.nodeID,
         session_id: draft.sessionID,
+        ...(draft.verify_svc_id !== undefined && {
+          verify_svc_id: draft.verify_svc_id,
+        }),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: bindingKey(draft.nodeID),
       });
       toast.success(
         t("alyra.bindForwardSuccess", "Alyra forward bound to node")
@@ -145,6 +152,16 @@ export default function AlyraUnboundForwards({
               nodeID: String(availableNodes[0]?.id ?? ""),
               sessionID: sessions[0]?.id ?? "",
             };
+            const node = availableNodes.find(
+              (item) => String(item.id) === draft.nodeID
+            );
+            const hasListener = Boolean(
+              node &&
+                node.node_type !== "front" &&
+                node.server_id &&
+                node.protocol &&
+                node.protocol_id
+            );
             const bindBusy = busy === `bind:${forward.id}`;
             const deleteBusy = busy === `delete:${forward.id}`;
             return (
@@ -168,7 +185,7 @@ export default function AlyraUnboundForwards({
                     onChange={(nodeID) =>
                       setDrafts((current) => ({
                         ...current,
-                        [forward.id]: { ...draft, nodeID },
+                        [forward.id]: { sessionID: draft.sessionID, nodeID },
                       }))
                     }
                     options={availableNodes.map((node) => ({
@@ -206,8 +223,12 @@ export default function AlyraUnboundForwards({
                     disabled={
                       bindBusy ||
                       deleteBusy ||
-                      !draft.nodeID ||
-                      !draft.sessionID
+                      !node ||
+                      !sessions.some(
+                        (session) => session.id === draft.sessionID
+                      ) ||
+                      (draft.verify_svc_id &&
+                        !(hasListener && forward.proxy_protocol_supported))
                     }
                     loading={bindBusy}
                     onClick={() => handleBind(forward, draft)}
@@ -238,6 +259,21 @@ export default function AlyraUnboundForwards({
                     }
                   />
                 </div>
+                {node && sessions.length > 0 && (
+                  <AlyraVerification
+                    changed={draft.verify_svc_id !== undefined}
+                    checked={draft.verify_svc_id ?? false}
+                    disabled={loading || bindBusy || deleteBusy}
+                    forward={forward}
+                    hasListener={hasListener}
+                    onChange={(verify_svc_id) =>
+                      setDrafts((current) => ({
+                        ...current,
+                        [forward.id]: { ...draft, verify_svc_id },
+                      }))
+                    }
+                  />
+                )}
                 {!sessions.length && (
                   <p className="text-muted text-xs">
                     {t(

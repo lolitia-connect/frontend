@@ -169,16 +169,20 @@ export default function AlyraConnectionSheet() {
                     />
                   </div>
                 </div>
-                {(error || config.isError) && (
+                {(error ||
+                  config.isError ||
+                  state.isError ||
+                  state.data?.error) && (
                   <p className="text-danger text-sm" role="alert">
                     {error ||
+                      state.data?.error ||
                       t("alyra.failed", "The operation failed. Please retry.")}
                   </p>
                 )}
                 <AlyraUnboundForwards
                   loading={state.isFetching}
                   refresh={state.refetch}
-                  state={state.data}
+                  state={state.data?.error ? undefined : state.data}
                 />
               </form>
             </ScrollArea>

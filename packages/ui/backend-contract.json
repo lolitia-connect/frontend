@@ -123,6 +123,16 @@
     ],
     "AlyraBinding": [
       {
+        "name": "VerifySvcID",
+        "type": "bool",
+        "tag": "json:\"verify_svc_id\""
+      },
+      {
+        "name": "SvcIDPending",
+        "type": "bool",
+        "tag": "json:\"svc_id_pending,omitempty\""
+      },
+      {
         "name": "TargetPortManual",
         "type": "bool",
         "tag": "json:\"target_port_manual\""
@@ -149,6 +159,11 @@
       }
     ],
     "AlyraBindingUpdate": [
+      {
+        "name": "VerifySvcID",
+        "type": "*bool",
+        "tag": "json:\"verify_svc_id,omitempty\""
+      },
       {
         "name": "Action",
         "type": "string",
@@ -303,6 +318,26 @@
         "tag": "json:\"paused\""
       },
       {
+        "name": "ProxyProtocolV2",
+        "type": "bool",
+        "tag": "json:\"proxy_protocol_v2\""
+      },
+      {
+        "name": "IncludeSvcID",
+        "type": "bool",
+        "tag": "json:\"include_svc_id\""
+      },
+      {
+        "name": "ProxyProtocolReady",
+        "type": "bool",
+        "tag": "json:\"proxy_protocol_ready\""
+      },
+      {
+        "name": "ProxyProtocolSupported",
+        "type": "bool",
+        "tag": "json:\"proxy_protocol_supported\""
+      },
+      {
         "name": "Sessions",
         "type": "[]AlyraSession",
         "tag": "json:\"sessions\""
@@ -326,6 +361,11 @@
       }
     ],
     "AlyraNodeOptions": [
+      {
+        "name": "VerifySvcID",
+        "type": "*bool",
+        "tag": "json:\"verify_svc_id,omitempty\""
+      },
       {
         "name": "TargetPortManual",
         "type": "bool",
@@ -987,6 +1027,11 @@
     ],
     "BindAlyraRequest": [
       {
+        "name": "VerifySvcID",
+        "type": "*bool",
+        "tag": "json:\"verify_svc_id,omitempty\""
+      },
+      {
         "name": "NodeID",
         "type": "int64",
         "tag": "json:\"node_id,string\" validate:\"gt=0\""
@@ -1319,6 +1364,11 @@
       }
     ],
     "CreateAlyraForward": [
+      {
+        "name": "VerifySvcID",
+        "type": "*bool",
+        "tag": "json:\"verify_svc_id,omitempty\""
+      },
       {
         "name": "GroupName",
         "type": "string",
@@ -9580,6 +9630,11 @@
     ],
     "SyncAlyraRequest": [
       {
+        "name": "VerifySvcID",
+        "type": "*bool",
+        "tag": "json:\"verify_svc_id,omitempty\""
+      },
+      {
         "name": "NodeID",
         "type": "int64",
         "tag": "json:\"node_id,string,omitempty\" validate:\"gte=0\""
@@ -14479,6 +14534,6 @@
       "path": "/v2/server/:server_id"
     }
   ],
-  "backendCommit": "9ef81c080b9d45b45431e8afef97bde6e887b8af",
-  "backendDirty": false
+  "backendCommit": "8fbed68ee80f8a1fb5e4099900e6730ad9bfacf2",
+  "backendDirty": true
 }

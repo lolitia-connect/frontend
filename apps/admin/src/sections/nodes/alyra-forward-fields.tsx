@@ -9,6 +9,7 @@ import type {
 } from "@workspace/ui/services/admin/alyra";
 import { useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import AlyraVerification from "./alyra-verification";
 
 export default function AlyraForwardFields({
   disabled,
@@ -19,6 +20,7 @@ export default function AlyraForwardFields({
   protocolPort,
   selected,
   value,
+  verifyDefault = false,
 }: {
   disabled?: boolean;
   forwards: AlyraForward[];
@@ -28,6 +30,7 @@ export default function AlyraForwardFields({
   protocolPort: number;
   selected?: AlyraForward;
   value: AlyraForwardChanges;
+  verifyDefault?: boolean;
 }) {
   const { t } = useTranslation("nodes");
   const id = useId();
@@ -140,7 +143,7 @@ export default function AlyraForwardFields({
           value={port || ""}
         />
       </div>
-      <fieldset className="col-span-full min-w-0 border-border border-t pt-3">
+      <fieldset className="col-span-full min-w-0 space-y-3 border-border border-t pt-3">
         <legend className="pr-2 font-medium text-muted text-xs">
           {t("alyra.advancedSettings", "Advanced settings")}
         </legend>
@@ -176,6 +179,14 @@ export default function AlyraForwardFields({
             }
           />
         </div>
+        <AlyraVerification
+          changed={value.verify_svc_id !== undefined}
+          checked={value.verify_svc_id ?? verifyDefault}
+          disabled={disabled || loading}
+          forward={selected}
+          hasListener={protocolPort > 0}
+          onChange={(verify_svc_id) => onChange({ verify_svc_id })}
+        />
       </fieldset>
     </>
   );

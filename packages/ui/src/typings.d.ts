@@ -14,6 +14,7 @@ declare global {
 declare module "axios" {
   export interface AxiosRequestConfig<D = any> {
     requestType?: string;
+    showValidationMessage?: boolean;
     skipErrorHandler?: boolean;
   }
 }

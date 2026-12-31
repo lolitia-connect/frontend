@@ -52,6 +52,7 @@ bun run --cwd apps/payment-portal dev
 | `bun run build` | 构建全部应用 |
 | `bun run build:user` / `build:admin` / `build:payment-portal` | 只构建其中一个应用 |
 | `bun run lint` / `bun run check` | Biome 代码检查 |
+| `bun run --cwd packages/ui typecheck` | 检查共享 UI 库及其测试的 TypeScript 类型 |
 | `bun run test` | 各应用单元测试与共享测试 |
 | `bun run test:e2e` | 各应用 Playwright 端到端测试 |
 | `bun run test:contract` | 后端契约测试 |

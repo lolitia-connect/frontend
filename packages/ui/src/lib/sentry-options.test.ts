@@ -67,12 +67,13 @@ describe("Sentry session replay", () => {
   it("keeps only the validated Replay link on an error", async () => {
     const replayId = "9c75a8ec25aa48b4a97c4184ddec4662";
     const result = await beforeSend(
-      { tags: { replayId, private: "secret" } },
+      { type: undefined, tags: { replayId, private: "secret" } },
       {}
     );
     expect(result?.tags).toEqual({ replayId });
     expect(
-      (await beforeSend({ tags: { replayId: "secret" } }, {}))?.tags
+      (await beforeSend({ type: undefined, tags: { replayId: "secret" } }, {}))
+        ?.tags
     ).toBeUndefined();
   });
 
@@ -258,6 +259,7 @@ describe("Sentry telemetry redaction", () => {
     });
     const result = await beforeSend(
       {
+        type: undefined,
         platform: "node",
         contexts: {
           trace: {
@@ -282,7 +284,7 @@ describe("Sentry telemetry redaction", () => {
                 type: "auto.function.nextjs.on_request_error",
                 handled: false,
                 data: { token: "secret" },
-                description: "secret",
+                source: "secret",
               },
               stacktrace: {
                 frames: [
@@ -325,6 +327,7 @@ describe("Sentry telemetry redaction", () => {
     const replayId = "9c75a8ec25aa48b4a97c4184ddec4662";
     const result = await beforeSend(
       {
+        type: undefined,
         platform: "javascript",
         tags: { replayId },
         exception: {
@@ -362,6 +365,7 @@ describe("Sentry telemetry redaction", () => {
   ])("drops untrusted diagnostic fields including digest %s", async (digest) => {
     const result = await beforeSend(
       {
+        type: undefined,
         contexts: {
           nextjs: {
             router_kind: "secret",

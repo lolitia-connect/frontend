@@ -48,6 +48,77 @@ describe("node forwarding form validation", () => {
       }).success
     ).toBe(true);
   });
+  it.each([
+    true,
+    false,
+  ])("preserves explicit verify_svc_id=%s in node and binding payloads", (verify_svc_id) => {
+    const schema = buildSchema(t);
+    const existing = { forward_id: "f", session_id: "s", verify_svc_id };
+    const nested = { create: { ...create, verify_svc_id } };
+    for (const alyra of [existing, nested]) {
+      expect(schema.parse({ ...base, alyra }).alyra).toEqual(alyra);
+    }
+    for (const alyra_binding of [
+      { action: "create", ...nested },
+      { action: "bind", ...existing },
+      { action: "sync", ...existing },
+    ]) {
+      expect(schema.parse({ ...base, alyra_binding }).alyra_binding).toEqual(
+        alyra_binding
+      );
+    }
+    expect(
+      schema.safeParse({ ...base, alyra: { create, verify_svc_id } }).success
+    ).toBe(false);
+    expect(
+      schema.safeParse({
+        ...base,
+        alyra_binding: { action: "create", create, verify_svc_id },
+      }).success
+    ).toBe(false);
+    expect(
+      schema.safeParse({
+        ...base,
+        alyra: { ...existing, verify_svc_id: String(verify_svc_id) },
+      }).success
+    ).toBe(false);
+  });
+  it("rejects verification on front nodes, including retained policy, but allows switching it off", () => {
+    const front = {
+      ...base,
+      node_type: "front",
+      address: "old.example",
+      port: 2345,
+    };
+    const entry = { forward_id: "f", session_id: "s", verify_svc_id: true };
+    for (const draft of [
+      { alyra: entry },
+      { alyra: { create: { ...create, verify_svc_id: true } } },
+      {
+        alyra_binding: {
+          action: "create",
+          create: { ...create, verify_svc_id: true },
+        },
+      },
+      { alyra_binding: { action: "bind", ...entry } },
+      { alyra_binding: { action: "sync", ...entry } },
+    ]) {
+      expect(buildSchema(t).safeParse({ ...front, ...draft }).success).toBe(
+        false
+      );
+    }
+    const saved = buildSchema(t, true);
+    expect(saved.safeParse(front).success).toBe(false);
+    expect(
+      saved.safeParse({
+        ...front,
+        alyra_binding: { action: "sync", ...entry, verify_svc_id: false },
+      }).success
+    ).toBe(true);
+    expect(
+      saved.safeParse({ ...front, alyra_binding: { action: "unbind" } }).success
+    ).toBe(true);
+  });
   it("preserves explicit ungrouping and validates manual ports and UTF-8 group names", () => {
     const schema = buildSchema(t);
     const change = {

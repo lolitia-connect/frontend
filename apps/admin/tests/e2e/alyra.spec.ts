@@ -31,6 +31,9 @@ async function expectForwardLayout(
   await expect(
     advanced.getByRole("switch", { name: "Set target port manually" })
   ).toBeVisible();
+  await expect(
+    advanced.getByRole("switch", { name: "Verify Alyra service ID" })
+  ).toBeVisible();
   const [group, port, section, forwardingBox, refreshBox] = await Promise.all([
     dialog.getByRole("combobox", { name: "Forward group" }).boundingBox(),
     dialog.getByLabel("Target port", { exact: true }).boundingBox(),
@@ -62,6 +65,7 @@ async function mockAlyra(page: Page, baseURL: string) {
     forward_id: string;
     session_id: string;
     target_port_manual: boolean;
+    verify_svc_id: boolean;
   }[] = [];
   const extraWrites: { path: string; body: unknown }[] = [];
   const apiURL = "https://alyra.example.test";
@@ -102,6 +106,7 @@ async function mockAlyra(page: Page, baseURL: string) {
             session_id: change.session_id,
             api_url: apiURL,
             target_port_manual: bindings[0]?.target_port_manual ?? false,
+            verify_svc_id: bindings[0]?.verify_svc_id ?? false,
           };
         } else if (change?.action === "unbind") {
           bindings.length = 0;
@@ -109,6 +114,8 @@ async function mockAlyra(page: Page, baseURL: string) {
         if (bindings[0]) {
           bindings[0].target_port_manual =
             change?.target_port_manual ?? bindings[0].target_port_manual;
+          bindings[0].verify_svc_id =
+            change?.verify_svc_id ?? bindings[0].verify_svc_id;
           groupName = change?.group_name ?? groupName;
           targetPort = change?.target_port ?? targetPort;
           node.address = "entry.example.test";
@@ -142,6 +149,10 @@ async function mockAlyra(page: Page, baseURL: string) {
               target_host: "target.example.test",
               target_port: targetPort,
               group_name: groupName,
+              proxy_protocol_supported: true,
+              proxy_protocol_ready: true,
+              proxy_protocol_v2: bindings[0]?.verify_svc_id ?? false,
+              include_svc_id: bindings[0]?.verify_svc_id ?? false,
               enabled: true,
               paused: false,
               sessions: [
@@ -377,6 +388,11 @@ test("the node editor saves forwarding changes together with node fields and dis
   ).not.toBeChecked();
   await name.fill("Bound node");
   await pickForward();
+  const verify = dialog.getByRole("switch", {
+    name: "Verify Alyra service ID",
+  });
+  await expect(verify).not.toBeChecked();
+  await verify.press("Space");
   await save();
   expect(extraWrites[0]?.body).toMatchObject({
     id: "1",
@@ -385,10 +401,12 @@ test("the node editor saves forwarding changes together with node fields and dis
       action: "bind",
       forward_id: "l4s-1",
       session_id: "session-1",
+      verify_svc_id: true,
     },
   });
 
   await editNode("Bound node");
+  await expect(verify).toBeChecked();
   await expect(dialog.getByText("session-1", { exact: true })).toBeVisible();
   await expect(toggle).not.toBeChecked();
   await expect(group).toHaveValue("Games");
@@ -409,6 +427,7 @@ test("the node editor saves forwarding changes together with node fields and dis
   await toggle.press("Space");
   await expect(target).toBeEditable();
   await target.fill("7777");
+  await verify.press("Space");
   await save();
   expect(extraWrites[1]?.body).toMatchObject({
     id: "1",
@@ -419,10 +438,12 @@ test("the node editor saves forwarding changes together with node fields and dis
       group_name: "New group",
       target_port_manual: true,
       target_port: 7777,
+      verify_svc_id: false,
     },
   });
 
   await editNode("Bound node");
+  await expect(verify).not.toBeChecked();
   await expect(dialog.getByText("session-2", { exact: true })).toBeVisible();
   await expect(toggle).toBeChecked();
   await expect(target).toHaveValue("7777");
@@ -544,6 +565,9 @@ test("node creation sends forwarding allocation settings without a guessed entry
   await page.getByRole("option", { name: /Second listener/ }).click();
   await expect(targetPort).toHaveValue("8443");
   await expectForwardLayout(page, "Sync forwarding when creating this node");
+  await dialog
+    .getByRole("switch", { name: "Verify Alyra service ID" })
+    .press("Space");
   const fields = dialog.locator('[data-slot="form-item"]').filter({
     has: page.getByRole("switch", {
       name: "Sync forwarding when creating this node",
@@ -576,6 +600,7 @@ test("node creation sends forwarding allocation settings without a guessed entry
           protocol: "tcp_udp",
           target_port: 8443,
           requested_port: 0,
+          verify_svc_id: true,
         },
       },
     });

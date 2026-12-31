@@ -73,6 +73,7 @@ export async function createNode(
     `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/node/create`,
     {
       method: "POST",
+      showValidationMessage: Boolean(body.alyra),
       headers: {
         "Content-Type": "application/json",
       },
@@ -187,6 +188,7 @@ export async function updateNode(
     `${process.env.NEXT_PUBLIC_API_PREFIX || ""}/v1/admin/server/node/update`,
     {
       method: "POST",
+      showValidationMessage: Boolean(body.alyra_binding),
       headers: {
         "Content-Type": "application/json",
       },

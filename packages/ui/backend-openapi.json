@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Lolitia local backend",
-    "version": "9ef81c080b9d45b45431e8afef97bde6e887b8af"
+    "version": "8fbed68ee80f8a1fb5e4099900e6730ad9bfacf2"
   },
   "paths": {
     "/v1/admin/ads/": {
@@ -10952,6 +10952,8 @@
       "AlyraBinding": {
         "type": "object",
         "properties": {
+          "verify_svc_id": { "type": "boolean" },
+          "svc_id_pending": { "type": "boolean" },
           "target_port_manual": { "type": "boolean" },
           "node_id": { "type": "string" },
           "api_url": { "type": "string" },
@@ -10959,6 +10961,7 @@
           "session_id": { "type": "string" }
         },
         "required": [
+          "verify_svc_id",
           "target_port_manual",
           "node_id",
           "api_url",
@@ -10969,6 +10972,7 @@
       "AlyraBindingUpdate": {
         "type": "object",
         "properties": {
+          "verify_svc_id": { "type": "boolean", "nullable": true },
           "action": { "type": "string" },
           "create": {
             "$ref": "#/components/schemas/CreateAlyraForward",
@@ -11029,6 +11033,10 @@
           "target_port": { "type": "integer", "format": "int64" },
           "enabled": { "type": "boolean" },
           "paused": { "type": "boolean" },
+          "proxy_protocol_v2": { "type": "boolean" },
+          "include_svc_id": { "type": "boolean" },
+          "proxy_protocol_ready": { "type": "boolean" },
+          "proxy_protocol_supported": { "type": "boolean" },
           "sessions": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/AlyraSession" }
@@ -11044,6 +11052,10 @@
           "target_port",
           "enabled",
           "paused",
+          "proxy_protocol_v2",
+          "include_svc_id",
+          "proxy_protocol_ready",
+          "proxy_protocol_supported",
           "sessions"
         ]
       },
@@ -11062,6 +11074,7 @@
       "AlyraNodeOptions": {
         "type": "object",
         "properties": {
+          "verify_svc_id": { "type": "boolean", "nullable": true },
           "target_port_manual": { "type": "boolean" },
           "target_port": {
             "type": "integer",
@@ -11451,6 +11464,7 @@
       "BindAlyraRequest": {
         "type": "object",
         "properties": {
+          "verify_svc_id": { "type": "boolean", "nullable": true },
           "node_id": { "type": "string" },
           "forward_id": { "type": "string" },
           "session_id": { "type": "string" }
@@ -11649,6 +11663,7 @@
       "CreateAlyraForward": {
         "type": "object",
         "properties": {
+          "verify_svc_id": { "type": "boolean", "nullable": true },
           "group_name": { "type": "string" },
           "chain_id": { "type": "string" },
           "entry_group_id": { "type": "string" },
@@ -16479,7 +16494,10 @@
       },
       "SyncAlyraRequest": {
         "type": "object",
-        "properties": { "node_id": { "type": "string" } }
+        "properties": {
+          "verify_svc_id": { "type": "boolean", "nullable": true },
+          "node_id": { "type": "string" }
+        }
       },
       "TelegramConfig": {
         "type": "object",

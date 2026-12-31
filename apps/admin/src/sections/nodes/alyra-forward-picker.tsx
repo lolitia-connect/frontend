@@ -65,6 +65,8 @@ export default function ForwardPicker({
             onChange({
               forward_id: id,
               session_id: f ? activeSessions(f)[0]?.id || "" : "",
+              ...(binding?.verify_svc_id &&
+                id !== binding.forward_id && { verify_svc_id: true }),
             });
           }}
           options={available.map((f) => ({
@@ -102,6 +104,7 @@ export default function ForwardPicker({
           protocolPort={protocolPort}
           selected={selected}
           value={value}
+          verifyDefault={binding?.verify_svc_id}
         />
       )}
       {!loading && state && !state.error && !available.length && (

@@ -6,6 +6,7 @@ import type {
   ReplayEnvelope,
   Transport,
 } from "@sentry/core";
+import type { BrowserClientReplayOptions } from "@sentry/core/browser";
 
 const layoutAttributes = new Set([
   "class",
@@ -225,7 +226,7 @@ export function sentryBrowserOptions(
   options: Options,
   replayIntegration: ReplayFactory,
   makeTransport: (options: BaseTransportOptions) => Transport
-) {
+): Options & BrowserClientReplayOptions {
   if (!options.enabled) return options;
 
   return {

@@ -1,16 +1,19 @@
+import { Button } from "@workspace/ui/components/button";
 import { Label } from "@workspace/ui/components/label";
 import { Spinner } from "@workspace/ui/components/spinner";
 import { Combobox } from "@workspace/ui/composed/combobox";
-import type {
-  AlyraNodeEntry,
-  CreateAlyraForward,
+import { useQueryClient } from "@workspace/ui/hooks/query";
+import {
+  type AlyraNodeEntry,
+  type CreateAlyraForward,
+  syncAlyra,
 } from "@workspace/ui/services/admin/alyra";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import AlyraCreateFields from "./alyra-create-fields";
 import AlyraForwardHeader from "./alyra-forward-header";
 import ForwardPicker from "./alyra-forward-picker";
-import { activeSessions, useForwardOptions } from "./alyra-queries";
+import { activeSessions, bindingKey, useForwardOptions } from "./alyra-queries";
 import type { NodeFormValues } from "./node-form";
 
 type BindingDraft = NodeFormValues["alyra_binding"];
@@ -40,6 +43,9 @@ export default function AlyraNodeSettings({
 }) {
   const { t } = useTranslation("nodes");
   const id = useId();
+  const client = useQueryClient();
+  const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState("");
   const binding = entry?.binding;
   const enabled = Boolean(binding || value) && value?.action !== "unbind";
   const { config, state } = useForwardOptions(
@@ -54,8 +60,60 @@ export default function AlyraNodeSettings({
     forward &&
     activeSessions(forward).find((s) => s.id === binding?.session_id);
   const unavailable = binding && state.data && !session;
-  if (!(config.isError || config.data?.has_api_key)) {
+  const verify = binding?.verify_svc_id ?? false;
+  const drift =
+    forward &&
+    ((forward.proxy_protocol_v2 !== undefined &&
+      forward.proxy_protocol_v2 !== verify) ||
+      (forward.include_svc_id !== undefined &&
+        forward.include_svc_id !== verify));
+  if (!(binding || config.isError || config.data?.has_api_key)) {
     return null;
+  }
+
+  async function refresh() {
+    await Promise.allSettled([
+      client.invalidateQueries({ queryKey: bindingKey(nodeID) }),
+      state.refetch(),
+    ]);
+  }
+
+  const canSync = Boolean(
+    sameAPI &&
+      !disabled &&
+      !syncing &&
+      !state.isFetching &&
+      !state.data?.error &&
+      (binding?.svc_id_pending ||
+        (!value &&
+          (!verify || (protocolPort && forward?.proxy_protocol_supported))))
+  );
+
+  async function syncVerification() {
+    if (!(binding && canSync)) return;
+    setSyncError("");
+    setSyncing(true);
+    try {
+      const { data } = await syncAlyra({
+        node_id: nodeID,
+        ...(binding.svc_id_pending ? {} : { verify_svc_id: verify }),
+      });
+      const error = data.data?.errors?.[0]?.message;
+      if (error || !data.data?.updated) {
+        setSyncError(
+          error || t("alyra.failed", "The operation failed. Please retry.")
+        );
+      }
+    } catch (failure) {
+      setSyncError(
+        failure instanceof Error
+          ? failure.message
+          : t("alyra.failed", "The operation failed. Please retry.")
+      );
+    } finally {
+      await refresh();
+      setSyncing(false);
+    }
   }
 
   const choice =
@@ -88,7 +146,7 @@ export default function AlyraNodeSettings({
       {entry && !isError && (binding || config.data?.has_api_key) ? (
         <AlyraForwardHeader
           checked={enabled}
-          disabled={disabled}
+          disabled={disabled || syncing}
           label={t("alyra.enableForwarding", "Enable Alyra L4 forwarding")}
           labelID={`${id}-title`}
           onCheckedChange={(checked) => {
@@ -98,7 +156,14 @@ export default function AlyraNodeSettings({
               onChange(checked ? emptyBinding : undefined);
             }
           }}
-          onRefresh={config.data?.has_api_key ? state.refetch : undefined}
+          onRefresh={
+            config.data?.has_api_key
+              ? () => {
+                  setSyncError("");
+                  return refresh();
+                }
+              : undefined
+          }
           refreshing={state.isFetching}
         />
       ) : (
@@ -127,6 +192,12 @@ export default function AlyraNodeSettings({
             </dd>
             <dt>{t("alyra.session", "Session ID")}</dt>
             <dd>{binding.session_id}</dd>
+            <dt>{t("alyra.verification", "Service ID verification")}</dt>
+            <dd>
+              {verify
+                ? t("enabled_on", "Enabled")
+                : t("enabled_off", "Disabled")}
+            </dd>
             {session && (
               <>
                 <dt>{t("alyra.entry", "Forward entry")}</dt>
@@ -151,6 +222,36 @@ export default function AlyraNodeSettings({
       )}
       {entry && !isError && enabled && (
         <>
+          {binding && (binding.svc_id_pending || drift) && (
+            <div className="space-y-2 rounded-md border border-warning p-3">
+              <p className="text-sm text-warning" role="status">
+                {binding.svc_id_pending
+                  ? t(
+                      "alyra.verificationPending",
+                      "Verification change pending. Once ppnode and Alyra confirm the configuration, retry sync for this node."
+                    )
+                  : t(
+                      "alyra.verificationDrift",
+                      "Alyra’s sender settings differ from this node. Sync to set both PROXY v2 and service ID sending to the saved verification setting."
+                    )}
+              </p>
+              <Button
+                disabled={!canSync}
+                loading={syncing}
+                onClick={syncVerification}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {t("alyra.syncVerification", "Sync this node")}
+              </Button>
+            </div>
+          )}
+          {syncError && (
+            <p className="text-danger text-sm" role="alert">
+              {syncError}
+            </p>
+          )}
           {!binding && (
             <div className="space-y-1">
               <Label>{t("alyra.createMode", "Alyra forwarding")}</Label>
@@ -180,11 +281,12 @@ export default function AlyraNodeSettings({
           )}
           {!binding && create && !state.isError && !state.data?.error && (
             <AlyraCreateFields
+              disabled={disabled}
               loading={state.isFetching}
               onChange={setCreate}
               state={state.data}
               targetHost={targetHost || entry.address}
-              targetPort={protocolPort || entry.port}
+              targetPort={protocolPort}
               value={create}
             />
           )}
@@ -195,11 +297,11 @@ export default function AlyraNodeSettings({
             !state.data?.error && (
               <ForwardPicker
                 binding={sameAPI ? binding : undefined}
-                disabled={disabled}
+                disabled={disabled || syncing}
                 loading={state.isFetching}
                 nodeID={nodeID}
                 onChange={(next) => {
-                  if (disabled) return;
+                  if (disabled || syncing) return;
                   if (!next.forward_id) {
                     onChange(binding ? undefined : emptyBinding);
                     return;
@@ -209,6 +311,7 @@ export default function AlyraNodeSettings({
                     next.forward_id === binding?.forward_id &&
                     next.session_id === binding?.session_id;
                   const edited =
+                    next.verify_svc_id !== undefined ||
                     next.group_name !== undefined ||
                     next.target_port_manual !== undefined ||
                     next.target_port !== undefined;

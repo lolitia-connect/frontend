@@ -114,6 +114,7 @@ export default function AlyraFields({
       )}
       {mode === "existing" && ready && (
         <ForwardPicker
+          disabled={disabled}
           loading={state.isFetching}
           onChange={onChange}
           protocolPort={targetPort}
@@ -127,6 +128,7 @@ export default function AlyraFields({
       )}
       {create && ready && (
         <AlyraCreateFields
+          disabled={disabled}
           loading={state.isFetching}
           onChange={setCreate}
           state={state.data}

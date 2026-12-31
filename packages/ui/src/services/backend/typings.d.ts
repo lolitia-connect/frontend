@@ -31,6 +31,8 @@ declare namespace BackendAPI {
   };
 
   type AlyraBinding = {
+    verify_svc_id: boolean;
+    svc_id_pending?: boolean;
     target_port_manual: boolean;
     node_id: string;
     api_url: string;
@@ -39,6 +41,7 @@ declare namespace BackendAPI {
   };
 
   type AlyraBindingUpdate = {
+    verify_svc_id?: boolean;
     action: string;
     create?: CreateAlyraForward;
     target_port_manual?: boolean;
@@ -80,6 +83,10 @@ declare namespace BackendAPI {
     target_port: number;
     enabled: boolean;
     paused: boolean;
+    proxy_protocol_v2: boolean;
+    include_svc_id: boolean;
+    proxy_protocol_ready: boolean;
+    proxy_protocol_supported: boolean;
     sessions: AlyraSession[];
   };
 
@@ -90,6 +97,7 @@ declare namespace BackendAPI {
   };
 
   type AlyraNodeOptions = {
+    verify_svc_id?: boolean;
     target_port_manual?: boolean;
     target_port?: number;
     group_name?: string;
@@ -287,6 +295,7 @@ declare namespace BackendAPI {
   };
 
   type BindAlyraRequest = {
+    verify_svc_id?: boolean;
     node_id: string;
     forward_id: string;
     session_id: string;
@@ -406,6 +415,7 @@ declare namespace BackendAPI {
   };
 
   type CreateAlyraForward = {
+    verify_svc_id?: boolean;
     group_name?: string;
     chain_id: string;
     entry_group_id: string;
@@ -3711,6 +3721,7 @@ declare namespace BackendAPI {
   };
 
   type SyncAlyraRequest = {
+    verify_svc_id?: boolean;
     node_id?: string;
   };
 

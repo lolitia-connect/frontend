@@ -1,10 +1,137 @@
 import { expect, type Locator, test } from "@playwright/test";
 import {
+  account,
   expectNoPageOverflow,
   mockLayoutApi,
   servers,
   signInFixture,
 } from "../../../../tests/e2e/layout.fixtures";
+
+test("online user pagination stays compact and clipped IPs reveal protocol rows", async ({
+  page,
+  baseURL,
+}) => {
+  await mockLayoutApi(page);
+  await signInFixture(page, baseURL!, "zh-CN");
+  const ipv4 = "192.0.2.1";
+  const ipv6 = "2001:0db8:85a3:0000:0000:8a2e:0370:7334";
+  const identifier = "long-online-account-identifier@example.test";
+  const online = Array.from({ length: 11 }, (_, index) => ({
+    subscribe_id: String(index + 1),
+    ip: index
+      ? [{ protocol: "mieru", ip: `192.0.2.${index + 1}` }]
+      : [
+          { protocol: "mieru", ip: ipv4 },
+          { protocol: "vless", ip: ipv6 },
+        ],
+  }));
+  const server = servers[0]!;
+  await page.route("**/v1/admin/server/list?*", (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: {
+          list: [{ ...server, status: { ...server.status, online } }],
+          total: 1,
+        },
+      },
+    })
+  );
+  await page.route("**/v1/admin/user/subscribe/detail?*", (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: {
+          id: new URL(route.request().url()).searchParams.get("id"),
+          user_id: account.id,
+          subscribe: { name: "订阅套餐" },
+          expire_time: 1_900_000_000,
+          upload: 1024,
+          download: 2048,
+          traffic: 1_000_000_000,
+        },
+      },
+    })
+  );
+  await page.route("**/v1/admin/user/detail?*", (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: {
+          ...account,
+          auth_methods: [
+            { ...account.auth_methods[0], auth_identifier: identifier },
+          ],
+        },
+      },
+    })
+  );
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/dashboard/servers", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "在线用户 (11)" }).click();
+  const dialog = page.getByRole("dialog", { name: "在线用户" });
+  const pageSize = dialog.getByRole("button", { name: "每页行数" });
+  const pageNumber = dialog.getByRole("button", { name: "选择页码" });
+  const previous = dialog.getByRole("button", { name: "上一页", exact: true });
+  const next = dialog.getByRole("button", { name: "下一页", exact: true });
+  const rows = dialog.locator("tbody").getByRole("row");
+  const accountLink = rows.first().getByRole("link", { name: identifier });
+  const lines = (locator: Locator) =>
+    locator.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return range.getClientRects().length;
+    });
+  await expect(accountLink).toBeVisible();
+  await expect(dialog.getByText("第 1 页，共 2 页")).toBeVisible();
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const controls = [previous, pageNumber, next];
+    if (width === 1440) controls.push(pageSize);
+    await expect
+      .poll(async () => {
+        const boxes = await Promise.all(
+          controls.map((control) => control.boundingBox())
+        );
+        const centers = boxes.map((box) => box!.y + box!.height / 2);
+        return Math.max(...centers) - Math.min(...centers);
+      })
+      .toBeLessThan(2);
+    await expect
+      .poll(() => lines(dialog.getByText("每页行数", { exact: true })))
+      .toBe(1);
+    await expect.poll(() => lines(accountLink)).toBe(1);
+    await expectNoPageOverflow(page);
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await rows.first().getByRole("link", { name: ipv4, exact: true }).hover();
+  const tooltip = page.getByRole("tooltip");
+  const addresses = tooltip.getByRole("listitem");
+  await expect(addresses).toHaveCount(2);
+  await expect(addresses.locator('[data-slot="chip"]')).toHaveText([
+    "mieru",
+    "vless",
+  ]);
+  await expect(addresses.nth(0).getByText(ipv4, { exact: true })).toBeVisible();
+  const fullIpv6 = addresses.nth(1).getByText(ipv6, { exact: true });
+  await expect(fullIpv6).toBeVisible();
+  await expect.poll(() => lines(fullIpv6)).toBe(1);
+
+  await expect(rows).toHaveCount(10);
+  await next.click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("192.0.2.11");
+  await expect(next).toBeDisabled();
+  await pageNumber.click();
+  await page.getByRole("option", { name: "1", exact: true }).click();
+  await expect(rows).toHaveCount(10);
+  await pageSize.click();
+  await page.getByRole("option", { name: "20", exact: true }).click();
+  await expect(rows).toHaveCount(11);
+  await expect(next).toBeDisabled();
+});
 
 test("server protocol summaries count only enabled instances and reveal them in order", async ({
   page,

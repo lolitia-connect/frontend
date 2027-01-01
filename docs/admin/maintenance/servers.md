@@ -72,7 +72,7 @@ The main body of the page displays all servers in a table format.
 - **CPU**: CPU usage percentage, displayed as a progress bar
 - **Memory**: Memory usage percentage, displayed as a progress bar
 - **Disk**: Disk usage percentage, displayed as a progress bar
-- **Online Users**: Number of currently connected users
+- **Online Users**: Click the connected user count to open a paginated list. Hover over a clipped IP address cell to see each protocol badge (such as `mieru`) and its full IP address on a separate line.
 
 **Operation Features:**
 - **Search**: Quickly filter servers by keyword

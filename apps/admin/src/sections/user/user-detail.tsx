@@ -5,6 +5,7 @@ import { Button } from "@workspace/ui/components/button";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { useQuery } from "@workspace/ui/hooks/query";
 import { Link } from "@workspace/ui/lib/router-compat";
+import { cn } from "@workspace/ui/lib/utils";
 
 import {
   getUserDetail,
@@ -213,7 +214,13 @@ export function UserSubscribeDetail({
   return subscribeContent;
 }
 
-export function UserDetail({ id }: { id: string | number }) {
+export function UserDetail({
+  className,
+  id,
+}: {
+  className?: string;
+  id: string | number;
+}) {
   const { t } = useTranslation("user");
   const resolvedId = id ? String(id) : "";
 
@@ -235,7 +242,7 @@ export function UserDetail({ id }: { id: string | number }) {
 
   return (
     <Tooltip>
-      <Button asChild className="p-0" variant="link">
+      <Button asChild className={cn("p-0", className)} variant="link">
         <Link search={{ user_id: resolvedId }} to="/dashboard/user">
           {identifier || resolvedId}
         </Link>

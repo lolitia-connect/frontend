@@ -1,30 +1,33 @@
 "use client";
 
 import { Tooltip } from "@heroui/react";
-
 import { type ReactNode, useState } from "react";
 
-/** Reveal clipped addresses on pointer hover or keyboard focus. */
+/** Reveal clipped content on pointer hover or keyboard focus. */
 export function TruncatedCell({
   children,
   maxWidth,
+  tooltipClassName,
+  tooltipContent,
 }: {
   children: ReactNode;
   maxWidth: number;
+  tooltipClassName?: string;
+  tooltipContent?: ReactNode;
 }) {
-  const [tooltip, setTooltip] = useState<string | null>(null);
+  const [tooltipText, setTooltipText] = useState<string | null>(null);
 
   const reveal = (element: HTMLElement) => {
     const text = element.textContent ?? "";
-    setTooltip(
+    setTooltipText(
       element.scrollWidth > element.clientWidth && text.length > 0 ? text : null
     );
   };
 
-  const hide = () => setTooltip(null);
+  const hide = () => setTooltipText(null);
 
   return (
-    <Tooltip isOpen={tooltip !== null}>
+    <Tooltip isOpen={tooltipText !== null}>
       <Tooltip.Trigger
         className="block w-full truncate"
         onBlur={hide}
@@ -36,7 +39,9 @@ export function TruncatedCell({
       >
         {children}
       </Tooltip.Trigger>
-      <Tooltip.Content>{tooltip}</Tooltip.Content>
+      <Tooltip.Content className={tooltipClassName}>
+        {tooltipContent ?? tooltipText}
+      </Tooltip.Content>
     </Tooltip>
   );
 }

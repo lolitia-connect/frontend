@@ -4,7 +4,9 @@
 import { Sheet, Button as SheetButton } from "@heroui/react";
 import { Badge } from "@workspace/ui/components/badge";
 import { Skeleton } from "@workspace/ui/components/skeleton";
+import { DEFAULT_NETWORK_ADDRESS_MAX_WIDTH } from "@workspace/ui/composed/pro-table/column-meta";
 import { ProTable } from "@workspace/ui/composed/pro-table/pro-table";
+import { TruncatedCell } from "@workspace/ui/composed/pro-table/truncated-cell";
 import { useQuery } from "@workspace/ui/hooks/query";
 import { getUserSubscribeDetail as getUserSubscribeById } from "@workspace/ui/services/admin/admin";
 import { formatBytes } from "@workspace/ui/utils/formatting";
@@ -48,7 +50,7 @@ function UserSubscribeInfo({
   switch (type) {
     case "account":
       if (!data.user_id) return <span className="text-muted">--</span>;
-      return <UserDetail id={data.user_id} />;
+      return <UserDetail className="whitespace-nowrap" id={data.user_id} />;
 
     case "subscribeName":
       if (!data.subscribe?.name) return <span className="text-muted">--</span>;
@@ -92,6 +94,32 @@ function UserSubscribeInfo({
   }
 }
 
+function OnlineIpList({
+  addresses,
+  withLinks = false,
+}: {
+  addresses: API.ServerOnlineIP[];
+  withLinks?: boolean;
+}) {
+  return (
+    <ul className="flex min-w-0 flex-col gap-1">
+      {addresses.map(({ ip, protocol }) => (
+        <li className="flex items-center gap-1" key={`${protocol}-${ip}`}>
+          <Badge className="shrink-0">{protocol}</Badge>
+          {withLinks ? (
+            <IpLink
+              className="shrink-0 whitespace-nowrap font-medium"
+              ip={ip}
+            />
+          ) : (
+            <span className="wrap-anywhere font-mono">{ip}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function OnlineUsersCell({
   status,
 }: {
@@ -126,25 +154,18 @@ export default function OnlineUsersCell({
                   {
                     accessorKey: "ip",
                     header: t("ipAddresses", "IP Addresses"),
-                    cell: ({ row }) => {
-                      const ips = row.original.ip;
-                      return (
-                        <div className="flex min-w-0 flex-col gap-1">
-                          {ips.map((item) => (
-                            <div
-                              className="whitespace-nowrap text-sm"
-                              key={`${item.protocol}-${item.ip}`}
-                            >
-                              <Badge>{item.protocol}</Badge>
-                              <IpLink
-                                className="ml-1 font-medium"
-                                ip={item.ip}
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    },
+                    meta: { proTable: { truncate: false } },
+                    cell: ({ row }) => (
+                      <TruncatedCell
+                        maxWidth={DEFAULT_NETWORK_ADDRESS_MAX_WIDTH}
+                        tooltipClassName="w-max max-w-[min(24rem,calc(100vw-2rem))] break-normal"
+                        tooltipContent={
+                          <OnlineIpList addresses={row.original.ip} />
+                        }
+                      >
+                        <OnlineIpList addresses={row.original.ip} withLinks />
+                      </TruncatedCell>
+                    ),
                   },
                   {
                     accessorKey: "user",
@@ -213,8 +234,9 @@ export default function OnlineUsersCell({
                   },
                 ]}
                 header={{ hidden: true }}
-                request={async () => ({
-                  list: status?.online || [],
+                request={async ({ page, size }) => ({
+                  list:
+                    status?.online?.slice((page - 1) * size, page * size) ?? [],
                   total: count,
                 })}
               />
